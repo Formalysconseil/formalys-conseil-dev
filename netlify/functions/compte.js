@@ -17,18 +17,11 @@ import { envoyerMail, adresseNotificationInterne } from './lib/smtp.js';
 import { mailReinitialisation, mailDemandeDroitRgpd, urlSite } from './lib/mails.js';
 import {
   gerer, json, ErreurHttp, exigerSession, verifierConfiguration, secretSession, lireCorps,
-  versUtilisateur, utilisateurPublic, ID_ADMIN_ENV, versionAdminEnv, utilisateurAdminEnv
+  versUtilisateur, utilisateurPublic, ID_ADMIN_ENV, versionAdminEnv, utilisateurAdminEnv, egaliteConstante
 } from './lib/auth.js';
 import { magasin } from './lib/stockage.js';
 
 const pause = (ms) => new Promise((r) => setTimeout(r, ms));
-
-function egaliteConstante(a, b) {
-  a = String(a); b = String(b);
-  let diff = a.length ^ b.length;
-  for (let i = 0; i < Math.max(a.length, b.length); i++) diff |= (a.charCodeAt(i) || 0) ^ (b.charCodeAt(i) || 0);
-  return diff === 0;
-}
 
 /* Plafond de tentatives de connexion : protège un identifiant donné (compte
    réel ou non, pour ne pas distinguer les deux à l'attaquant) contre le

@@ -70,4 +70,21 @@ await test('Un échec réseau ne lève jamais d’exception', async () => {
   } finally { globalThis.fetch = vraiFetch; delete process.env.FORMALYS_WEBHOOK_URL; }
 });
 
+await test('Échec ponctuel : nouvelle tentative, puis succès', async () => {
+  let appels = 0;
+  const vraiFetch = globalThis.fetch;
+  globalThis.fetch = async () => {
+    appels++;
+    if (appels === 1) throw new Error('ETIMEDOUT');
+    return new Response('ok', { status: 200 });
+  };
+  try {
+    process.env.FORMALYS_WEBHOOK_URL = 'https://hooks.example.test/formalys';
+    const webhook = await import('../netlify/functions/lib/webhook.js?t=' + Date.now());
+    const r = await webhook.notifierWebhook('dossier.cree', dossier);
+    assertEqual(appels, 2);
+    assertEqual(r.envoye, true);
+  } finally { globalThis.fetch = vraiFetch; delete process.env.FORMALYS_WEBHOOK_URL; }
+});
+
 resumer();

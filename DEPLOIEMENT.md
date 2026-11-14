@@ -88,9 +88,44 @@ puis **redéployez** (les fonctions ne lisent les variables qu'au démarrage) : 
 | `SITE_URL` | adresse publique du portail, pour les liens des e-mails (défaut : celle de Netlify) | non |
 | `FORMALYS_WEBHOOK_URL` | URL d'un webhook tiers (Zapier, Make, Slack, CRM interne…) notifié à chaque dépôt et changement de statut | non |
 | `FORMALYS_WEBHOOK_SECRET` | si définie, chaque requête webhook est signée en HMAC SHA-256 (en-tête `X-Formalys-Signature: sha256=…`), à vérifier côté récepteur | non |
+| `FORMALYS_API_EXTERNE_CLE` | si définie, active `GET /api/externe/dossiers` (lecture pour un système tiers — ERP, facturation…), à fournir dans l'en-tête `X-Api-Key` | non |
 
 Pour générer `SESSION_SECRET` : dans un terminal, `openssl rand -hex 32`
 (ou n'importe quel gestionnaire de mots de passe, 40 caractères).
+
+## Intégrations avec des systèmes tiers
+
+Deux mécanismes, complémentaires :
+
+**Webhook sortant** (`FORMALYS_WEBHOOK_URL`) — le portail notifie une URL
+externe (Zapier, Make, Slack, CRM interne…) à chaque dépôt créé, finalisé ou
+changement de statut. Un échec réseau ponctuel est retenté une fois après une
+courte pause avant d'être abandonné (sans jamais bloquer l'action en cours).
+Avec `FORMALYS_WEBHOOK_SECRET`, chaque requête est signée en HMAC SHA-256
+(en-tête `X-Formalys-Signature: sha256=…`) — à vérifier côté récepteur avant
+de faire confiance à la charge utile.
+
+**API de lecture** (`FORMALYS_API_EXTERNE_CLE`) — à l'inverse, pour qu'un
+système tiers (logiciel de facturation, ERP…) interroge le portail à la
+demande plutôt que d'attendre une notification :
+
+```
+curl -H "X-Api-Key: <FORMALYS_API_EXTERNE_CLE>" \
+  "https://formalys-portail.netlify.app/api/externe/dossiers?client=recXXXXXXXXXXXXXX&depuis=2026-11-01T00:00:00Z"
+```
+
+Paramètres optionnels : `client` (id Airtable d'une société), `statut` (un
+des statuts internes), `depuis` (date ISO, ne renvoie que les dossiers mis à
+jour depuis). Sans `FORMALYS_API_EXTERNE_CLE` définie, la route répond 404 :
+rien n'est exposé involontairement. La réponse ne contient jamais les pièces
+jointes ni l'identité du déposant — uniquement ce qui décrit le dossier et sa
+société (référence, formalité, statut, honoraires, dates, n° INPI).
+
+**Supervision** — `GET /api/sante` renseigne en quelques millisecondes si les
+variables d'environnement essentielles sont configurées (sans appel réseau),
+et `GET /api/sante?profond=1` ajoute un vrai aller-retour Airtable. Utile pour
+un outil de supervision externe (UptimeRobot, StatusCake…) ou un contrôle
+manuel rapide.
 
 Sans SMTP, le portail fonctionne mais aucun e-mail ne part : le dépôt n'est
 jamais bloqué, et à la création d'un compte le mot de passe provisoire
@@ -165,7 +200,7 @@ démonstration et les e-mails s'affichent dans le terminal :
 | `sophie.martin` | `demo-sophie-2026` | référente Nexity |
 | `admin` | `demo-admin-2026` | équipe FORMALYS |
 
-Tests automatiques : `npm test` (60 scénarios : parcours complet, cloisonnement, sessions, double authentification, grille tarifaire, sauvegarde, RGPD).
+Tests automatiques : `npm test` (74 scénarios : parcours complet, cloisonnement, sessions, double authentification, grille tarifaire, sauvegarde, RGPD, webhook sortant, API externe).
 
 ## Sauvegarde et restauration des données
 
