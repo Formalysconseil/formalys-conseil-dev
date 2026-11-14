@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#111d33">
+<title>Connexion — FORMALYS CONSEIL</title>
+<link rel="preload" href="/assets/polices/geist-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/polices/cormorant-garamond-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="icon" type="image/png" sizes="64x64" href="/favicon.png">
+<link rel="stylesheet" href="/assets/app.css?v=20261019-v12">
+</head>
+<body>
+<div class="connexion">
+  <div class="connexion-vitrine">
+    <div class="halo" aria-hidden="true"></div>
+    <div class="marque" id="marque"><div><b>FORMALYS</b><small>Formalités juridiques et administratives</small></div></div>
+    <div class="accroche">
+      <h1>Vos formalités, déposées en trois minutes et suivies jusqu'au Kbis.</h1>
+      <p>Un accès personnel pour chaque collaborateur : vous choisissez la formalité, indiquez le SIREN et joignez les pièces. Nos juristes vous confirment la réception par e-mail et vous tiennent informé à chaque étape.</p>
+    </div>
+    <div class="apercu" aria-hidden="true">
+      <div class="dossier-ap"><div><b>Changement de président</b><small>SAS, déposé ce matin</small></div><div class="frise"><div class="frise-barres" data-frise="1"></div><div class="frise-l"><b>Vérification</b><span>2 sur 4</span></div></div></div>
+      <div class="dossier-ap"><div><b>Transfert de siège</b><small>SCI, déposé il y a 6 jours</small></div><div class="frise"><div class="frise-barres" data-frise="2"></div><div class="frise-l"><b>Au greffe</b><span>3 sur 4</span></div></div></div>
+      <div class="dossier-ap"><div><b>Mise à jour RBE</b><small>SA, Kbis disponible</small></div><div class="frise"><div class="frise-barres" data-frise="4"></div><div class="frise-l"><b>Validée</b><span>Terminé</span></div></div></div>
+    </div>
+    <p class="pied">FORMALYS CONSEIL, 173 rue de Courcelles, 75017 Paris<br><a href="/mentions-legales.html">Mentions légales</a> · <a href="/cgu.html">CGU</a> · <a href="/confidentialite.html">Confidentialité</a></p>
+  </div>
+  <div class="connexion-form">
+    <form id="f" novalidate>
+      <h2>Connexion</h2>
+      <p class="chapo">Espace réservé aux clients et à l'équipe FORMALYS CONSEIL.</p>
+      <label class="champ"><span>Identifiant ou adresse e-mail</span>
+        <input type="text" id="identifiant" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="prenom.nom">
+      </label>
+      <label class="champ"><span>Mot de passe</span>
+        <input type="password" id="mdp" autocomplete="current-password">
+      </label>
+      <p class="erreur" id="err" role="alert" hidden></p>
+      <button class="btn grand" type="submit" id="go">Se connecter</button>
+      <p class="aide"><button class="btn-lien" type="button" id="vers-oubli">Mot de passe oublié ?</button><br>Pas encore d'accès ? Votre interlocuteur FORMALYS CONSEIL vous l'ouvre et vous l'envoie par e-mail.</p>
+    </form>
+    <form id="f-oubli" novalidate hidden>
+      <h2>Mot de passe oublié</h2>
+      <p class="chapo">Indiquez votre identifiant ou votre adresse e-mail : nous vous envoyons un lien pour choisir un nouveau mot de passe.</p>
+      <label class="champ"><span>Identifiant ou adresse e-mail</span>
+        <input type="text" id="o-identifiant" autocomplete="username" autocapitalize="none" spellcheck="false">
+      </label>
+      <p class="erreur" id="o-err" role="alert" hidden></p>
+      <div class="resultat" id="o-ok" hidden></div>
+      <button class="btn grand" type="submit" id="o-go">Recevoir le lien</button>
+      <p class="aide"><button class="btn-lien" type="button" data-retour>Retour à la connexion</button></p>
+    </form>
+    <form id="f-reinit" novalidate hidden>
+      <h2>Nouveau mot de passe</h2>
+      <p class="chapo">Choisissez un mot de passe d'au moins 10 caractères.</p>
+      <label class="champ"><span>Nouveau mot de passe</span><input type="password" id="r-mdp" autocomplete="new-password" minlength="10"></label>
+      <label class="champ"><span>Confirmez-le</span><input type="password" id="r-mdp2" autocomplete="new-password"></label>
+      <p class="erreur" id="r-err" role="alert" hidden></p>
+      <button class="btn grand" type="submit" id="r-go">Enregistrer et me connecter</button>
+      <p class="aide"><button class="btn-lien" type="button" data-retour>Retour à la connexion</button></p>
+    </form>
+    <p class="pied-legal">FORMALYS CONSEIL — <a href="/mentions-legales.html">Mentions légales</a> · <a href="/cgu.html">CGU</a> · <a href="/confidentialite.html">Confidentialité</a></p>
+  </div>
+</div>
+<script src="/assets/commun.js?v=20261019-v12"></script>
+<script>
+  document.getElementById('marque').insertAdjacentHTML('afterbegin', F.MARQUE);
+  document.querySelectorAll('[data-frise]').forEach((el) => { const r = +el.dataset.frise; el.innerHTML = [0, 1, 2, 3].map((i) => `<i class="${i < r ? 'fait' : i === r ? 'actuel' : ''}"></i>`).join(''); });
+  const f = document.getElementById('f');
+  const err = document.getElementById('err');
+  const vues = { connexion: f, oubli: document.getElementById('f-oubli'), reinit: document.getElementById('f-reinit') };
+  const montrer = (v) => { Object.entries(vues).forEach(([k, el]) => { el.hidden = k !== v; }); const i = vues[v].querySelector('input'); if (i) i.focus(); };
+  document.getElementById('vers-oubli').addEventListener('click', () => { document.getElementById('o-identifiant').value = document.getElementById('identifiant').value; montrer('oubli'); });
+  document.querySelectorAll('[data-retour]').forEach((b) => b.addEventListener('click', () => { history.replaceState(null, '', location.pathname); montrer('connexion'); }));
+  const jetonReinit = new URLSearchParams(location.search).get('reinit');
+  if (jetonReinit) montrer('reinit');
+
+  vues.oubli.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const er = document.getElementById('o-err'); const ok = document.getElementById('o-ok'); er.hidden = true; ok.hidden = true;
+    const identifiant = document.getElementById('o-identifiant').value.trim();
+    if (!identifiant) { er.textContent = 'Indiquez votre identifiant ou votre adresse e-mail.'; er.hidden = false; return; }
+    const b = document.getElementById('o-go'); b.disabled = true;
+    try { const r = await F.api('/api/mot-de-passe-oublie', { methode: 'POST', corps: { identifiant } }); ok.textContent = r.message; ok.hidden = false; }
+    catch (ex) { er.textContent = ex.message; er.hidden = false; }
+    b.disabled = false;
+  });
+  vues.reinit.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const er = document.getElementById('r-err'); er.hidden = true;
+    const n = document.getElementById('r-mdp').value;
+    if (n.length < 10) { er.textContent = 'Au moins 10 caractères.'; er.hidden = false; return; }
+    if (n !== document.getElementById('r-mdp2').value) { er.textContent = 'Les deux mots de passe ne correspondent pas.'; er.hidden = false; return; }
+    const b = document.getElementById('r-go'); b.disabled = true;
+    try {
+      const { utilisateur } = await F.api('/api/mot-de-passe-reinitialiser', { methode: 'POST', corps: { jeton: jetonReinit, nouveau: n } });
+      location.href = utilisateur.role === 'admin' ? '/admin.html' : '/';
+    } catch (ex) { er.textContent = ex.message; er.hidden = false; b.disabled = false; }
+  });
+
+  f.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    err.hidden = true;
+    const identifiant = document.getElementById('identifiant').value.trim();
+    const motDePasse = document.getElementById('mdp').value;
+    if (!identifiant || !motDePasse) { err.textContent = 'Renseignez votre identifiant et votre mot de passe.'; err.hidden = false; return; }
+    const go = document.getElementById('go');
+    go.disabled = true; go.textContent = 'Connexion…';
+    try {
+      const { utilisateur } = await F.api('/api/connexion', { methode: 'POST', corps: { identifiant, motDePasse } });
+      const suite = new URLSearchParams(location.search).get('suite');
+      const sur = suite && suite.startsWith('/') && !suite.startsWith('//') && !suite.startsWith('/connexion') ? suite : null;
+      location.href = sur || (utilisateur.role === 'admin' ? '/admin.html' : '/');
+    } catch (ex) {
+      err.textContent = ex.message; err.hidden = false;
+      go.disabled = false; go.textContent = 'Se connecter';
+    }
+  });
+</script>
+</body>
+</html>

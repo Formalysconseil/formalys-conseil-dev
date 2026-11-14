@@ -1,0 +1,35 @@
+# Seules les pages et ressources publiques sont publiées (pas les tests, la
+# documentation ni node_modules) : la commande les copie dans _site.
+[build]
+  publish = "_site"
+  command = "rm -rf _site && mkdir _site && cp -R index.html admin.html connexion.html mentions-legales.html confidentialite.html cgu.html favicon.png favicon-32.png robots.txt assets _site/"
+
+# Fonctions serveur (Airtable, e-mails) : les clés vivent dans les variables
+# d'environnement Netlify, jamais dans le navigateur. Chaque fonction déclare
+# son propre chemin /api/... ; le portique des pages (edge-functions/portique.js)
+# déclare le sien.
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"
+
+[[headers]]
+  for = "/*.html"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    X-Frame-Options = "DENY"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=()"
+    # CSP : tout est self-hosted (pas de CDN, pas de police/script externe), donc
+    # aucune source externe n'est autorisée. 'unsafe-inline' reste nécessaire pour
+    # script-src et style-src tant que les pages gardent des <script>/style="" en
+    # ligne (pas de refonte en fichiers externes à ce stade) ; en contrepartie,
+    # aucune ressource externe (image, script, connexion) ne peut être injectée,
+    # et la page ne peut pas être affichée dans un cadre ailleurs que sur ce site.
+    # Posée ici (sur "/*", pas seulement "/*.html") pour couvrir aussi la racine
+    # "/" et les routes « propres » (/admin, /connexion...) servies sans extension.
+    Content-Security-Policy = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'"

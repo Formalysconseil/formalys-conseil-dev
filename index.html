@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#16253f">
+<title>Espace client — FORMALYS CONSEIL</title>
+<link rel="preload" href="/assets/polices/geist-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/polices/cormorant-garamond-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="icon" type="image/png" sizes="64x64" href="/favicon.png">
+<link rel="stylesheet" href="/assets/app.css?v=20261019-v12">
+</head>
+<body>
+<div class="app">
+  <aside class="cote" aria-label="Menu">
+    <a class="marque" href="/" id="marque"><div><b>FORMALYS</b><small>Espace client</small></div></a>
+    <nav class="nav" aria-label="Sections">
+      <button type="button" data-vue="accueil" data-ico="accueil" aria-current="page">Accueil</button>
+      <button type="button" data-vue="dossiers" data-ico="dossiers">Mes dossiers<span class="compte-nav" id="nav-n-dossiers">0</span></button>
+      <button type="button" data-ico="plus" data-deposer>Nouvelle formalité</button>
+      <button type="button" data-vue="documents" data-ico="documents">Mes documents</button>
+      <div class="nav-groupe">Compte</div>
+      <button type="button" data-ico="compte" id="btn-compte">Mon compte</button>
+      <button type="button" data-ico="sortie" onclick="F.deconnexion()">Se déconnecter</button>
+    </nav>
+    <div class="cote-pied">
+      <div class="carte-cabinet">
+        <b>Une question ?</b>
+        <p>Vos juristes FORMALYS CONSEIL répondent du lundi au vendredi, de 9 h à 18 h.</p>
+        <div class="carte-cabinet-actions">
+          <button class="btn" type="button" id="contact-chat" data-ico="aide">Discuter avec l&#39;assistant</button>
+          <a class="btn" href="mailto:contact@formalysconseil.fr" data-ico="mail">Nous écrire par e‑mail</a>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <div class="principal">
+    <header class="haut">
+      <button class="icone-btn burger" type="button" data-ico="menu" aria-label="Ouvrir le menu"></button>
+      <label class="recherche-globale"><span class="sr">Rechercher un dossier</span>
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>
+        <input type="search" id="recherche-globale" placeholder="Rechercher une formalité, un dossier, un SIREN" autocomplete="off"><kbd>/</kbd>
+      </label>
+      <div class="haut-outils">
+        <button class="icone-btn" type="button" id="cloche" data-ico="cloche" aria-label="Actions en attente"></button>
+        <span class="sep-haut"></span>
+        <div class="moi-haut" id="moi"></div>
+      </div>
+    </header>
+
+    <main class="contenu">
+      <!-- ─── Accueil ─── -->
+      <section id="vue-accueil">
+        <div class="bandeau">
+          <div class="bandeau-texte">
+            <span class="salut">Bonjour,</span>
+            <h1 id="bonjour">bienvenue</h1>
+            <p id="resume">Chargement de vos dossiers…</p>
+            <div class="bandeau-actions">
+              <button class="btn grand" type="button" id="btn-deposer" data-ico="plus">Déposer une nouvelle formalité</button>
+              <button class="btn second grand" type="button" data-vue="dossiers">Voir toutes mes formalités</button>
+            </div>
+          </div>
+          <div class="bandeau-visuel" aria-hidden="true">
+            <img src="/assets/logo-clair.png" alt="" width="62" height="62">
+            <b>FORMALYS CONSEIL</b>
+            <span>RAPIDITÉ · SÉCURITÉ · EXPERTISE</span>
+          </div>
+        </div>
+        <div class="tuiles-kpi" style="--n:4" role="group" aria-label="Vos dossiers par état">
+          <button class="tk sombre" type="button" data-aller="tous"><span class="tk-ico" data-ico="dossiers"></span><span class="tk-t"><span class="n" data-n="tous">0</span><span class="l">Tous mes dossiers</span><span class="s">depuis l'ouverture de votre accès</span></span></button>
+          <button class="tk cours" type="button" data-aller="cours"><span class="tk-ico" data-ico="horloge"></span><span class="tk-t"><span class="n" data-n="cours">0</span><span class="l">En cours</span><span class="s">chez FORMALYS CONSEIL</span></span></button>
+          <button class="tk attente" type="button" data-aller="action"><span class="tk-ico" data-ico="alerte"></span><span class="tk-t"><span class="n" data-n="action">0</span><span class="l">À compléter</span><span class="s">pièce ou dépôt à finaliser</span></span></button>
+          <button class="tk fait" type="button" data-aller="termines"><span class="tk-ico" data-ico="coche"></span><span class="tk-t"><span class="n" data-n="termines">0</span><span class="l">Terminés</span><span class="s" id="s-termines">formalités validées</span></span></button>
+        </div>
+        <div class="grille g-2-1">
+          <div class="panneau-c plat">
+            <div class="entete"><div><h2>Dossiers récents</h2><p>Vos dernières formalités et leur état</p></div><div class="droite"><button class="btn-lien" type="button" data-vue="dossiers">Voir tous</button></div></div>
+            <div class="defile" style="margin-top:14px"><table class="tableau" id="t-recents"><thead><tr><th>Référence</th><th>Formalité</th><th>Statut</th><th>Mise à jour</th><th class="droite"><span class="sr">Ouvrir</span></th></tr></thead><tbody></tbody></table></div>
+          </div>
+          <div class="grille" style="align-content:start">
+            <div class="panneau-c"><div class="entete"><div><h2>À faire de votre côté</h2></div><div class="droite"><span class="badge alerte" id="n-afaire" hidden></span></div></div><div id="a-faire"></div></div>
+            <div class="raccourcis">
+              <button class="raccourci" type="button" data-vue="documents"><span class="tk-ico" data-ico="documents"></span><span><b>Mes documents</b><small>Kbis, récépissés, pièces</small></span></button>
+              <button class="raccourci" type="button" data-compte><span class="tk-ico" data-ico="compte"></span><span><b>Mon compte</b><small>Accès et mot de passe</small></span></button>
+            </div>
+          </div>
+        </div>
+        <div class="grille g-3-2 espace">
+          <div class="panneau-c plat">
+            <div class="entete"><div><h2>Où en sont vos formalités ?</h2><p>Les dossiers que nos juristes traitent pour vous</p></div></div>
+            <div class="dossiers compact" id="liste-cours" aria-busy="true"><div class="squelette"></div><div class="squelette"></div></div>
+          </div>
+          <div class="grille">
+            <div class="panneau-c"><div class="entete"><div><h2>Répartition</h2><p>Vos dossiers par étape</p></div></div><div id="repartition"></div></div>
+            <div class="panneau-c"><div class="entete"><div><h2>Activité récente</h2><p>Les derniers mouvements sur vos dossiers</p></div></div><div id="activite"></div></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ─── Dossiers ─── -->
+      <section id="vue-dossiers" hidden>
+        <div class="tete-page">
+          <div><h1 id="titre-liste">Mes dossiers</h1><p>Toutes vos formalités, de la demande au document définitif.</p></div>
+          <div class="tete-actions"><button class="btn second" type="button" id="btn-export" data-ico="export">Exporter (Excel)</button></div>
+        </div>
+        <div class="panneau-c plat">
+          <div class="outils-liste">
+            <div class="puces" role="group" aria-label="Filtrer les dossiers">
+              <button class="puce" type="button" data-filtre="tous" aria-pressed="true">Tous <b data-n="tous">0</b></button>
+              <button class="puce" type="button" data-filtre="cours" aria-pressed="false">En cours <b data-n="cours">0</b></button>
+              <button class="puce" type="button" data-filtre="action" aria-pressed="false">À compléter <b data-n="action">0</b></button>
+              <button class="puce" type="button" data-filtre="termines" aria-pressed="false">Terminés <b data-n="termines">0</b></button>
+            </div>
+            <span class="spacer"></span>
+            <input type="search" id="recherche" placeholder="Société, SIREN, référence" aria-label="Rechercher un dossier">
+          </div>
+          <div class="dossiers" id="liste" aria-live="polite" aria-busy="true"><div class="squelette"></div><div class="squelette"></div><div class="squelette"></div></div>
+        </div>
+      </section>
+
+      <!-- ─── Documents ─── -->
+      <section id="vue-documents" hidden>
+        <div class="tete-page">
+          <div><h1>Documents</h1><p>Vos documents définitifs (Kbis, récépissés, extraits) et les pièces que vous avez transmises, du plus récent au plus ancien.</p></div>
+        </div>
+        <div class="panneau-c plat">
+          <div class="outils-liste">
+            <div class="puces" role="group" aria-label="Type de documents">
+              <button class="puce" type="button" data-docs="finaux" aria-pressed="true">Documents définitifs <b>0</b></button>
+              <button class="puce" type="button" data-docs="pieces" aria-pressed="false">Pièces transmises <b>0</b></button>
+            </div>
+            <span class="spacer"></span>
+            <input type="search" id="recherche-docs" placeholder="Document, société, référence" aria-label="Rechercher un document">
+          </div>
+          <div class="defile"><table class="tableau" id="t-docs"><thead><tr><th>Document</th><th>Dossier</th><th>Référence</th><th>Date</th><th class="droite"><span class="sr">Télécharger</span></th></tr></thead><tbody></tbody></table></div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<div class="assistant-widget">
+  <button class="assistant-bouton" type="button" id="assistant-ouvrir" aria-label="Ouvrir l'assistant FORMALYS" aria-expanded="false">
+    <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-8.5 8.5 8.5 8.5 0 0 1-3.8-.9L3 20l1.1-4.2A8.5 8.5 0 1 1 21 11.5Z"/></svg>
+  </button>
+  <div class="assistant-panneau" id="assistant-panneau" hidden>
+    <div class="assistant-tete">
+      <div><b>Assistant FORMALYS</b><small>Répond à partir de vos dossiers et de la grille tarifaire</small></div>
+      <button class="fermer" type="button" id="assistant-fermer" aria-label="Fermer">×</button>
+    </div>
+    <div class="assistant-messages" id="assistant-messages" aria-live="polite">
+      <div class="assistant-msg assistant-msg-bot">Bonjour, je peux répondre à vos questions sur vos dossiers en cours ou sur une formalité à déposer. Pour une question juridique de fond, vos juristes FORMALYS restent le bon interlocuteur.</div>
+    </div>
+    <form class="assistant-saisie" id="assistant-form">
+      <input type="text" id="assistant-champ" placeholder="Posez votre question…" autocomplete="off" maxlength="2000">
+      <button class="icone-btn" type="submit" aria-label="Envoyer"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+    </form>
+  </div>
+</div>
+
+<script src="/assets/commun.js?v=20261019-v12"></script>
+<script>
+'use strict';
+const { esc, api } = F;
+let moi = null;
+let catalogue = null;
+let dossiers = [];
+let filtre = 'tous';
+
+const enCours = (d) => !['valide', 'annule'].includes(d.statut);
+const FILTRES = {
+  tous: () => true,
+  cours: (d) => enCours(d) && d.statut !== 'brouillon',
+  action: (d) => d.statut === 'attente' || d.statut === 'brouillon',
+  termines: (d) => !enCours(d)
+};
+/* Frise compacte en 4 temps, lue depuis le statut. */
+const ETAPES_CLIENT = ['Demande reçue', 'Vérification des pièces', 'Dépôt et instruction', 'Formalité terminée'];
+const rangClient = (d) => (d.statut === 'valide' ? 4 : ['recu', 'brouillon'].includes(d.statut) ? 0 : ['analyse', 'attente'].includes(d.statut) ? 1 : 2);
+function frise(d) {
+  if (d.statut === 'annule') return '<div class="frise"><div class="frise-l"><b>Dossier annulé</b></div></div>';
+  const r = rangClient(d);
+  const lib = d.statut === 'attente' ? 'Pièces demandées' : d.statut === 'greffe' ? 'Instruction au greffe' : ETAPES_CLIENT[Math.min(3, r)];
+  return `<div class="frise ${d.statut === 'attente' ? 'attente' : ''}" aria-label="Avancement : ${esc(lib)}">
+    <div class="frise-barres">${ETAPES_CLIENT.map((e, i) => `<i class="${i < r ? 'fait' : i === r ? 'actuel' : ''}"></i>`).join('')}</div>
+    <div class="frise-l"><b>${esc(lib)}</b><span>${r >= 4 ? 'Terminé' : `Étape ${r + 1} sur 4`}</span></div></div>`;
+}
+const pluriel = (n, s, p) => `${n} ${n > 1 ? (p || s + 's') : s}`;
+
+F.coque();
+document.getElementById('marque').insertAdjacentHTML('afterbegin', F.MARQUE);
+const montrerVue = F.vues(['accueil', 'dossiers', 'documents'], { surChange: (v) => { if (v === 'documents') afficherDocuments(); } });
+
+async function demarrer() {
+  try {
+    [{ utilisateur: moi }, catalogue] = await Promise.all([api('/api/moi'), api('/api/catalogue')]);
+  } catch (e) {
+    document.getElementById('resume').textContent = e.message;
+    return;
+  }
+  if (moi.role === 'admin') { location.href = '/admin.html'; return; }
+  document.getElementById('moi').innerHTML = `<span class="avatar">${esc((moi.prenom[0] || '') + (moi.nom[0] || ''))}</span><div><b>${esc(moi.prenom)} ${esc(moi.nom)}</b><small>${esc(moi.clientNom)}${moi.role === 'referent' ? ', référent' : ''}</small></div>`;
+  document.getElementById('bonjour').textContent = moi.prenom;
+  if (moi.role === 'referent') document.getElementById('titre-liste').textContent = `Dossiers ${moi.clientNom}`;
+  await charger();
+  const id = location.hash.slice(1);
+  if (id && dossiers.some((d) => d.id === id)) ouvrirDossier(id);
+}
+
+async function charger() {
+  try {
+    ({ dossiers } = await api('/api/dossiers'));
+    document.getElementById('liste').removeAttribute('aria-busy');
+    document.getElementById('liste-cours').removeAttribute('aria-busy');
+    afficher();
+    if (!document.getElementById('vue-documents').hidden) afficherDocuments();
+  } catch (e) {
+    document.getElementById('liste').innerHTML = `<div class="vide-bloc"><p class="erreur">${esc(e.message)}</p><button class="btn second" type="button" onclick="charger()">Réessayer</button></div>`;
+  }
+}
+
+function resume() {
+  const cours = dossiers.filter(FILTRES.cours).length;
+  const attente = dossiers.filter((d) => d.statut === 'attente').length;
+  const valides = dossiers.filter((d) => d.statut === 'valide').length;
+  const qui = moi.role === 'referent' ? `Les équipes ${esc(moi.clientNom)} ont` : 'Vous avez';
+  if (!dossiers.length) return 'Aucun dossier pour l\'instant. Pour déposer une formalité, il suffit du SIREN, du type de formalité et des pièces.';
+  let t = cours ? `${qui} <strong>${pluriel(cours, 'dossier')} en cours</strong> chez FORMALYS CONSEIL` : `${qui} aucun dossier en cours`;
+  if (attente) t += `, dont <strong>${attente} qui attend${attente > 1 ? 'ent' : ''} une pièce</strong> de votre part`;
+  t += '.';
+  if (valides) t += ` ${pluriel(valides, 'formalité validée', 'formalités validées')} à ce jour.`;
+  return t;
+}
+
+function afficherAFaire() {
+  const items = [];
+  if (moi.motDePasseProvisoire) {
+    items.push(`<div class="alerte-bandeau"><span class="rond">${F.ico('cle')}</span><div class="t"><b>Choisissez votre mot de passe</b><span>Vous utilisez encore le mot de passe provisoire reçu par e-mail.</span></div><button class="btn second petit" type="button" data-compte>Changer le mot de passe</button></div>`);
+  }
+  dossiers.filter(FILTRES.action).forEach((d) => {
+    const quoi = d.statut === 'brouillon' ? 'Ce dépôt a été commencé mais pas envoyé.'
+      : d.piecesARefaire && d.piecesARefaire.length ? `À refaire : ${d.piecesARefaire.map((p) => `${p.type || p.nom} (${p.controle.motif})`).join(' ; ')}`
+      : (d.messageClient || 'Pièces complémentaires demandées');
+    items.push(`<div class="alerte-bandeau"><span class="rond">${F.ico('alerte')}</span><div class="t"><b>${esc(d.denomination)}, ${esc(d.formalite.charAt(0).toLowerCase() + d.formalite.slice(1))}</b><span>${esc(quoi)}</span></div><button class="btn petit" type="button" data-ouvrir="${d.id}">${d.statut === 'brouillon' ? 'Reprendre le dépôt' : 'Transmettre les pièces'}</button></div>`);
+  });
+  const el = document.getElementById('a-faire');
+  el.innerHTML = items.join('') || '<div class="vide-bloc"><b>Rien à faire pour le moment</b>Nous vous prévenons par e-mail dès qu\'une pièce est nécessaire.</div>';
+  const nb = document.getElementById('n-afaire');
+  nb.hidden = !items.length; nb.textContent = `${items.length} action${items.length > 1 ? 's' : ''}`;
+  const cloche = document.getElementById('cloche');
+  cloche.querySelector('.pastille')?.remove();
+  if (items.length) cloche.insertAdjacentHTML('beforeend', '<span class="pastille"></span>');
+  cloche.setAttribute('aria-label', items.length ? `${items.length} action${items.length > 1 ? 's' : ''} en attente` : 'Aucune action en attente');
+}
+
+function ligneDossier(d) {
+  const quand = d.statut === 'brouillon' ? `commencé ${F.depuis(d.creeLe)}` : `déposé ${F.depuis(d.deposeLe)}`;
+  return `<button class="dossier" type="button" data-id="${d.id}">
+    <div class="dossier-t"><span class="avatar" aria-hidden="true">${esc(F.initiales(d.denomination))}</span>
+      <div><b>${esc(d.denomination || 'Société')}</b><span>${esc(d.formalite)}</span>
+      <small>Réf. ${esc(d.reference)}${d.siren ? `&nbsp;&nbsp;SIREN ${F.siren(d.siren)}` : '&nbsp;&nbsp;à immatriculer'}${moi.role === 'referent' ? `&nbsp;&nbsp;par ${esc(d.deposantNom)}` : ''}</small></div></div>
+    ${d.statut === 'brouillon' ? '<div class="frise"><div class="frise-l"><b>Dépôt non envoyé</b></div></div>' : frise(d)}
+    <div class="dossier-fin">${F.badge(d)}<small>${esc(quand)}</small></div>
+  </button>`;
+}
+
+function afficher() {
+  document.getElementById('resume').innerHTML = resume();
+  afficherAFaire();
+  for (const k of Object.keys(FILTRES)) document.querySelectorAll(`[data-n="${k}"]`).forEach((x) => { x.textContent = dossiers.filter(FILTRES[k]).length; });
+  document.getElementById('nav-n-dossiers').textContent = dossiers.length;
+  const valides = dossiers.filter((d) => d.statut === 'valide');
+  document.getElementById('s-termines').textContent = valides.length ? `dernière ${F.depuis(valides.map((d) => d.misAJourLe).sort().pop())}` : 'formalités validées';
+
+  // Tableau de bord
+  const recents = dossiers.slice().sort((a, b) => String(b.misAJourLe || b.deposeLe || b.creeLe).localeCompare(String(a.misAJourLe || a.deposeLe || a.creeLe))).slice(0, 5);
+  document.querySelector('#t-recents tbody').innerHTML = recents.map((d) => `<tr class="cliquable" data-ouvrir="${d.id}" tabindex="0">
+    <td><span class="ref">${esc(d.reference)}</span></td>
+    <td><span class="soc">${esc(d.formalite)}</span><div class="sec">${esc(d.denomination || 'Société à immatriculer')}</div></td>
+    <td>${F.badge(d)}</td><td class="num" style="white-space:nowrap" data-tri="${esc(d.misAJourLe || d.deposeLe || d.creeLe)}">${F.date(d.misAJourLe || d.deposeLe || d.creeLe)}</td>
+    <td class="droite"><span class="btn second petit">Voir</span></td></tr>`).join('') || '<tr><td colspan="5" class="vide-ligne">Aucun dossier pour le moment.</td></tr>';
+  const cours = dossiers.filter((d) => enCours(d)).sort((a, b) => (a.statut === 'attente' ? -1 : 0) - (b.statut === 'attente' ? -1 : 0) || String(b.deposeLe || b.creeLe).localeCompare(String(a.deposeLe || a.creeLe)));
+  document.getElementById('liste-cours').innerHTML = cours.length ? cours.slice(0, 6).map(ligneDossier).join('')
+    : `<div class="vide-bloc"><b>${dossiers.length ? 'Aucun dossier en cours' : 'Votre premier dépôt'}</b>${dossiers.length ? 'Toutes vos formalités sont terminées.' : 'Choisissez la formalité, indiquez le SIREN, joignez le PV et les statuts.'}<p style="margin-top:14px"><button class="btn" type="button" onclick="ouvrirDepot()">Déposer une formalité</button></p></div>`;
+  const n = (f) => dossiers.filter(f).length;
+  document.getElementById('repartition').innerHTML = F.anneau([
+    { l: 'Reçus, en vérification', n: n((d) => ['recu', 'analyse'].includes(d.statut)), c: 'var(--texte-2)' },
+    { l: 'Pièces demandées', n: n((d) => ['attente', 'brouillon'].includes(d.statut)), c: 'var(--ambre)' },
+    { l: 'Déposés, au greffe', n: n((d) => ['depose', 'greffe', 'instruction'].includes(d.statut)), c: 'var(--bleu)' },
+    { l: 'Validés', n: n((d) => d.statut === 'valide'), c: 'var(--vert)' }
+  ], 'dossiers');
+  document.getElementById('activite').innerHTML = F.activite(dossiers, 6);
+
+  // Liste complète
+  const q = document.getElementById('recherche').value.trim().toLowerCase().replace(/\s/g, '');
+  const liste = dossiers.filter(FILTRES[filtre]).filter((d) => !q ||
+    [d.denomination, d.siren, d.reference, d.formalite, d.deposantNom].join(' ').toLowerCase().replace(/\s/g, '').includes(q));
+  const el = document.getElementById('liste');
+  if (!dossiers.length) {
+    el.innerHTML = `<div class="vide-bloc"><b>Votre premier dépôt</b>Choisissez la formalité, indiquez le SIREN, joignez le PV et les statuts. Nous vous confirmons la réception par e-mail.<p style="margin-top:14px"><button class="btn" type="button" onclick="ouvrirDepot()">Déposer une formalité</button></p></div>`;
+    return;
+  }
+  el.innerHTML = liste.length ? liste.map(ligneDossier).join('') : '<div class="vide-bloc">Aucun dossier ne correspond à cette recherche.</div>';
+}
+
+let filtreDocs = 'finaux';
+function afficherDocuments() {
+  const lignes = [];
+  dossiers.forEach((d) => {
+    (d.documentsFinaux || []).forEach((p) => lignes.push({ p, d, finaux: true, quand: d.misAJourLe }));
+    (d.pieces || []).forEach((p) => lignes.push({ p, d, finaux: false, quand: d.deposeLe || d.creeLe }));
+  });
+  lignes.sort((x, y) => String(y.quand).localeCompare(String(x.quand)));
+  const nf = lignes.filter((l) => l.finaux).length;
+  document.querySelector('[data-docs="finaux"] b').textContent = nf;
+  document.querySelector('[data-docs="pieces"] b').textContent = lignes.length - nf;
+  const q = document.getElementById('recherche-docs').value.trim().toLowerCase();
+  const vues = lignes.filter((l) => l.finaux === (filtreDocs === 'finaux')).filter((l) => !q || [l.p.nom, l.p.type, l.d.denomination, l.d.reference, l.d.formalite].join(' ').toLowerCase().includes(q));
+  document.querySelector('#t-docs tbody').innerHTML = vues.map(({ p, d, quand }) => `<tr>
+    <td><div class="cellule-soc"><span class="ico-doc">${esc(F.extension(p.nom))}</span><div><span class="soc">${esc(p.nom)}</span><div class="sec">${esc(p.type)}${p.taille ? ', ' + F.taille(p.taille) : ''}</div></div></div></td>
+    <td data-tri="${esc(d.denomination)}"><button class="btn-lien lien-dossier" type="button" data-ouvrir="${d.id}">${esc(d.denomination)}</button><div class="sec">${esc(d.formalite)}</div></td>
+    <td class="num sec">${esc(d.reference)}</td>
+    <td class="num" data-tri="${esc(quand)}">${F.date(quand)}</td>
+    <td class="droite"><a class="btn second petit" href="${esc(p.url)}" target="_blank" rel="noopener" download="${esc(p.nom)}">${F.ico('export')}Télécharger</a></td></tr>`).join('')
+    || `<tr><td colspan="5" class="vide-ligne">${filtreDocs === 'finaux' ? 'Les documents définitifs (Kbis, récépissés, extraits) apparaissent ici dès qu\'une formalité est validée.' : 'Aucune pièce transmise pour le moment.'}</td></tr>`;
+}
+document.querySelectorAll('[data-docs]').forEach((b) => b.addEventListener('click', () => {
+  filtreDocs = b.dataset.docs;
+  document.querySelectorAll('[data-docs]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+  afficherDocuments();
+}));
+document.getElementById('recherche-docs').addEventListener('input', afficherDocuments);
+
+function choisirFiltre(f) {
+  filtre = f;
+  document.querySelectorAll('[data-filtre]').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.filtre === f)));
+  afficher();
+}
+document.querySelectorAll('[data-filtre]').forEach((b) => b.addEventListener('click', () => choisirFiltre(b.dataset.filtre)));
+document.querySelectorAll('[data-aller]').forEach((b) => b.addEventListener('click', () => { choisirFiltre(b.dataset.aller); montrerVue('dossiers'); }));
+document.getElementById('recherche').addEventListener('input', afficher);
+document.getElementById('recherche-globale').addEventListener('input', (e) => {
+  document.getElementById('recherche').value = e.target.value;
+  if (document.getElementById('vue-dossiers').hidden) { choisirFiltre('tous'); montrerVue('dossiers'); } else afficher();
+});
+document.querySelector('.contenu').addEventListener('click', (e) => {
+  const c = e.target.closest('.dossier'); if (c) { ouvrirDossier(c.dataset.id); return; }
+  if (e.target.closest('[data-compte]')) ouvrirCompte();
+  const o = e.target.closest('[data-ouvrir]'); if (o) ouvrirDossier(o.dataset.ouvrir);
+});
+document.getElementById('cloche').addEventListener('click', () => {
+  if (dossiers.some(FILTRES.action)) { choisirFiltre('action'); montrerVue('dossiers'); } else { montrerVue('accueil'); F.toast('Rien à faire de votre côté pour le moment.'); }
+});
+document.getElementById('btn-deposer').addEventListener('click', () => ouvrirDepot());
+document.querySelector('[data-deposer]').addEventListener('click', () => { document.querySelector('.app').classList.remove('menu-ouvert'); ouvrirDepot(); });
+document.querySelector('.contenu').addEventListener('keydown', (e) => { const tr = e.target.closest('tr[data-ouvrir]'); if (tr && e.key === 'Enter') ouvrirDossier(tr.dataset.ouvrir); });
+document.getElementById('btn-compte').addEventListener('click', ouvrirCompte);
+
+document.getElementById('btn-export').addEventListener('click', () => {
+  if (!dossiers.length) { F.toast('Aucun dossier à exporter.', true); return; }
+  F.telechargerCsv(`dossiers-formalys-${new Date().toISOString().slice(0, 10)}.csv`,
+    ['Référence', 'Société', 'SIREN', 'Formalité', 'Étape', 'Déposé le', 'Déposant', 'Honoraires HT', 'Frais officiels', 'N° INPI', 'N° facture'],
+    dossiers.filter((d) => d.statut !== 'brouillon').map((d) => [d.reference, d.denomination, d.siren, d.formalite, d.statutLibelle, F.date(d.deposeLe), d.deposantNom,
+      F.nombreFr(d.honoraires), F.nombreFr(d.fraisTotal || null), d.numeroInpi, d.numeroFacture]));
+});
+
+/* ───────────── Pièces à joindre (dépôt et complément) ───────────── */
+function devinerType(nom) {
+  const n = nom.toLowerCase();
+  if (/statut/.test(n)) return 'Statuts';
+  if (/\bpv\b|proc[eè]s|d[ée]cision|assembl|\bag[eo]?\b/.test(n)) return 'PV / décision';
+  if (/cni|identit|passeport/.test(n)) return "Pièce d'identité";
+  if (/condamn|dnc/.test(n)) return 'Déclaration de non-condamnation';
+  if (/annonce|jal|parution/.test(n)) return 'Annonce légale';
+  if (/fonds|d[ée]positaire|banque/.test(n)) return 'Attestation de dépôt des fonds';
+  if (/si[eè]ge|domicil|bail|locaux/.test(n)) return 'Justificatif de siège';
+  if (/d[ée]mission|acceptation/.test(n)) return 'Lettre de démission / acceptation';
+  return 'Autre';
+}
+/* Rapproche une pièce conseillée (texte libre) d'un type de pièce. */
+function typeConseil(texte) {
+  const t = texte.toLowerCase();
+  if (/^pv|d[ée]cision|constatant/.test(t)) return 'PV / décision';
+  if (/statuts/.test(t)) return 'Statuts';
+  if (/identit/.test(t)) return "Pièce d'identité";
+  if (/non-condamnation/.test(t)) return 'Déclaration de non-condamnation';
+  if (/si[eè]ge|locaux|occupation/.test(t)) return 'Justificatif de siège';
+  if (/fonds|d[ée]positaire/.test(t)) return 'Attestation de dépôt des fonds';
+  if (/d[ée]mission|acceptation/.test(t)) return 'Lettre de démission / acceptation';
+  return null;
+}
+
+function zoneFichiers(conteneur, { surChange } = {}) {
+  const fichiers = [];
+  conteneur.innerHTML = `
+    <div class="depot-zone" tabindex="0" role="button" aria-label="Ajouter des fichiers">
+      <strong>Glissez vos fichiers ici</strong> ou cliquez pour les choisir
+      <small>PDF, JPG, PNG ou Word, 20 Mo maximum par fichier</small>
+      <input type="file" multiple hidden accept=".${catalogue.extensions.join(',.')}">
+    </div>
+    <ul class="fichiers" style="margin-top:14px" hidden></ul>`;
+  const zone = conteneur.querySelector('.depot-zone');
+  const input = conteneur.querySelector('input[type=file]');
+  const ul = conteneur.querySelector('ul');
+  const rendre = () => {
+    ul.hidden = !fichiers.length;
+    ul.innerHTML = fichiers.map((f, i) => `<li>
+      <span class="ico-f" aria-hidden="true">${esc(F.extension(f.file.name))}</span>
+      <span class="nom"><b title="${esc(f.file.name)}">${esc(f.file.name)}</b><small>${F.taille(f.file.size)}</small></span>
+      <select data-i="${i}" aria-label="Type de pièce pour ${esc(f.file.name)}" ${f.etat === 'ok' ? 'disabled' : ''}>${catalogue.typesPieces.map((t) => `<option ${t === f.type ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select>
+      ${f.etat ? `<span class="etat ${f.etat === 'ok' ? 'ok' : f.etat === 'ko' ? 'ko' : ''}">${f.etat === 'ok' ? 'Envoyé' : f.etat === 'ko' ? 'Échec' : 'Envoi…'}</span>` : `<button class="retirer" type="button" data-retirer="${i}" aria-label="Retirer ${esc(f.file.name)}">×</button>`}
+    </li>`).join('');
+    if (surChange) surChange(fichiers);
+  };
+  const ajouter = (liste) => {
+    for (const file of liste) {
+      const ext = file.name.split('.').pop().toLowerCase();
+      if (!catalogue.extensions.includes(ext)) { F.toast(`« ${file.name} » : format non accepté (PDF, JPG, PNG ou Word).`, true); continue; }
+      if (file.size > catalogue.tailleMaxPiece) { F.toast(`« ${file.name} » dépasse 20 Mo. Scannez en 200 ppp noir et blanc, ou séparez le document en plusieurs fichiers.`, true); continue; }
+      fichiers.push({ file, type: devinerType(file.name), etat: '' });
+    }
+    rendre();
+  };
+  zone.addEventListener('click', () => input.click());
+  zone.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); input.click(); } });
+  input.addEventListener('change', () => { ajouter(input.files); input.value = ''; });
+  zone.addEventListener('dragover', (e) => { e.preventDefault(); zone.classList.add('survol'); });
+  zone.addEventListener('dragleave', () => zone.classList.remove('survol'));
+  zone.addEventListener('drop', (e) => { e.preventDefault(); zone.classList.remove('survol'); ajouter(e.dataTransfer.files); });
+  ul.addEventListener('change', (e) => { if (e.target.dataset.i) { fichiers[+e.target.dataset.i].type = e.target.value; if (surChange) surChange(fichiers); } });
+  ul.addEventListener('click', (e) => { const i = e.target.dataset.retirer; if (i !== undefined) { fichiers.splice(+i, 1); rendre(); } });
+
+  async function envoyer(dossierId) {
+    let dossier = null;
+    let echecs = 0;
+    for (const f of fichiers) {
+      if (f.etat === 'ok') continue;
+      f.etat = 'envoi'; rendre();
+      try {
+        ({ dossier } = await F.envoyerPiece({ dossierId, type: f.type, fichier: f.file, morceau: catalogue.tailleMorceau }));
+        f.etat = 'ok';
+      } catch (e) {
+        f.etat = 'ko'; echecs++;
+        F.toast(`« ${f.file.name} » : ${e.message}`, true);
+      }
+      rendre();
+    }
+    return { dossier, echecs };
+  }
+  return { fichiers, envoyer };
+}
+
+/* ───────────── Nouveau dépôt : formulaire + bordereau ───────────── */
+function ouvrirDepot(brouillon) {
+  const groupes = [...new Set(catalogue.formalites.map((f) => f.categorie))];
+  const options = groupes.map((g) => `<optgroup label="${esc(g)}">${catalogue.formalites.filter((f) => f.categorie === g)
+    .map((f) => `<option value="${f.code}">${esc(f.libelle)}</option>`).join('')}</optgroup>`).join('');
+  const el = document.createElement('div');
+  el.className = 'depot';
+  el.setAttribute('role', 'dialog');
+  el.setAttribute('aria-modal', 'true');
+  el.setAttribute('aria-labelledby', 'depot-titre');
+  el.innerHTML = `
+    <div class="depot-haut">
+      <img src="/assets/logo-clair.png" alt="" width="32" height="32"><div><b id="depot-titre">Nouvelle formalité</b><small>${esc(moi.clientNom)}, accord-cadre FORMALYS CONSEIL</small></div>
+      <button class="btn second" type="button" data-fermer>Fermer</button>
+    </div>
+    <div class="depot-corps">
+      <form class="depot-form" id="form-depot" novalidate>
+        <section>
+          <h2><span class="no-etape">1</span>Quelle formalité ?</h2>
+          <select id="d-formalite" aria-label="Formalité"><option value="">Choisir dans la liste</option>${options}</select>
+          <p class="tarif" id="d-tarif">Le tarif de l'accord-cadre s'affiche dès que vous choisissez.</p>
+        </section>
+        <section>
+          <h2><span class="no-etape">2</span><span id="titre-societe">Pour quelle société ?</span></h2>
+          <div id="bloc-siren" class="siren-ligne">
+            <label class="champ" style="margin:0"><span>SIREN</span>
+              <input type="text" id="d-siren" class="siren-input" inputmode="numeric" autocomplete="off" placeholder="000 000 000" maxlength="11">
+              <em>Les 9 chiffres figurant sur le Kbis.</em>
+            </label>
+            <div class="fiche-societe attente" id="d-societe" aria-live="polite">
+              <p class="fiche-msg">La forme sociale, la dénomination, le capital et les mandataires s'affichent ici dès que le SIREN est saisi.</p>
+            </div>
+          </div>
+          <label class="champ" id="bloc-denom" hidden style="margin:0"><span class="sr">Dénomination sociale</span>
+            <input type="text" id="d-denom" autocomplete="off" placeholder="ex. SCI Les Tilleuls">
+          </label>
+        </section>
+        <section>
+          <h2><span class="no-etape">3</span>Les pièces <span class="facultatif" id="d-compte"></span></h2>
+          <p class="tarif" id="d-pieces-aide" style="margin:-6px 0 16px">Choisissez d'abord la formalité : les pièces à fournir s'affichent ici, une case par pièce.</p>
+          <div class="tuiles" id="d-tuiles"></div>
+        </section>
+        <section>
+          <h2><span class="no-etape">4</span>Précisions <span class="facultatif">facultatif</span></h2>
+          <textarea id="d-commentaire" aria-label="Précisions pour nos juristes" placeholder="Nom du nouveau dirigeant, date d'effet, urgence…"></textarea>
+        </section>
+      </form>
+
+      <aside class="bordereau" aria-label="Bordereau de dépôt">
+        <div class="entete-b">
+          <img src="/assets/logo-sombre.png" alt="" width="40" height="40"><div><b>Bordereau de dépôt</b><small>FORMALYS CONSEIL<br>173 rue de Courcelles, Paris 17e</small></div>
+          <div class="no" id="b-no">Numéro attribué à l'envoi</div>
+        </div>
+        <dl>
+          <dt>Déposant</dt><dd>${esc(moi.prenom)} ${esc(moi.nom)}, ${esc(moi.clientNom)}</dd>
+          <dt>Formalité</dt><dd id="b-formalite" class="vide-b"></dd>
+          <dt>Société</dt><dd id="b-societe" class="vide-b"></dd>
+          <dt>Pièces jointes</dt><dd id="b-pieces" class="vide-b"></dd>
+        </dl>
+        <div class="total"><span>Honoraires</span><b class="num" id="b-total">—</b></div>
+        <p class="mention">Hors frais officiels (greffe, annonce légale, INPI), avancés par FORMALYS et refacturés sur justificatifs.</p>
+        <p class="erreur" id="d-err" role="alert" hidden></p>
+        <div id="b-actions">
+          <button class="btn grand" type="submit" form="form-depot" id="d-envoyer">Envoyer le dossier</button>
+          <p class="info">Confirmation envoyée à ${esc(moi.email)}</p>
+        </div>
+      </aside>
+    </div>`;
+  document.body.appendChild(el);
+  document.body.style.overflow = 'hidden';
+  const precedent = document.activeElement;
+  const fermer = () => { el.remove(); document.body.style.overflow = ''; document.removeEventListener('keydown', clavier); if (precedent && precedent.focus) precedent.focus(); charger(); };
+  const clavier = (e) => { if (e.key === 'Escape') fermer(); };
+  document.addEventListener('keydown', clavier);
+  el.addEventListener('click', (e) => { if (e.target.closest('[data-fermer]')) fermer(); });
+
+  const $ = (s) => el.querySelector(s);
+  let entreprise = null;
+  let dossierId = brouillon ? brouillon.id : null;
+  let verrouille = false;
+  const dejaEnvoyees = brouillon ? brouillon.pieces : [];
+  const formalite = () => catalogue.formalites.find((f) => f.code === $('#d-formalite').value);
+  const combo = F.choixFormalite($('#d-formalite'), catalogue.formalites);
+
+  /* ── Une case par pièce à fournir ── */
+  const AUTRE = 'Autre pièce';
+  let tuiles = [];
+  const facultative = (lib) => /\((si |le cas échéant)/i.test(lib);
+  function construireTuiles() {
+    const f = formalite();
+    const anciennes = new Map(tuiles.map((t) => [t.libelle, t.fichiers]));
+    tuiles = f ? f.pieces.filter((x) => !facultative(x)).concat(f.pieces.filter(facultative), [AUTRE]).map((libelle) => ({ libelle, fichiers: anciennes.get(libelle) || [] })) : [];
+    // Fichiers déposés dans une case qui n'existe plus (changement de formalité) : rangés dans « Autre pièce ».
+    const libelles = new Set(tuiles.map((t) => t.libelle));
+    anciennes.forEach((fichiers, lib) => { if (!libelles.has(lib) && tuiles.length) tuiles[tuiles.length - 1].fichiers.push(...fichiers); });
+    $('#d-pieces-aide').textContent = f
+      ? 'Cliquez sur une case ou glissez-y le fichier correspondant. Les cases en pointillés ne sont à remplir que si elles vous concernent.'
+      : 'Choisissez d\'abord la formalité : les pièces à fournir s\'affichent ici, une case par pièce.';
+    rendreTuiles();
+  }
+  function rendreTuiles() {
+    const ext = catalogue.extensions.map((x) => '.' + x).join(',');
+    $('#d-tuiles').innerHTML = tuiles.map((t, i) => {
+      const deja = dejaEnvoyees.filter((p) => p.type === t.libelle);
+      const pleine = t.fichiers.length || deja.length;
+      const fichiers = deja.map((p) => `<li><span>${esc(p.nom)}</span><em class="ok">Envoyé</em></li>`).concat(t.fichiers.map((x, j) => `<li><span title="${esc(x.file.name)}">${esc(x.file.name)}</span>${
+        x.etat === 'ok' ? '<em class="ok">Envoyé</em>' : x.etat === 'envoi' ? `<em data-envoi="${esc(x.file.name)}">Envoi…${x.pct ? ' ' + x.pct + ' %' : ''}</em>` : x.etat === 'ko' ? '<em class="ko">Échec</em>'
+        : verrouille ? '' : `<button type="button" class="retirer" data-retirer="${i}:${j}" aria-label="Retirer ${esc(x.file.name)}">×</button>`}</li>`)).join('');
+      const option = t.libelle === AUTRE || facultative(t.libelle);
+      const m = t.libelle.match(/^(.*?)\s*\(((?:si |le cas échéant).*)\)$/i);
+      const titre = t.libelle === AUTRE ? `${esc(t.libelle)} <small>(facultatif)</small>`
+        : m ? `${esc(m[1])} <small>${esc(m[2].charAt(0).toUpperCase() + m[2].slice(1))}</small>` : esc(t.libelle);
+      return `<div class="tuile ${pleine ? 'pleine' : ''} ${option ? 'autre' : ''}" data-i="${i}" tabindex="${verrouille ? -1 : 0}" role="button" aria-label="Ajouter un fichier : ${esc(t.libelle)}">
+        <input type="file" multiple hidden accept="${ext}">
+        <span class="tuile-ico" aria-hidden="true">${pleine ? '✓' : '+'}</span>
+        <span class="tuile-titre">${titre}</span>
+        ${pleine ? `<ul class="tuile-fichiers">${fichiers}</ul>${verrouille ? '' : '<span class="tuile-aide">Ajouter un autre fichier</span>'}` : '<span class="tuile-aide"><span class="si-souris">Cliquez ou glissez le fichier ici</span><span class="si-tactile">Touchez pour ajouter le fichier</span></span>'}
+      </div>`;
+    }).join('');
+    const requises = (t) => t.libelle !== AUTRE && !facultative(t.libelle);
+    const n = tuiles.filter((t) => requises(t) && (t.fichiers.length || dejaEnvoyees.some((p) => p.type === t.libelle))).length;
+    const total = tuiles.filter(requises).length;
+    $('#d-compte').textContent = total ? `${n} / ${total} obligatoires` : '';
+    majBordereau();
+  }
+  function ajouterFichiers(i, liste) {
+    if (verrouille) return;
+    for (const file of liste) {
+      const extn = file.name.split('.').pop().toLowerCase();
+      if (!catalogue.extensions.includes(extn)) { F.toast(`« ${file.name} » : format non accepté (PDF, JPG, PNG ou Word).`, true); continue; }
+      if (file.size > catalogue.tailleMaxPiece) { F.toast(`« ${file.name} » dépasse 20 Mo. Scannez en 200 ppp noir et blanc, ou séparez le document en plusieurs fichiers.`, true); continue; }
+      tuiles[i].fichiers.push({ file, etat: '' });
+    }
+    rendreTuiles();
+  }
+  const conteneur = $('#d-tuiles');
+  conteneur.addEventListener('click', (e) => {
+    const r = e.target.closest('[data-retirer]');
+    if (r) { const [i, j] = r.dataset.retirer.split(':').map(Number); tuiles[i].fichiers.splice(j, 1); rendreTuiles(); return; }
+    const t = e.target.closest('.tuile');
+    if (t && !verrouille && !e.target.closest('input')) t.querySelector('input[type=file]').click();
+  });
+  conteneur.addEventListener('keydown', (e) => {
+    const t = e.target.closest('.tuile');
+    if (t && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); if (!verrouille) t.querySelector('input[type=file]').click(); }
+  });
+  conteneur.addEventListener('change', (e) => {
+    const t = e.target.closest('.tuile');
+    if (t && e.target.files) { ajouterFichiers(+t.dataset.i, e.target.files); }
+  });
+  conteneur.addEventListener('dragover', (e) => { const t = e.target.closest('.tuile'); if (t && !verrouille) { e.preventDefault(); t.classList.add('survol'); } });
+  conteneur.addEventListener('dragleave', (e) => { const t = e.target.closest('.tuile'); if (t) t.classList.remove('survol'); });
+  conteneur.addEventListener('drop', (e) => { const t = e.target.closest('.tuile'); if (t) { e.preventDefault(); t.classList.remove('survol'); ajouterFichiers(+t.dataset.i, e.dataTransfer.files); } });
+
+  async function envoyerFichiers(id) {
+    let echecs = 0;
+    for (const t of tuiles) {
+      for (const x of t.fichiers) {
+        if (x.etat === 'ok') continue;
+        x.etat = 'envoi'; rendreTuiles();
+        try {
+          await F.envoyerPiece({ dossierId: id, type: t.libelle === AUTRE ? 'Autre' : t.libelle, fichier: x.file, morceau: catalogue.tailleMorceau,
+            progression: (v) => { x.pct = Math.round(v * 100); const em = conteneur.querySelector(`[data-envoi="${CSS.escape(x.file.name)}"]`); if (em) em.textContent = `Envoi… ${x.pct} %`; } });
+          x.etat = 'ok';
+        } catch (err) { x.etat = 'ko'; echecs++; F.toast(`« ${x.file.name} » : ${err.message}`, true); }
+        rendreTuiles();
+      }
+    }
+    return echecs;
+  }
+  const nbFichiers = () => tuiles.reduce((s, t) => s + t.fichiers.length, 0);
+
+  function majBordereau() {
+    const f = formalite();
+    const remplir = (id, html) => { const dd = $(id); dd.classList.toggle('vide-b', !html); dd.innerHTML = html || ''; };
+    remplir('#b-formalite', f ? esc(f.libelle) : '');
+    const sirenTxt = $('#d-siren').value.replace(/\D/g, '');
+    let soc = '';
+    if (f && f.creation) soc = $('#d-denom').value.trim() ? `${esc($('#d-denom').value.trim())}<br><span style="color:var(--muted);font-weight:400">à immatriculer</span>` : '';
+    else if (entreprise && entreprise.trouve) soc = `${esc(entreprise.denomination)}<br><span class="num" style="color:var(--muted);font-weight:400">${esc(entreprise.formeJuridique || '')}${entreprise.formeJuridique ? '<br>' : ''}SIREN ${F.siren(sirenTxt)}</span>`;
+    else if (F.sirenValide(sirenTxt)) soc = `<span class="num">SIREN ${F.siren(sirenTxt)}</span>`;
+    remplir('#b-societe', soc);
+    const lignes = [];
+    tuiles.forEach((t) => t.fichiers.forEach((x) => lignes.push(x.file.name)));
+    dejaEnvoyees.forEach((p) => lignes.push(p.nom));
+    remplir('#b-pieces', lignes.length ? `<ul>${lignes.map((n) => `<li>${esc(n)}</li>`).join('')}</ul>` : '');
+    $('#b-total').textContent = f ? (f.honoraires == null ? 'Sur devis' : F.euros(f.honoraires).replace(' HT', '')) : '—';
+  }
+
+  $('#d-formalite').addEventListener('change', () => {
+    const f = formalite();
+    $('#d-tarif').innerHTML = !f ? 'Le tarif de l\'accord-cadre s\'affiche dès que vous choisissez.'
+      : f.honoraires == null ? 'Sur devis : nous vous adressons un devis après étude de la demande.'
+      : `<b>${F.euros(f.honoraires)}</b> d'honoraires (accord-cadre), hors frais officiels.`;
+    $('#bloc-siren').hidden = !!(f && f.creation);
+    $('#bloc-denom').hidden = !(f && f.creation);
+    $('#titre-societe').textContent = f && f.creation ? 'Dénomination sociale' : 'Pour quelle société ?';
+    construireTuiles();
+  });
+  $('#d-denom').addEventListener('input', majBordereau);
+
+  /* ── Fiche société relevée au registre ── */
+  const fiche = $('#d-societe');
+  const ligneFiche = (libelle, valeur, large) => `<div class="${large ? 'large' : ''}"><dt>${libelle}</dt><dd>${valeur}</dd></div>`;
+  function afficherFiche(e) {
+    const nd = '<span class="nd">Non communiqué</span>';
+    const mand = e.mandataires && e.mandataires.length
+      ? e.mandataires.map((m) => `<span class="mandat"><small>${esc(m.qualite)}</small>${esc(m.nom)}</span>`).join('') : nd;
+    fiche.className = 'fiche-societe' + (e.actif ? '' : ' ko');
+    fiche.innerHTML = `<dl>
+      ${ligneFiche('Dénomination sociale', `<strong>${esc(e.denomination)}</strong>`)}
+      ${ligneFiche('Forme sociale', e.formeJuridique ? esc(e.formeJuridique) : nd)}
+      ${ligneFiche('Capital social', typeof e.capital === 'number' ? F.euros(e.capital).replace(' HT', '') : nd)}
+      ${ligneFiche(e.mandataires && e.mandataires.length > 1 ? 'Mandataires sociaux' : 'Mandataire social', mand, true)}
+    </dl>${e.actif ? '' : '<p class="fiche-msg ko">Attention : société radiée au registre.</p>'}`;
+  }
+  let minuteur;
+  $('#d-siren').addEventListener('input', (e) => {
+    const brut = e.target.value.replace(/\D/g, '').slice(0, 9);
+    e.target.value = brut.replace(/^(\d{3})(\d{0,3})(\d{0,3}).*/, (m, a, b, c) => [a, b, c].filter(Boolean).join(' '));
+    entreprise = null;
+    clearTimeout(minuteur);
+    majBordereau();
+    if (brut.length < 9) {
+      fiche.className = 'fiche-societe attente';
+      fiche.innerHTML = '<p class="fiche-msg">La forme sociale, la dénomination, le capital et les mandataires s\'affichent ici dès que le SIREN est saisi.</p>';
+      return;
+    }
+    if (!F.sirenValide(brut)) { fiche.className = 'fiche-societe ko'; fiche.innerHTML = '<p class="fiche-msg">Ce SIREN n\'est pas valide : vérifiez les 9 chiffres.</p>'; return; }
+    fiche.className = 'fiche-societe attente charge'; fiche.innerHTML = '<p class="fiche-msg">Recherche de la société au registre…</p>';
+    minuteur = setTimeout(async () => {
+      try {
+        entreprise = await api('/api/entreprise?siren=' + brut);
+        if (entreprise.trouve) afficherFiche(entreprise);
+        else { fiche.className = 'fiche-societe attente'; fiche.innerHTML = '<p class="fiche-msg">SIREN valide, mais société absente de l\'annuaire public. Vous pouvez tout de même déposer le dossier.</p>'; }
+      } catch (err) { fiche.className = 'fiche-societe attente'; fiche.innerHTML = `<p class="fiche-msg">${esc(err.message)}</p>`; }
+      majBordereau();
+    }, 250);
+  });
+
+  if (brouillon) {
+    $('#d-formalite').value = brouillon.codeFormalite;
+    $('#d-formalite').dispatchEvent(new Event('change'));
+    $('#d-siren').value = F.siren(brouillon.siren);
+    $('#d-denom').value = brouillon.denomination;
+    entreprise = { trouve: !!brouillon.denomination, denomination: brouillon.denomination, formeJuridique: brouillon.formeSociale, capital: brouillon.capitalSocial,
+      mandataires: (brouillon.mandataires || []).map((l) => { const [q, ...n] = l.split(' : '); return { qualite: q, nom: n.join(' : ') }; }), actif: true };
+    if (brouillon.siren && brouillon.denomination) afficherFiche(entreprise);
+    $('#d-commentaire').value = brouillon.commentaire;
+    ['#d-formalite', '#d-siren', '#d-denom', '#d-commentaire'].forEach((s) => { $(s).disabled = true; });
+    combo.sync();
+    $('#b-no').innerHTML = 'N° <b>' + esc(brouillon.reference) + '</b>';
+    majBordereau();
+  } else {
+    majBordereau();
+    setTimeout(() => combo.focus(), 80);
+  }
+
+  $('#form-depot').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const err = $('#d-err');
+    const montrer = (m) => { err.textContent = m; err.hidden = false; };
+    err.hidden = true;
+    const f = formalite();
+    if (!f) return montrer('Choisissez la formalité.');
+    const siren = $('#d-siren').value.replace(/\D/g, '');
+    if (!f.creation && !F.sirenValide(siren)) return montrer('Indiquez un SIREN valide (9 chiffres).');
+    if (f.creation && !$('#d-denom').value.trim()) return montrer('Indiquez la dénomination sociale de la société à immatriculer.');
+    if (!nbFichiers() && !dejaEnvoyees.length) return montrer('Joignez au moins une pièce : cliquez sur la case correspondante (PV, statuts…).');
+
+    const bouton = $('#d-envoyer');
+    bouton.disabled = true; bouton.textContent = 'Envoi en cours…';
+    try {
+      if (!dossierId) {
+        const { dossier } = await api('/api/dossiers', { methode: 'POST', corps: {
+          codeFormalite: f.code, siren, denomination: $('#d-denom').value.trim(), commentaire: $('#d-commentaire').value.trim()
+        } });
+        dossierId = dossier.id;
+        $('#b-no').innerHTML = 'N° <b>' + esc(dossier.reference) + '</b>';
+      }
+      const echecs = await envoyerFichiers(dossierId);
+      if (echecs) {
+        montrer(`${pluriel(echecs, 'fichier')} n'${echecs > 1 ? 'ont' : 'a'} pas pu être envoyé${echecs > 1 ? 's' : ''}. Retirez-le${echecs > 1 ? 's' : ''} ou réessayez : les autres pièces sont conservées.`);
+        bouton.disabled = false; bouton.textContent = 'Réessayer l\'envoi';
+        tuiles.forEach((t) => t.fichiers.filter((x) => x.etat === 'ko').forEach((x) => { x.etat = ''; }));
+        rendreTuiles();
+        return;
+      }
+      const { dossier, mail } = await api('/api/dossiers?id=' + dossierId, { methode: 'PATCH', corps: { action: 'finaliser' } });
+      $('#b-no').innerHTML = 'N° <b>' + esc(dossier.reference) + '</b>';
+      el.querySelectorAll('#form-depot input, #form-depot select, #form-depot textarea').forEach((x) => { x.disabled = true; });
+      verrouille = true; rendreTuiles();
+      $('.bordereau').insertAdjacentHTML('beforeend', `<div class="tampon" aria-hidden="true"><b>ENVOYÉ</b><small>${new Date().toLocaleDateString('fr-FR')}</small></div>`);
+      $('#b-actions').innerHTML = `<div class="suite-envoi" role="status">
+        <p>${mail && mail.envoye ? `Dossier enregistré. Une confirmation vient de partir à <strong>${esc(moi.email)}</strong>.` : 'Dossier enregistré. Il est bien reçu et consultable dans votre espace.'}</p>
+        <button class="btn grand" type="button" data-fermer style="width:100%">Voir mes dossiers</button>
+        <p class="info"><button class="btn-lien" type="button" id="encore">Déposer une autre formalité</button></p></div>`;
+      $('#encore').addEventListener('click', () => { fermer(); ouvrirDepot(); });
+    } catch (ex) {
+      montrer(ex.message);
+      bouton.disabled = false; bouton.textContent = 'Envoyer le dossier';
+    }
+  });
+}
+
+/* ───────────── Détail d'un dossier ───────────── */
+function ouvrirDossier(id) {
+  const d = dossiers.find((x) => x.id === id);
+  if (!d) return;
+  if (d.statut === 'brouillon') return ouvrirDepot(d);
+  history.replaceState(null, '', '#' + id);
+  const clos = ['valide', 'annule'].includes(d.statut);
+  const { el } = F.panneau(`
+    <div class="panneau-tete">
+      <div class="avatar" aria-hidden="true">${esc(F.initiales(d.denomination))}</div>
+      <div><h2>${esc(d.denomination || 'Société')}</h2>
+        <div class="ref"><span>Réf. <b>${esc(d.reference)}</b></span>${d.siren ? `<span>SIREN <b class="num">${F.siren(d.siren)}</b></span>` : ''}</div></div>
+      ${F.badge(d)}
+      <button class="fermer" type="button" data-fermer aria-label="Fermer">×</button>
+    </div>
+    <div class="panneau-corps">
+      ${d.messageClient ? `<div class="message-formalys ${d.statut === 'attente' ? '' : 'neutre'}"><strong>Message de FORMALYS CONSEIL</strong>${esc(d.messageClient)}</div>` : ''}
+      ${clos || d.statut !== 'attente' ? '' : `<div class="bloc" id="bloc-ajout">
+        <h3>Transmettre les pièces demandées</h3>
+        ${d.piecesARefaire.length ? `<ul class="a-refaire">${d.piecesARefaire.map((p) => `<li><strong>${esc(p.type || p.nom)}</strong><span>${esc(p.controle.motif)}</span></li>`).join('')}</ul>` : ''}
+        <div id="ajout"></div>
+        <label class="champ" style="margin:14px 0 0"><span>Message pour nos juristes (facultatif)</span><textarea id="msg-complement"></textarea></label>
+        <button class="btn" type="button" id="btn-ajout" style="margin-top:14px">Transmettre le complément</button>
+      </div>`}
+      <div class="bloc">
+        <h3>${esc(d.formalite)}</h3>
+        ${d.statut === 'annule' ? '<p class="chapo">Dossier annulé.</p>' : F.etapes(d, catalogue)}
+      </div>
+      ${d.documentsFinaux.length ? `<div class="bloc"><h3>Documents définitifs</h3>${F.fichiers(d.documentsFinaux)}</div>` : ''}
+      <div class="bloc">
+        <h3>Pièces transmises</h3>
+        ${d.pieces.length ? F.fichiers(d.pieces) : '<p class="chapo">Aucune pièce.</p>'}
+        ${clos || d.statut === 'attente' ? '' : `<p style="margin:14px 0 0" id="lien-ajout"><button class="btn-lien" type="button" id="montrer-ajout">Ajouter une pièce au dossier</button></p>
+          <div id="bloc-ajout" hidden style="margin-top:14px"><div id="ajout"></div><button class="btn" type="button" id="btn-ajout" style="margin-top:14px">Envoyer les pièces</button></div>`}
+      </div>
+      <div class="bloc">
+        <h3>Dossier</h3>
+        <dl class="fiche">
+          ${d.formeSociale ? `<dt>Forme sociale</dt><dd>${esc(d.formeSociale)}</dd>` : ''}
+          ${d.capitalSocial != null ? `<dt>Capital social</dt><dd class="num">${F.euros(d.capitalSocial).replace(' HT', '')}</dd>` : ''}
+          ${d.mandataires && d.mandataires.length ? `<dt>Mandataires sociaux</dt><dd>${d.mandataires.map(esc).join('<br>')}</dd>` : ''}
+          <dt>Honoraires</dt><dd class="num">${F.euros(d.honoraires)}${d.honoraires != null ? ', hors frais officiels' : ''}</dd>
+          ${d.fraisTotal ? `<dt>Frais officiels</dt><dd class="num">${[['Greffe', d.fraisGreffe], ['Annonce légale', d.fraisAnnonce], ['Autres', d.autresFrais]].filter(([, v]) => v).map(([l, v]) => `${l} : ${F.euros(v).replace(' HT', '')}`).join('<br>')}</dd>` : ''}
+          ${d.numeroFacture ? `<dt>Facture</dt><dd>N° ${esc(d.numeroFacture)}${d.factureLe ? ' du ' + F.date(d.factureLe) : ''}</dd>` : ''}
+          <dt>Déposé le</dt><dd>${F.dateHeure(d.deposeLe)}${moi.role === 'referent' ? ', par ' + esc(d.deposantNom) : ''}</dd>
+          ${d.numeroInpi ? `<dt>N° de dossier INPI</dt><dd class="num">${esc(d.numeroInpi)}</dd>` : ''}
+          ${d.commentaire ? `<dt>Vos précisions</dt><dd style="white-space:pre-line">${esc(d.commentaire)}</dd>` : ''}
+        </dl>
+      </div>
+      <div class="bloc">
+        <h3>Historique</h3>
+        <ol class="historique">${d.historique.slice().reverse().map((h) => `<li><time>${F.dateHeure(h.date)}, ${esc(h.auteur)}</time>${esc(h.texte)}</li>`).join('') || '<li>—</li>'}</ol>
+      </div>
+    </div>`, { onFermer: () => { history.replaceState(null, '', location.pathname); charger(); } });
+
+  if (!clos) {
+    const zone = zoneFichiers(el.querySelector('#ajout'));
+    const montrer = el.querySelector('#montrer-ajout');
+    if (montrer) montrer.addEventListener('click', () => { el.querySelector('#bloc-ajout').hidden = false; montrer.parentElement.remove(); });
+    el.querySelector('#btn-ajout').addEventListener('click', async (e) => {
+      const b = e.currentTarget;
+      const msg = el.querySelector('#msg-complement');
+      if (!zone.fichiers.length && !(msg && msg.value.trim())) { F.toast('Ajoutez au moins un fichier.', true); return; }
+      b.disabled = true;
+      try {
+        const { echecs } = await zone.envoyer(d.id);
+        if (echecs) { b.disabled = false; return; }
+        if (d.statut === 'attente') await api('/api/dossiers?id=' + d.id, { methode: 'PATCH', corps: { action: 'complement', message: msg ? msg.value.trim() : '' } });
+        F.toast(d.statut === 'attente' ? 'Complément transmis à FORMALYS CONSEIL.' : 'Pièces ajoutées au dossier.');
+        el.querySelector('[data-fermer]').click();
+      } catch (ex) { F.toast(ex.message, true); b.disabled = false; }
+    });
+  }
+}
+
+/* ───────────── Mon compte ───────────── */
+function ouvrirCompte() {
+  const { el, fermer } = F.panneau(`
+    <div class="panneau-tete"><div class="avatar" aria-hidden="true">${esc((moi.prenom[0] || '') + (moi.nom[0] || ''))}</div><div><h2 style="text-transform:none">${esc(moi.prenom)} ${esc(moi.nom)}</h2><div class="ref"><span>${esc(moi.clientNom)}</span></div></div>
+      <button class="fermer" type="button" data-fermer aria-label="Fermer">×</button></div>
+    <form class="panneau-corps" id="form-mdp" novalidate><div class="bloc"><h3>Mon accès</h3>
+      <dl class="fiche">
+        <dt>Identifiant</dt><dd>${esc(moi.identifiant)}</dd>
+        <dt>E-mail</dt><dd>${esc(moi.email)}</dd>
+        <dt>Société</dt><dd>${esc(moi.clientNom)}</dd>
+      </dl></div><div class="bloc">
+      <h3>Changer de mot de passe</h3>
+      <label class="champ"><span>Mot de passe actuel</span><input type="password" id="m-actuel" autocomplete="current-password"></label>
+      <label class="champ"><span>Nouveau mot de passe</span><input type="password" id="m-nouveau" autocomplete="new-password"><em>10 caractères minimum.</em></label>
+      <label class="champ"><span>Confirmer le nouveau mot de passe</span><input type="password" id="m-confirm" autocomplete="new-password"></label>
+      <p class="erreur" id="m-err" role="alert" hidden></p>
+      <button class="btn" type="submit">Enregistrer le mot de passe</button>
+    </div></form>`);
+  el.querySelector('#form-mdp').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const err = el.querySelector('#m-err');
+    const n = el.querySelector('#m-nouveau').value;
+    err.hidden = true;
+    if (n.length < 10) { err.textContent = 'Le nouveau mot de passe doit contenir au moins 10 caractères.'; err.hidden = false; return; }
+    if (n !== el.querySelector('#m-confirm').value) { err.textContent = 'Les deux saisies ne correspondent pas.'; err.hidden = false; return; }
+    try {
+      await api('/api/mot-de-passe', { methode: 'POST', corps: { actuel: el.querySelector('#m-actuel').value, nouveau: n } });
+      moi.motDePasseProvisoire = false;
+      afficher();
+      fermer();
+      F.toast('Mot de passe enregistré.');
+    } catch (ex) { err.textContent = ex.message; err.hidden = false; }
+  });
+}
+
+['t-recents', 't-docs'].forEach((id) => F.triable(document.getElementById(id)));
+demarrer();
+
+/* ───────────── Assistant conversationnel ───────────── */
+(function () {
+  const bouton = document.getElementById('assistant-ouvrir');
+  const panneau = document.getElementById('assistant-panneau');
+  const liste = document.getElementById('assistant-messages');
+  const form = document.getElementById('assistant-form');
+  const champ = document.getElementById('assistant-champ');
+  const lienContact = document.getElementById('contact-chat');
+  let historique = [];
+  let enCours = false;
+
+  const ouvert = () => !panneau.hidden;
+  function basculer(etat) {
+    panneau.hidden = !etat;
+    bouton.setAttribute('aria-expanded', String(etat));
+    if (etat) champ.focus();
+  }
+  bouton.addEventListener('click', () => basculer(!ouvert()));
+  document.getElementById('assistant-fermer').addEventListener('click', () => basculer(false));
+  if (lienContact) lienContact.addEventListener('click', () => basculer(true));
+
+  function ajouterMessage(role, texte) {
+    const div = document.createElement('div');
+    div.className = 'assistant-msg ' + (role === 'user' ? 'assistant-msg-moi' : 'assistant-msg-bot');
+    div.textContent = texte;
+    liste.appendChild(div);
+    liste.scrollTop = liste.scrollHeight;
+    return div;
+  }
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const message = champ.value.trim();
+    if (!message || enCours) return;
+    champ.value = '';
+    ajouterMessage('user', message);
+    const attente = ajouterMessage('bot', '…');
+    attente.classList.add('assistant-msg-attente');
+    enCours = true;
+    try {
+      const { reponse } = await F.api('/api/assistant', { methode: 'POST', corps: { message, historique } });
+      attente.textContent = reponse;
+      attente.classList.remove('assistant-msg-attente');
+      historique.push({ role: 'user', contenu: message }, { role: 'assistant', contenu: reponse });
+      historique = historique.slice(-16);
+    } catch (ex) {
+      attente.textContent = ex.message || "L'assistant est momentanément indisponible.";
+      attente.classList.remove('assistant-msg-attente');
+    } finally {
+      enCours = false;
+    }
+  });
+})();
+</script>
+</body>
+</html>

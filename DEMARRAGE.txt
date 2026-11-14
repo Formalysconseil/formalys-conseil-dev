@@ -1,0 +1,15 @@
+FORMALYS CONSEIL — portail V11 (thème clair marine et or)
+
+Essayer en local, avec des données de démonstration (six mois d'activité fictive) :
+1. Ouvrez un Terminal dans ce dossier.
+2. npm install
+3. npm run demo
+4. Ouvrez http://localhost:8888/connexion.html
+
+Comptes de démonstration :
+  julie.lefevre / demo-julie-2026    espace client (salariée Nexity)
+  sophie.martin / demo-sophie-2026   espace client (référente : voit tous les dossiers Nexity)
+  admin         / demo-admin-2026    back-office FORMALYS
+
+Mettre en ligne : double-cliquez sur « Mettre en ligne.command » (Mac).
+Le site en ligne lit votre vraie base Airtable : il n'affiche pas ces données de démonstration.

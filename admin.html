@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#16253f">
+<title>Pilotage — FORMALYS CONSEIL</title>
+<link rel="preload" href="/assets/polices/geist-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/polices/cormorant-garamond-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="icon" type="image/png" sizes="64x64" href="/favicon.png">
+<link rel="stylesheet" href="/assets/app.css?v=20261019-v12">
+</head>
+<body>
+<div class="app">
+  <aside class="cote" aria-label="Menu">
+    <a class="marque" href="/admin.html" id="marque"><div><b>FORMALYS</b><small>Cabinet, back-office</small></div></a>
+    <nav class="nav" aria-label="Sections">
+      <button type="button" data-vue="tableau" data-ico="accueil" aria-current="page">Tableau de bord</button>
+      <button type="button" data-vue="dossiers" data-ico="dossiers">Dossiers<span class="compte-nav chaud" id="nav-n-atraiter" title="Dossiers à traiter">0</span></button>
+      <button type="button" data-vue="facturation" data-ico="facture">Facturation</button>
+      <div class="nav-groupe">Accords-cadres</div>
+      <button type="button" data-vue="clients" data-ico="societe">Sociétés clientes<span class="compte-nav" id="nav-n-clients">0</span></button>
+      <button type="button" data-vue="comptes" data-ico="equipe">Comptes et accès<span class="compte-nav" id="nav-n-comptes">0</span></button>
+      <div class="nav-groupe">Session</div>
+      <button type="button" data-ico="sortie" onclick="F.deconnexion()">Se déconnecter</button>
+    </nav>
+    <div class="cote-pied">
+      <div class="carte-cabinet" id="carte-semaine" aria-busy="true"><b>Cette semaine</b><div class="squelette" style="height:16px;margin:8px 0 0"></div></div>
+    </div>
+  </aside>
+
+  <div class="principal">
+    <header class="haut">
+      <button class="icone-btn burger" type="button" data-ico="menu" aria-label="Ouvrir le menu"></button>
+      <label class="recherche-globale"><span class="sr">Rechercher un dossier</span>
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>
+        <input type="search" id="recherche-globale" placeholder="Rechercher un dossier, une société, un SIREN, un déposant" autocomplete="off"><kbd>/</kbd>
+        <div class="combo-liste" id="recherche-resultats" role="listbox" hidden></div>
+      </label>
+      <div class="haut-outils">
+        <button class="icone-btn" type="button" id="cloche" data-ico="cloche" aria-label="Dossiers à traiter"></button>
+        <span class="sep-haut"></span>
+        <div class="moi-haut" id="moi"></div>
+      </div>
+    </header>
+
+    <main class="contenu">
+      <!-- ─── Tableau de bord ─── -->
+      <section id="vue-tableau">
+        <div class="bandeau">
+          <div class="bandeau-texte">
+            <span class="salut">Bonjour,</span>
+            <h1 id="titre-tableau">Équipe FORMALYS</h1>
+            <p id="resume-tableau">Voici un aperçu de l'activité du cabinet aujourd'hui.</p>
+            <div class="bandeau-actions">
+              <button class="btn" type="button" id="aller-atraiter" data-ico="dossiers">Ouvrir la file à traiter</button>
+              <button class="btn second" type="button" data-vue="facturation" data-ico="facture">Facturation du mois</button>
+            </div>
+          </div>
+          <div class="bandeau-visuel" aria-hidden="true">
+            <div class="bandeau-date"><svg class="ico" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.2"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/></svg><div><b id="date-bandeau"></b><small id="semaine-bandeau"></small></div></div>
+            <img src="/assets/logo-clair.png" alt="" width="62" height="62">
+            <b>FORMALYS CONSEIL</b>
+            <span>RAPIDITÉ · SÉCURITÉ · EXPERTISE</span>
+          </div>
+        </div>
+        <div class="panneau-c plat" id="tableau-vide" hidden style="text-align:center;padding:48px 32px">
+          <img src="/assets/logo-clair.png" alt="" width="48" height="48" style="opacity:.6;margin-bottom:10px">
+          <h2 style="margin-bottom:6px">Aucune activité pour l'instant</h2>
+          <p class="sec" style="max-width:420px;margin:0 auto 20px">Le portefeuille est vide : ajoutez une société cliente, ouvrez un accès à ses salariés, puis les dossiers déposés apparaîtront ici.</p>
+          <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+            <button class="btn" type="button" data-vue="clients">Ajouter une société cliente</button>
+            <button class="btn second" type="button" data-vue="comptes">Ouvrir un accès</button>
+          </div>
+        </div>
+        <div id="tableau-contenu">
+        <div class="tuiles-kpi" id="kpis" style="--n:5"></div>
+        <div class="grille g-2-1">
+          <div class="panneau-c plat">
+            <div class="entete"><div><h2>Dossiers récents</h2><p>Les derniers dossiers déposés, toutes sociétés confondues</p></div><div class="droite"><button class="btn-lien" type="button" data-aller="tous">Voir tous les dossiers</button></div></div>
+            <div class="defile" style="margin-top:14px"><table class="tableau" id="t-recents"><thead><tr><th>Référence</th><th>Société et formalité</th><th>Client</th><th>État</th><th>Mise à jour</th></tr></thead><tbody></tbody></table></div>
+          </div>
+          <div class="grille" style="align-content:start">
+            <div class="panneau-c sombre"><div class="entete"><div><h2>Actions prioritaires</h2></div><div class="droite"><span class="pastille-n" id="n-prio">0</span></div></div><div id="tdb-prio"></div></div>
+            <div class="panneau-c"><div class="entete"><div><h2>Activité récente</h2><p>Dépôts clients et mises à jour de l'équipe</p></div></div><div id="tdb-activite"></div></div>
+          </div>
+        </div>
+        <div class="grille g-3 espace">
+          <div class="panneau-c"><div class="entete"><div><h2>Dossiers par statut</h2><p>Portefeuille complet</p></div></div><div id="repartition"></div></div>
+          <div class="panneau-c"><div class="entete"><div><h2>Activité</h2><p>Dossiers déposés et validés, 6 derniers mois</p></div></div><div id="tdb-activite-mois"></div>
+            <div class="legende-ligne"><span><i style="background:#13264a"></i>Dossiers déposés</span><span><i style="background:#c9a462"></i>Dossiers validés</span></div></div>
+          <div class="panneau-c"><div class="entete"><div><h2>Honoraires</h2><p id="total-6mois">6 derniers mois, hors frais officiels</p></div></div><div id="tdb-mois"></div></div>
+        </div>
+        <div class="grille g-3 espace">
+          <div class="panneau-c"><div class="entete"><div><h2>Par société cliente</h2><p id="tdb-clients-s">Honoraires de l'année</p></div></div><div id="tdb-clients"></div></div>
+          <div class="panneau-c"><div class="entete"><div><h2>Formalités les plus demandées</h2><p>Nombre de dossiers déposés</p></div></div><div id="tdb-formalites"></div></div>
+          <div class="panneau-c"><div class="entete"><div><h2>Sans mouvement</h2><p>En cours, sans mise à jour depuis 7 jours</p></div></div><div id="tdb-bloques" class="liste-actions"></div></div>
+        </div>
+        </div>
+      </section>
+
+      <!-- ─── Dossiers ─── -->
+      <section id="vue-dossiers" hidden>
+        <div class="tete-page">
+          <div><h1>Dossiers</h1><p id="resume-admin">Chargement…</p></div>
+        </div>
+        <div class="panneau-c plat">
+          <div class="outils-liste">
+            <div class="puces" role="group" aria-label="Filtrer par état">
+              <button class="puce" type="button" data-f="atraiter" aria-pressed="true">À traiter <b data-n="atraiter">0</b></button>
+              <button class="puce" type="button" data-f="attente" aria-pressed="false">Attente client <b data-n="attente">0</b></button>
+              <button class="puce" type="button" data-f="depose" aria-pressed="false">INPI et greffe <b data-n="depose">0</b></button>
+              <button class="puce" type="button" data-f="valide" aria-pressed="false">Validés <b data-n="valide">0</b></button>
+              <button class="puce" type="button" data-f="tous" aria-pressed="false">Tous <b data-n="tous">0</b></button>
+            </div>
+            <span class="spacer"></span>
+            <select id="f-client" aria-label="Filtrer par société"><option value="">Toutes les sociétés</option></select>
+            <select id="f-assigne" aria-label="Filtrer par assignation"><option value="">Tous, assignés ou non</option><option value="moi">Mes dossiers</option><option value="aucun">Non assignés</option></select>
+            <input type="search" id="f-recherche" placeholder="Société, SIREN, référence, déposant" aria-label="Rechercher">
+          </div>
+          <div class="outils-liste" id="barre-groupee" hidden style="background:var(--or-fond)">
+            <b id="sel-compte">0 sélectionné</b>
+            <span class="spacer"></span>
+            <select id="sel-assigne" aria-label="Assigner la sélection à"><option value="">Assigner à…</option></select>
+            <button class="btn second" type="button" id="sel-annuler">Annuler</button>
+          </div>
+          <div class="defile"><table class="tableau" id="t-dossiers"><thead><tr>
+            <th style="width:36px"><input type="checkbox" id="sel-tout" aria-label="Tout sélectionner"></th>
+            <th>Référence</th><th>Société</th><th>Formalité</th><th>Client</th><th>Assigné</th><th>État</th><th class="droite">Honoraires HT</th>
+          </tr></thead><tbody><tr><td colspan="8" class="vide-ligne">Chargement…</td></tr></tbody></table></div>
+        </div>
+      </section>
+
+      <!-- ─── Facturation ─── -->
+      <section id="vue-facturation" hidden>
+        <div class="tete-page">
+          <div><h1>Facturation</h1><p>Formalités validées sur la période : honoraires de l'accord-cadre et frais officiels à refacturer.</p></div>
+          <div class="tete-actions"><button class="btn second" type="button" id="fa-export" data-ico="export">Exporter (Excel)</button></div>
+        </div>
+        <div class="kpis" id="kpis-factu"></div>
+        <div class="panneau-c plat">
+          <div class="outils-liste">
+            <label class="sr" for="fa-mois">Mois</label><input type="month" id="fa-mois" style="width:auto">
+            <select id="fa-client" aria-label="Société"><option value="">Toutes les sociétés</option></select>
+            <select id="fa-etat" aria-label="État de facturation"><option value="">Facturés et à facturer</option><option value="a">À facturer</option><option value="f">Facturés</option></select>
+            <span class="spacer"></span>
+            <span class="sec">Frais et n° de facture se saisissent dans le dossier.</span>
+          </div>
+          <div class="defile"><table class="tableau" id="t-factu"><thead><tr>
+            <th>Référence</th><th>Société</th><th>Formalité</th><th>Validé le</th><th class="droite">Honoraires HT</th><th class="droite">Greffe</th><th class="droite">Annonce</th><th class="droite">Autres</th><th class="droite">Total</th><th>Facture</th>
+          </tr></thead><tbody></tbody><tfoot></tfoot></table></div>
+        </div>
+      </section>
+
+      <!-- ─── Comptes ─── -->
+      <section id="vue-comptes" hidden>
+        <div class="tete-page">
+          <div><h1>Comptes et accès</h1><p>Un accès par salarié. Il reçoit son identifiant et un mot de passe provisoire par e-mail.</p></div>
+        </div>
+        <div class="grille g-2-1">
+          <div class="panneau-c plat">
+            <div class="outils-liste"><b style="font-size:15.5px">Accès ouverts</b><span class="spacer"></span><select id="c-filtre" aria-label="Filtrer par société"><option value="">Toutes les sociétés</option></select></div>
+            <div class="defile"><table class="tableau" id="t-comptes"><thead><tr>
+              <th>Personne</th><th>Identifiant</th><th>Société</th><th>Rôle</th><th>Dernière connexion</th><th></th>
+            </tr></thead><tbody></tbody></table></div>
+          </div>
+          <form class="panneau-c" id="form-compte" novalidate style="align-self:start">
+            <div class="entete"><div><h2>Ouvrir un accès</h2><p>L'identifiant est créé sous la forme prenom.nom</p></div></div>
+            <label class="champ"><span>Prénom</span><input type="text" id="c-prenom" autocomplete="off"></label>
+            <label class="champ"><span>Nom</span><input type="text" id="c-nom" autocomplete="off"></label>
+            <label class="champ"><span>E-mail professionnel</span><input type="email" id="c-email" autocomplete="off"></label>
+            <label class="champ"><span>Société cliente</span><select id="c-client"></select></label>
+            <label class="champ"><span>Rôle</span><select id="c-role">
+              <option value="salarie">Salarié, voit ses dossiers</option>
+              <option value="referent">Référent, voit ceux de sa société</option>
+              <option value="admin">Équipe FORMALYS</option>
+            </select></label>
+            <p class="erreur" id="c-err" role="alert" hidden></p>
+            <div class="resultat" id="c-ok" hidden></div>
+            <button class="btn" type="submit" style="width:100%">Créer l'accès et l'envoyer par e-mail</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- ─── Clients ─── -->
+      <section id="vue-clients" hidden>
+        <div class="tete-page">
+          <div><h1>Sociétés clientes</h1><p>Les entreprises sous accord-cadre dont les salariés déposent leurs formalités sur le portail.</p></div>
+        </div>
+        <div class="grille g-2-1">
+          <div class="panneau-c plat">
+            <div class="defile"><table class="tableau" id="t-clients"><thead><tr>
+              <th>Société</th><th>Conditions</th><th>Facturation</th><th class="droite">Comptes actifs</th><th class="droite">Dossiers en cours</th><th></th>
+            </tr></thead><tbody></tbody></table></div>
+          </div>
+          <form class="panneau-c" id="form-client" novalidate style="align-self:start">
+            <div class="entete"><div><h2>Ajouter une société</h2><p>Ses salariés pourront ensuite recevoir un accès</p></div></div>
+            <label class="champ"><span>Nom</span><input type="text" id="s-nom" placeholder="ex. Nexity" autocomplete="off"></label>
+            <label class="champ"><span>SIREN (facultatif)</span><input type="text" id="s-siren" inputmode="numeric" autocomplete="off"></label>
+            <label class="champ"><span>Conditions de règlement</span><select id="s-conditions"></select></label>
+            <label class="champ"><span>E-mail de facturation</span><input type="email" id="s-email" autocomplete="off"></label>
+            <p class="erreur" id="s-err" role="alert" hidden></p>
+            <button class="btn" type="submit" style="width:100%">Ajouter la société</button>
+          </form>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<script src="/assets/commun.js?v=20261019-v12"></script>
+<script>
+'use strict';
+const { esc, api } = F;
+let catalogue, moi;
+let dossiers = [], comptes = [], clients = [], conditions = [];
+let filtre = 'atraiter';
+
+F.coque();
+document.getElementById('marque').insertAdjacentHTML('afterbegin', F.MARQUE);
+const TITRE_BASE = document.title;
+
+const GROUPES = {
+  atraiter: (d) => ['recu', 'analyse'].includes(d.statut),
+  attente: (d) => d.statut === 'attente',
+  depose: (d) => ['depose', 'greffe'].includes(d.statut),
+  valide: (d) => d.statut === 'valide',
+  tous: (d) => d.statut !== 'brouillon'
+};
+const VUES = ['tableau', 'dossiers', 'facturation', 'comptes', 'clients'];
+const montrerVue = F.vues(VUES, { surChange: (v) => { if (v === 'tableau') afficherTableau(); if (v === 'facturation') afficherFacturation(); } });
+
+async function demarrer() {
+  try {
+    [{ utilisateur: moi }, catalogue] = await Promise.all([api('/api/moi'), api('/api/catalogue')]);
+    document.getElementById('moi').innerHTML = `<span class="avatar">${esc((moi.prenom[0] || '') + (moi.nom[0] || ''))}</span><div><b>${esc(moi.prenom)}${/^admin/i.test(moi.prenom) ? '' : ' ' + esc(moi.nom)}</b><small>FORMALYS CONSEIL</small></div>`;
+    await Promise.all([chargerDossiers(), chargerClients(), chargerComptes()]);
+    afficherClients();
+    afficherTableau();
+    const id = location.hash.slice(1);
+    if (id) ouvrirDossier(id);
+  } catch (e) { F.toast(e.message, true); }
+}
+
+/* ── Raccourcis vers la file ── */
+function allerFile(f) {
+  filtre = f;
+  document.querySelectorAll('[data-f]').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.f === f)));
+  afficherDossiers();
+  montrerVue('dossiers');
+}
+document.querySelectorAll('[data-aller]').forEach((b) => b.addEventListener('click', () => allerFile(b.dataset.aller)));
+document.getElementById('aller-atraiter').addEventListener('click', () => allerFile('atraiter'));
+document.getElementById('cloche').addEventListener('click', () => allerFile('atraiter'));
+/* ── Recherche globale avec aperçu ── */
+function correspond(d, q) {
+  return [d.reference, d.denomination, d.siren, d.formalite, d.deposantNom, d.clientNom, d.numeroInpi].join(' ').toLowerCase().replace(/\s/g, '').includes(q);
+}
+function voirResultat(id) {
+  document.getElementById('recherche-globale').value = '';
+  document.getElementById('recherche-resultats').hidden = true;
+  ouvrirDossier(id);
+}
+function afficherApercuRecherche(valeur) {
+  const liste = document.getElementById('recherche-resultats');
+  const q = valeur.trim().toLowerCase().replace(/\s/g, '');
+  if (!q) { liste.hidden = true; liste.innerHTML = ''; return; }
+  const trouves = dossiers.filter((d) => d.statut !== 'brouillon' && correspond(d, q));
+  if (!trouves.length) { liste.innerHTML = '<p class="combo-vide">Aucun dossier ne correspond.</p>'; liste.hidden = false; return; }
+  const aperçu = trouves.slice(0, 6);
+  liste.innerHTML = aperçu.map((d) => `<div class="combo-option" role="option" data-id="${esc(d.id)}">
+      <span class="avatar" aria-hidden="true" style="width:26px;height:26px;font-size:11px">${esc(F.initiales(d.denomination))}</span>
+      <span><b>${esc(d.denomination)}</b> — ${esc(d.formalite)}<br><span class="sec">${esc(d.reference)} · ${esc(d.clientNom)}</span></span>
+    </div>`).join('') + (trouves.length > aperçu.length ? `<div class="combo-option" role="option" data-tous="1"><span>Voir les ${trouves.length} résultats dans Dossiers →</span></div>` : '');
+  liste.hidden = false;
+}
+const champRecherche = document.getElementById('recherche-globale');
+champRecherche.addEventListener('input', (e) => afficherApercuRecherche(e.target.value));
+champRecherche.addEventListener('focus', (e) => { if (e.target.value) afficherApercuRecherche(e.target.value); });
+champRecherche.addEventListener('blur', () => setTimeout(() => { document.getElementById('recherche-resultats').hidden = true; }, 150));
+champRecherche.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') { champRecherche.value = ''; document.getElementById('recherche-resultats').hidden = true; champRecherche.blur(); }
+  if (e.key === 'Enter') {
+    document.getElementById('recherche-resultats').hidden = true;
+    document.getElementById('f-recherche').value = champRecherche.value;
+    if (filtre !== 'tous') { filtre = 'tous'; document.querySelectorAll('[data-f]').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.f === 'tous'))); }
+    montrerVue('dossiers');
+    afficherDossiers();
+  }
+});
+document.getElementById('recherche-resultats').addEventListener('mousedown', (e) => {
+  e.preventDefault();
+  const o = e.target.closest('.combo-option'); if (!o) return;
+  if (o.dataset.tous) { champRecherche.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' })); return; }
+  voirResultat(o.dataset.id);
+});
+
+/* ── Dossiers ── */
+async function chargerDossiers() {
+  ({ dossiers } = await api('/api/dossiers'));
+  afficherDossiers();
+}
+function afficherDossiers() {
+  const client = document.getElementById('f-client').value;
+  const assigne = document.getElementById('f-assigne').value;
+  const q = document.getElementById('f-recherche').value.trim().toLowerCase().replace(/\s/g, '');
+  const base = dossiers.filter((d) => !client || d.clientId === client)
+    .filter((d) => !assigne || (assigne === 'moi' ? d.assigneId === moi.id : assigne === 'aucun' ? !d.assigneId : true));
+  for (const k of Object.keys(GROUPES)) document.querySelector(`[data-n="${k}"]`).textContent = base.filter(GROUPES[k]).length;
+  const nbATraiter = dossiers.filter(GROUPES.atraiter).length;
+  document.getElementById('nav-n-atraiter').textContent = nbATraiter;
+  document.title = nbATraiter ? `(${nbATraiter}) ${TITRE_BASE}` : TITRE_BASE;
+  const cloche = document.getElementById('cloche');
+  cloche.querySelector('.pastille')?.remove();
+  if (nbATraiter) cloche.insertAdjacentHTML('beforeend', '<span class="pastille"></span>');
+  cloche.setAttribute('aria-label', `${nbATraiter} dossier${nbATraiter > 1 ? 's' : ''} à traiter`);
+  const nouveaux = base.filter((d) => d.statut === 'recu').length;
+  const plusAncien = base.filter(GROUPES.atraiter).map((d) => d.deposeLe).sort()[0];
+  document.getElementById('resume-admin').textContent = nouveaux
+    ? `${nouveaux} nouveau${nouveaux > 1 ? 'x' : ''} dossier${nouveaux > 1 ? 's' : ''} à ouvrir. Le plus ancien en attente de traitement a été déposé ${F.depuis(plusAncien)}.`
+    : 'Aucun nouveau dossier à ouvrir.';
+  const liste = base.filter(GROUPES[filtre]).filter((d) => !q ||
+    [d.reference, d.denomination, d.siren, d.formalite, d.deposantNom, d.clientNom, d.numeroInpi].join(' ').toLowerCase().replace(/\s/g, '').includes(q));
+  if (filtre === 'atraiter') liste.sort((a, b) => String(a.deposeLe).localeCompare(String(b.deposeLe)));
+  else liste.sort((a, b) => String(b.deposeLe).localeCompare(String(a.deposeLe)));
+  document.querySelector('#t-dossiers tbody').innerHTML = liste.map((d) => `<tr class="cliquable" data-id="${d.id}" tabindex="0">
+      <td><input type="checkbox" class="sel-ligne" data-id="${esc(d.id)}" aria-label="Sélectionner ${esc(d.reference)}"></td>
+      <td data-tri="${esc(d.deposeLe)}"><span class="ref">${esc(d.reference)}</span><div class="sec">déposé ${esc(F.depuis(d.deposeLe))}</div></td>
+      <td data-tri="${esc(d.denomination)}"><div class="cellule-soc"><span class="avatar">${esc(F.initiales(d.denomination))}</span><div><span class="soc">${esc(d.denomination)}</span><div class="sec num">${d.siren ? F.siren(d.siren) : 'à immatriculer'}</div></div></div></td>
+      <td>${esc(d.formalite)}</td>
+      <td>${esc(d.clientNom)}<div class="sec">${esc(d.deposantNom)}</div></td>
+      <td data-tri="${esc(d.assigneNom || '')}">${d.assigneNom ? esc(d.assigneNom) : '<span class="sec">—</span>'}</td>
+      <td data-tri="${esc(d.statutLibelle)}">${F.badge(d)}</td>
+      <td class="droite num" data-tri="${d.honoraires ?? -1}">${d.honoraires == null ? 'devis' : F.euros(d.honoraires).replace(' € HT', ' €')}</td>
+    </tr>`).join('') || '<tr><td colspan="8" class="vide-ligne">Rien dans cette catégorie.</td></tr>';
+  selection.clear();
+  majBarreGroupee();
+}
+document.querySelectorAll('[data-f]').forEach((b) => b.addEventListener('click', () => {
+  filtre = b.dataset.f;
+  document.querySelectorAll('[data-f]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+  afficherDossiers();
+}));
+document.getElementById('f-client').addEventListener('change', afficherDossiers);
+document.getElementById('f-assigne').addEventListener('change', afficherDossiers);
+document.getElementById('f-recherche').addEventListener('input', afficherDossiers);
+const tb = document.querySelector('#t-dossiers tbody');
+tb.addEventListener('click', (e) => { if (e.target.closest('input[type=checkbox]')) return; const tr = e.target.closest('tr[data-id]'); if (tr) ouvrirDossier(tr.dataset.id); });
+tb.addEventListener('keydown', (e) => { const tr = e.target.closest('tr[data-id]'); if (tr && e.key === 'Enter') ouvrirDossier(tr.dataset.id); });
+
+/* ── Actions groupées ── */
+const selection = new Set();
+function majBarreGroupee() {
+  const n = selection.size;
+  document.getElementById('barre-groupee').hidden = n === 0;
+  document.getElementById('sel-compte').textContent = `${n} sélectionné${n > 1 ? 's' : ''}`;
+  const toutes = Array.from(tb.querySelectorAll('.sel-ligne'));
+  const toutCoche = toutes.length > 0 && toutes.every((c) => selection.has(c.dataset.id));
+  const selTout = document.getElementById('sel-tout');
+  selTout.checked = toutCoche;
+  selTout.indeterminate = n > 0 && !toutCoche;
+}
+tb.addEventListener('change', (e) => {
+  const c = e.target.closest('.sel-ligne'); if (!c) return;
+  if (c.checked) selection.add(c.dataset.id); else selection.delete(c.dataset.id);
+  majBarreGroupee();
+});
+document.getElementById('sel-tout').addEventListener('change', (e) => {
+  tb.querySelectorAll('.sel-ligne').forEach((c) => { c.checked = e.target.checked; if (e.target.checked) selection.add(c.dataset.id); else selection.delete(c.dataset.id); });
+  majBarreGroupee();
+});
+document.getElementById('sel-annuler').addEventListener('click', () => {
+  selection.clear();
+  tb.querySelectorAll('.sel-ligne').forEach((c) => { c.checked = false; });
+  majBarreGroupee();
+});
+document.getElementById('sel-assigne').addEventListener('change', async (e) => {
+  const opt = e.target.selectedOptions[0];
+  if (!opt.value) return;
+  const id = opt.value === '__retirer__' ? '' : opt.value;
+  const ids = Array.from(selection);
+  e.target.disabled = true;
+  try {
+    await Promise.all(ids.map((did) => api('/api/dossiers?id=' + did, { methode: 'PATCH', corps: {
+      action: 'mettre-a-jour', assigneId: id, assigneNom: id ? opt.dataset.nom : ''
+    } })));
+    F.toast(`${ids.length} dossier${ids.length > 1 ? 's' : ''} ${id ? 'assigné' + (ids.length > 1 ? 's' : '') + ' à ' + opt.dataset.nom : 'désassigné' + (ids.length > 1 ? 's' : '')}.`);
+    await chargerDossiers();
+  } catch (err) { F.toast(err.message, true); }
+  e.target.value = ''; e.target.disabled = false;
+});
+
+/* ── Tableau de bord ── */
+const JOUR = 86400000;
+function dateValidation(d) {
+  const h = (d.historique || []).filter((x) => /^Étape : Formalité validée/.test(x.texte)).pop();
+  return h ? h.date : (d.statut === 'valide' ? d.misAJourLe : '');
+}
+const moisDe = (iso) => String(iso || '').slice(0, 7);
+const moisLocal = (dt) => `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}`;
+const nomMois = (m) => { const t = new Date(m + '-01T12:00:00').toLocaleDateString('fr-FR', { month: 'short' }); return t.charAt(0).toUpperCase() + t.slice(1); };
+const euros0 = (v) => Math.round(v).toLocaleString('fr-FR') + ' €';
+const eurosK = (v) => (v >= 1000 ? (Math.round(v / 100) / 10).toLocaleString('fr-FR') + ' k€' : Math.round(v) + ' €');
+const ligneAction = (d, droite) => `<button type="button" class="action" data-ouvrir="${esc(d.id)}">
+  <span class="avatar" aria-hidden="true">${esc(F.initiales(d.denomination))}</span>
+  <span class="action-t"><b>${esc(d.denomination || 'Société')}</b><small>${esc(d.formalite)}, ${esc(d.clientNom)}</small></span>
+  ${droite}<span class="chevron">${F.ico('chevron')}</span></button>`;
+
+function afficherTableau() {
+  const actifs = dossiers.filter((d) => d.statut !== 'brouillon');
+  const maintenantVide = new Date();
+  const djVide = maintenantVide.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  document.getElementById('date-bandeau').textContent = djVide.charAt(0).toUpperCase() + djVide.slice(1);
+  const jeudiVide = new Date(maintenantVide); jeudiVide.setDate(jeudiVide.getDate() + 3 - ((jeudiVide.getDay() + 6) % 7));
+  const semVide = 1 + Math.round(((jeudiVide - new Date(jeudiVide.getFullYear(), 0, 4)) / JOUR - 3 + ((new Date(jeudiVide.getFullYear(), 0, 4).getDay() + 6) % 7)) / 7);
+  document.getElementById('semaine-bandeau').textContent = `Semaine ${semVide}`;
+  document.getElementById('titre-tableau').textContent = moi.prenom && !/^admin/i.test(moi.prenom) ? moi.prenom : 'Équipe FORMALYS';
+  document.getElementById('tableau-vide').hidden = actifs.length > 0;
+  document.getElementById('tableau-contenu').hidden = actifs.length === 0;
+  if (!actifs.length) {
+    document.getElementById('resume-tableau').textContent = 'Le portefeuille est vide pour l\'instant.';
+    document.getElementById('carte-semaine').innerHTML = '<b>Cette semaine</b><p>Aucun dossier pour le moment.</p>';
+    return;
+  }
+  const enCours = actifs.filter((d) => !['valide', 'annule'].includes(d.statut));
+  const maintenant = new Date();
+  const ce = moisLocal(maintenant);
+  const precedent = moisLocal(new Date(maintenant.getFullYear(), maintenant.getMonth() - 1, 1));
+  const valides = actifs.filter((d) => d.statut === 'valide');
+  const delais = valides.map((d) => (new Date(dateValidation(d)) - new Date(d.deposeLe)) / JOUR).filter((j) => j >= 0 && Number.isFinite(j));
+  const delai = delais.length ? delais.reduce((a, b) => a + b, 0) / delais.length : null;
+  const attente7 = actifs.filter((d) => d.statut === 'attente' && Date.now() - new Date(d.misAJourLe || d.deposeLe) > 7 * JOUR).length;
+  const caDe = (m) => actifs.filter((d) => moisDe(d.deposeLe) === m && d.statut !== 'annule').reduce((t, d) => t + (d.honoraires || 0), 0);
+  const caMois = caDe(ce); const caPrec = caDe(precedent);
+  // Comparaison à date : le mois en cours face au mois précédent au même jour.
+  const jour = maintenant.getDate();
+  const caPrecADate = actifs.filter((d) => moisDe(d.deposeLe) === precedent && new Date(d.deposeLe).getDate() <= jour && d.statut !== 'annule').reduce((t, d) => t + (d.honoraires || 0), 0);
+  const evol = caPrecADate ? Math.round((caMois - caPrecADate) / caPrecADate * 100) : null;
+  const validesMois = valides.filter((d) => moisDe(dateValidation(d)) === ce).length;
+  const aTraiter = actifs.filter(GROUPES.atraiter);
+  const validesPrecADate = valides.filter((d) => moisDe(dateValidation(d)) === precedent && new Date(dateValidation(d)).getDate() <= jour).length;
+  const evolV = validesPrecADate ? Math.round((validesMois - validesPrecADate) / validesPrecADate * 100) : null;
+  const tend = (e) => (e == null ? '' : `<span class="tendance ${e >= 0 ? 'monte' : 'baisse'}">${e >= 0 ? '↗ +' : '↘ '}${e} %</span>`);
+  const tk = (cls, ico, n, l, s, extra = '', aller = '') => `<${aller ? `button type="button" data-aller="${aller}"` : 'div'} class="tk ${cls}"><span class="tk-ico">${F.ico(ico)}</span><span class="tk-t"><span class="n">${n}</span><span class="l">${l}</span><span class="s">${extra}${s}</span></span></${aller ? 'button' : 'div'}>`;
+  const enAttente = actifs.filter(GROUPES.attente);
+  document.getElementById('kpis').innerHTML = [
+    tk('sombre', 'dossiers', enCours.length, 'Dossiers en cours', `${actifs.length} déposés au total`, '', 'tous'),
+    tk('alerte', 'alerte', aTraiter.length, 'À traiter', aTraiter.length ? `le plus ancien ${F.depuis(aTraiter.map((d) => d.deposeLe).sort()[0])}` : 'file vide', '', 'atraiter'),
+    tk('attente', 'horloge', enAttente.length, 'En attente du client', attente7 ? `dont ${attente7} depuis plus de 7 jours` : 'pièces manquantes', '', 'attente'),
+    tk('fait', 'coche', validesMois, 'Validés ce mois', evolV == null ? `délai moyen ${delai == null ? '—' : delai.toFixed(1).replace('.', ',') + ' j'}` : `vs ${nomMois(precedent).toLowerCase()} à date`, tend(evolV), 'valide'),
+    tk('', 'euro', euros0(caMois), 'Honoraires du mois', evol == null ? `mois précédent : ${euros0(caPrec)}` : `vs ${nomMois(precedent).toLowerCase()} à date`, tend(evol))
+  ].join('');
+  document.getElementById('titre-tableau').textContent = moi.prenom && !/^admin/i.test(moi.prenom) ? moi.prenom : 'Équipe FORMALYS';
+  const nbSoc = new Set(enCours.map((d) => d.clientId)).size;
+  document.getElementById('resume-tableau').innerHTML = aTraiter.length
+    ? `Voici l'activité du cabinet aujourd'hui : <strong>${aTraiter.length} dossier${aTraiter.length > 1 ? 's' : ''} à traiter</strong> et ${enCours.length} en cours pour ${nbSoc} société${nbSoc > 1 ? 's' : ''} cliente${nbSoc > 1 ? 's' : ''}.`
+    : `Voici l'activité du cabinet aujourd'hui : aucun dossier à traiter, ${enCours.length} en cours.`;
+  const dj = maintenant.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  document.getElementById('date-bandeau').textContent = dj.charAt(0).toUpperCase() + dj.slice(1);
+  const jeudi = new Date(maintenant); jeudi.setDate(jeudi.getDate() + 3 - ((jeudi.getDay() + 6) % 7));
+  const sem = 1 + Math.round(((jeudi - new Date(jeudi.getFullYear(), 0, 4)) / JOUR - 3 + ((new Date(jeudi.getFullYear(), 0, 4).getDay() + 6) % 7)) / 7);
+  document.getElementById('semaine-bandeau').textContent = `Semaine ${sem}`;
+
+  // Dossiers récents
+  const recents = actifs.slice().sort((x, y) => String(y.deposeLe).localeCompare(String(x.deposeLe))).slice(0, 6);
+  document.querySelector('#t-recents tbody').innerHTML = recents.map((d) => `<tr class="cliquable" data-ouvrir="${d.id}" tabindex="0">
+    <td><span class="ref">${esc(d.reference)}</span></td>
+    <td data-tri="${esc(d.denomination)}"><span class="soc">${esc(d.denomination)}</span><div class="sec">${esc(d.formalite)}</div></td>
+    <td style="white-space:nowrap" data-tri="${esc(d.deposantNom)}">${esc(d.deposantNom)}<div class="sec">${esc(d.clientNom)}</div></td>
+    <td>${F.badge(d)}</td><td class="num" style="white-space:nowrap" data-tri="${esc(d.misAJourLe || d.deposeLe)}">${F.dateCourte(d.misAJourLe || d.deposeLe)}</td></tr>`).join('') || '<tr><td colspan="5" class="vide-ligne">Aucun dossier déposé pour le moment.</td></tr>';
+
+  // Actions prioritaires
+  const nouveaux = actifs.filter((d) => d.statut === 'recu');
+  const bloquesP = enCours.filter((d) => Date.now() - new Date(d.misAJourLe || d.deposeLe) > 7 * JOUR);
+  const aFacturer = valides.filter((d) => !d.numeroFacture);
+  const prio = [
+    [nouveaux.length, `${nouveaux.length} nouvelle${nouveaux.length > 1 ? 's' : ''} demande${nouveaux.length > 1 ? 's' : ''}`, 'À ouvrir et vérifier', nouveaux.length ? F.depuisCourt(nouveaux.map((d) => d.deposeLe).sort().pop()) : '', 'dossiers', 'atraiter'],
+    [enAttente.length, `${enAttente.length} dossier${enAttente.length > 1 ? 's' : ''} en attente de pièces`, 'Relances automatiques à J+3 et J+7', '', 'horloge', 'attente'],
+    [bloquesP.length, `${bloquesP.length} dossier${bloquesP.length > 1 ? 's' : ''} sans mouvement`, 'Aucune mise à jour depuis 7 jours', '', 'alerte', 'tous'],
+    [aFacturer.length, `${aFacturer.length} facture${aFacturer.length > 1 ? 's' : ''} à établir`, 'Formalités validées sans n° de facture', '', 'facture', 'facturation']
+  ];
+  document.getElementById('n-prio').textContent = prio.filter((x) => x[0]).length;
+  document.getElementById('tdb-prio').innerHTML = prio.map(([n, t, sous, quand, ico, cible]) => `<button type="button" class="prio ${n ? '' : 'zero'}" data-prio="${cible}">
+    <span class="prio-ico">${F.ico(ico)}</span><span class="prio-t"><b>${esc(t)}</b><small>${esc(sous)}</small></span>${quand ? `<span class="prio-q">${esc(quand)}</span>` : ''}<span class="chevron">${F.ico('chevron')}</span></button>`).join('');
+
+  // Histogrammes
+  const mois = [];
+  for (let i = 5; i >= 0; i--) mois.push(moisLocal(new Date(maintenant.getFullYear(), maintenant.getMonth() - i, 1)));
+  const points = mois.map((m) => ({ l: nomMois(m), v: caDe(m), courant: m === ce }));
+  document.getElementById('tdb-mois').innerHTML = F.histo(points, euros0, eurosK);
+  document.getElementById('total-6mois').textContent = `${euros0(points.reduce((t, p) => t + p.v, 0))} sur 6 mois, hors frais officiels`;
+  document.getElementById('tdb-activite-mois').innerHTML = F.histoPile(mois.map((m) => ({ l: nomMois(m), courant: m === ce,
+    parts: [actifs.filter((d) => moisDe(d.deposeLe) === m).length, valides.filter((d) => moisDe(dateValidation(d)) === m).length] })), ['#13264a', '#c9a462'], (v) => Math.round(v));
+
+  // Répartition
+  document.getElementById('repartition').innerHTML = F.anneau([
+    { l: 'À traiter', n: aTraiter.length, c: 'var(--rouge)' },
+    { l: 'En attente du client', n: enAttente.length, c: 'var(--ambre)' },
+    { l: 'INPI et greffe', n: actifs.filter(GROUPES.depose).length, c: 'var(--bleu)' },
+    { l: 'Validés', n: valides.length, c: 'var(--vert)' }
+  ], 'dossiers');
+  document.getElementById('tdb-activite').innerHTML = F.activite(actifs, 5);
+
+  // Par société
+  const annee = ce.slice(0, 4);
+  const parClient = clients.map((c) => ({ l: c.nom, v: actifs.filter((d) => d.clientId === c.id && moisDe(d.deposeLe).slice(0, 4) === annee && d.statut !== 'annule').reduce((t, d) => t + (d.honoraires || 0), 0) })).filter((x) => x.v).sort((a, b) => b.v - a.v);
+  document.getElementById('tdb-clients-s').textContent = `Honoraires ${annee}, hors frais officiels`;
+  document.getElementById('tdb-clients').innerHTML = F.jauges(parClient, euros0);
+  const comptage = {};
+  actifs.forEach((d) => { comptage[d.formalite] = (comptage[d.formalite] || 0) + 1; });
+  document.getElementById('tdb-formalites').innerHTML = F.jauges(Object.entries(comptage).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([l, v]) => ({ l, v })), (v) => v, 'bleu');
+  const bloques = enCours.filter((d) => Date.now() - new Date(d.misAJourLe || d.deposeLe) > 7 * JOUR).sort((a, b) => String(a.misAJourLe).localeCompare(String(b.misAJourLe)));
+  document.getElementById('tdb-bloques').innerHTML = bloques.length
+    ? bloques.slice(0, 5).map((d) => ligneAction(d, `<span class="delai">${esc(F.depuisCourt(d.misAJourLe || d.deposeLe))}</span>`)).join('')
+    : '<div class="vide-bloc"><b>Aucun dossier bloqué</b>Chaque dossier en cours a bougé cette semaine.</div>';
+
+  // Carte « cette semaine » du menu
+  const semaine = actifs.filter((d) => Date.now() - new Date(d.deposeLe) < 7 * JOUR).length;
+  const validesSemaine = valides.filter((d) => Date.now() - new Date(dateValidation(d)) < 7 * JOUR).length;
+  document.getElementById('carte-semaine').innerHTML = `<b>Cette semaine</b><p>${semaine} dossier${semaine > 1 ? 's' : ''} reçu${semaine > 1 ? 's' : ''}, ${validesSemaine} formalité${validesSemaine > 1 ? 's' : ''} validée${validesSemaine > 1 ? 's' : ''}.</p>`;
+}
+document.getElementById('vue-tableau').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-ouvrir]'); if (b) { ouvrirDossier(b.dataset.ouvrir); return; }
+  const k = e.target.closest('.tk[data-aller]'); if (k) { allerFile(k.dataset.aller); return; }
+  const p = e.target.closest('[data-prio]'); if (!p) return;
+  if (p.dataset.prio === 'facturation') { document.getElementById('fa-mois').value = ''; document.getElementById('fa-etat').value = 'a'; montrerVue('facturation'); } else allerFile(p.dataset.prio);
+});
+document.getElementById('vue-tableau').addEventListener('keydown', (e) => { const tr = e.target.closest('tr[data-ouvrir]'); if (tr && e.key === 'Enter') ouvrirDossier(tr.dataset.ouvrir); });
+
+function ouvrirDossier(id, onglet) {
+  const d = dossiers.find((x) => x.id === id);
+  if (!d) return;
+  history.replaceState(null, '', '#' + id);
+  const options = catalogue.etapes.filter((e) => e.id !== 'brouillon')
+    .map((e) => `<option value="${e.id}" ${e.id === d.statut ? 'selected' : ''}>${esc(e.libelle)}</option>`).join('');
+  const { el, fermer } = F.panneau(`
+    <div class="panneau-tete">
+      <div class="avatar" aria-hidden="true">${esc(F.initiales(d.denomination))}</div>
+      <div><h2>${esc(d.denomination)}</h2><div class="ref"><span>Réf. <b>${esc(d.reference)}</b></span>${d.siren ? `<span>SIREN <b class="num">${F.siren(d.siren)}</b></span>` : ''}<span>${esc(d.clientNom)}</span></div></div>
+      ${F.badge(d)}
+      <button class="fermer" type="button" data-fermer aria-label="Fermer">×</button>
+    </div>
+    <nav class="onglets-panneau" role="tablist" aria-label="Sections du dossier">
+      <button type="button" role="tab" data-onglet="suivi" aria-selected="true">Suivi</button>
+      <button type="button" role="tab" data-onglet="pieces" aria-selected="false">Pièces <span class="compte-onglet ${d.pieces.some((p) => !(p.controle && p.controle.etat)) ? 'chaud' : ''}">${d.pieces.length}</span></button>
+      <button type="button" role="tab" data-onglet="facturation" aria-selected="false">Facturation${d.numeroFacture ? '' : d.statut === 'valide' ? ' <span class="compte-onglet chaud">!</span>' : ''}</button>
+      <button type="button" role="tab" data-onglet="infos" aria-selected="false">Demande et historique</button>
+    </nav>
+    <form id="form-maj" class="panneau-corps" novalidate>
+      <section data-section="suivi">
+        <div class="bloc"><h3>${esc(d.formalite)}</h3>
+        ${d.statut === 'brouillon' ? '<div class="message-formalys" style="margin:0">Dépôt non finalisé par le client : aucun e-mail de confirmation n\'est parti.</div>' : F.etapes(d, catalogue)}</div>
+        <div class="bloc"><h3>Faire avancer le dossier</h3>
+          <div class="grille-form">
+            <label class="champ"><span>Étape</span><select id="m-statut">${options}</select></label>
+            <label class="champ"><span>N° de dossier INPI</span><input type="text" id="m-inpi" value="${esc(d.numeroInpi)}" autocomplete="off"></label>
+            <label class="champ"><span>Assigné à</span><select id="m-assigne">
+              <option value="">Non assigné</option>
+              ${comptes.filter((u) => u.role === 'admin' && u.actif).map((u) => `<option value="${esc(u.id)}" data-nom="${esc(u.prenom + ' ' + u.nom)}" ${u.id === d.assigneId ? 'selected' : ''}>${esc(u.prenom)} ${esc(u.nom)}${u.id === moi.id ? ' (moi)' : ''}</option>`).join('')}
+            </select></label>
+          </div>
+          <label class="champ"><span>Message au client</span><textarea id="m-message" placeholder="ex. Merci de nous transmettre la déclaration de non-condamnation du nouveau président.">${esc(d.messageClient)}</textarea><em>Visible dans son espace et repris dans l'e-mail.</em></label>
+          <label class="champ" style="margin-bottom:0"><span>Note interne</span><textarea id="m-note" placeholder="Jamais visible par le client" style="min-height:64px">${esc(d.noteInterne)}</textarea></label>
+        </div>
+      </section>
+      <section data-section="pieces" hidden>
+        <div class="bloc"><h3>Pièces du client</h3>
+        ${d.pieces.length ? `<p class="sec" style="margin:-4px 0 10px">Contrôlez chaque pièce : le client voit les pièces à refaire et leur motif.</p><div id="controle-pieces">${blocsPieces(d)}</div>` : '<p class="chapo">Aucune pièce.</p>'}</div>
+        <div class="bloc"><h3>Documents définitifs pour le client</h3>
+        ${d.documentsFinaux.length ? `<div style="margin-bottom:12px">${F.fichiers(d.documentsFinaux)}</div>` : '<p class="sec" style="margin:-4px 0 12px">Kbis, récépissé ou extrait : le client les télécharge depuis son espace.</p>'}
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+          <select id="fin-type" style="width:auto">${catalogue.typesFinaux.map((t) => `<option>${esc(t)}</option>`).join('')}</select>
+          <input type="file" id="fin-fichier" accept=".${catalogue.extensions.join(',.')}" style="flex:1;min-width:200px;font-size:13.5px">
+          <button class="btn second petit" type="button" id="fin-envoyer">Mettre en ligne</button>
+        </div></div>
+      </section>
+      <section data-section="facturation" hidden>
+        <div class="bloc"><h3>Honoraires et frais officiels</h3>
+          <dl class="fiche" style="margin-bottom:16px"><dt>Honoraires (accord-cadre)</dt><dd class="num">${F.euros(d.honoraires)}</dd></dl>
+          <div class="grille-form">
+            <label class="champ"><span>Frais de greffe (€)</span><input type="text" inputmode="decimal" id="m-greffe" value="${d.fraisGreffe ?? ''}" autocomplete="off"></label>
+            <label class="champ"><span>Annonce légale (€)</span><input type="text" inputmode="decimal" id="m-annonce" value="${d.fraisAnnonce ?? ''}" autocomplete="off"></label>
+            <label class="champ"><span>Autres frais (€)</span><input type="text" inputmode="decimal" id="m-autres" value="${d.autresFrais ?? ''}" autocomplete="off"></label>
+          </div>
+        </div>
+        <div class="bloc"><h3>Facture</h3>
+          <div class="grille-form">
+            <label class="champ" style="margin-bottom:0"><span>N° de facture</span><input type="text" id="m-facture" value="${esc(d.numeroFacture)}" autocomplete="off"></label>
+            <label class="champ" style="margin-bottom:0"><span>Facturé le</span><input type="date" id="m-facture-le" value="${esc(d.factureLe)}"></label>
+          </div>
+        </div>
+      </section>
+      <section data-section="infos" hidden>
+        <div class="bloc"><h3>Demande</h3>
+        <dl class="fiche">
+          ${d.formeSociale ? `<dt>Forme sociale</dt><dd>${esc(d.formeSociale)}</dd>` : ''}
+          ${d.capitalSocial != null ? `<dt>Capital social</dt><dd class="num">${F.euros(d.capitalSocial).replace(' HT', '')}</dd>` : ''}
+          ${d.mandataires && d.mandataires.length ? `<dt>Mandataires sociaux</dt><dd>${d.mandataires.map(esc).join('<br>')}</dd>` : ''}
+          <dt>Client</dt><dd>${esc(d.clientNom)}</dd>
+          <dt>Déposant</dt><dd>${esc(d.deposantNom)}<br><a href="mailto:${esc(d.deposantEmail)}">${esc(d.deposantEmail)}</a></dd>
+          <dt>Déposé le</dt><dd>${F.dateHeure(d.deposeLe) || '—'}</dd>
+          ${d.commentaire ? `<dt>Précisions du client</dt><dd style="white-space:pre-line">${esc(d.commentaire)}</dd>` : ''}
+        </dl></div>
+        <div class="bloc"><h3>Historique</h3>
+        <ol class="historique">${d.historique.slice().reverse().map((h) => `<li><time>${F.dateHeure(h.date)}, ${esc(h.auteur)}</time>${esc(h.texte)}</li>`).join('') || '<li>—</li>'}</ol></div>
+        <p><button class="btn danger petit" type="button" id="supprimer">Supprimer le dossier</button></p>
+      </section>
+    </form>
+    <div class="panneau-pied">
+      <label class="case"><input type="checkbox" id="m-notifier" form="form-maj" checked> Prévenir ${esc(d.deposantPrenom || 'le client')} par e-mail si l'étape ou le message change</label>
+      <button class="btn" type="submit" form="form-maj">Enregistrer</button>
+    </div>
+    </div>`, { onFermer: () => history.replaceState(null, '', location.pathname) });
+
+  const $ = (s) => el.querySelector(s);
+  el.querySelectorAll('[data-onglet]').forEach((t) => t.addEventListener('click', () => {
+    el.querySelectorAll('[data-onglet]').forEach((x) => x.setAttribute('aria-selected', String(x === t)));
+    el.querySelectorAll('[data-section]').forEach((x) => { x.hidden = x.dataset.section !== t.dataset.onglet; });
+    el.querySelector('.panneau-corps').scrollTop = 0;
+  }));
+  if (onglet) el.querySelector(`[data-onglet="${onglet}"]`)?.click();
+  const remplacer = (nouveau) => { dossiers = dossiers.map((x) => (x.id === nouveau.id ? nouveau : x)); afficherDossiers(); if (!document.getElementById('vue-tableau').hidden) afficherTableau(); };
+
+  // Contrôle pièce par pièce
+  const zoneControle = $('#controle-pieces');
+  if (zoneControle) zoneControle.addEventListener('click', async (e) => {
+    const b = e.target.closest('[data-ctrl]'); if (!b) return;
+    const ligne = b.closest('[data-piece]');
+    const pieceId = ligne.dataset.piece;
+    if (b.dataset.ctrl === 'ko-ouvrir') { ligne.querySelector('.motif').hidden = false; ligne.querySelector('.motif input').focus(); return; }
+    const etat = b.dataset.ctrl === 'ok' ? 'ok' : b.dataset.ctrl === 'ko' ? 'ko' : null;
+    const motif = etat === 'ko' ? ligne.querySelector('.motif input').value.trim() : '';
+    if (etat === 'ko' && !motif) { F.toast('Indiquez le motif (ex. « PV non signé »).', true); return; }
+    b.disabled = true;
+    try {
+      const { dossier } = await api('/api/dossiers?id=' + d.id, { methode: 'PATCH', corps: { action: 'controle-piece', pieceId, etat, motif } });
+      remplacer(dossier);
+      zoneControle.innerHTML = blocsPieces(dossier);
+      if (dossier.piecesARefaire.length && $('#m-statut').value !== 'attente') F.toast('Pensez à passer le dossier en « Pièces complémentaires demandées » : le client recevra la liste par e-mail.');
+    } catch (ex) { F.toast(ex.message, true); b.disabled = false; }
+  });
+  zoneControle && zoneControle.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.matches('.motif input')) { e.preventDefault(); e.target.closest('[data-piece]').querySelector('[data-ctrl="ko"]').click(); } });
+  $('#m-statut').addEventListener('change', () => {
+    const actuel = dossiers.find((x) => x.id === d.id) || d;
+    if ($('#m-statut').value === 'attente' && !$('#m-message').value.trim() && actuel.piecesARefaire.length) {
+      $('#m-message').value = 'Merci de nous transmettre à nouveau : ' + actuel.piecesARefaire.map((p) => `${p.type || p.nom} (${p.controle.motif})`).join(' ; ') + '.';
+    }
+  });
+
+  $('#form-maj').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const b = e.submitter; b.disabled = true;
+    try {
+      const assigneOpt = $('#m-assigne').selectedOptions[0];
+      const { dossier, mail } = await api('/api/dossiers?id=' + d.id, { methode: 'PATCH', corps: {
+        action: 'mettre-a-jour', statut: $('#m-statut').value, messageClient: $('#m-message').value,
+        noteInterne: $('#m-note').value, numeroInpi: $('#m-inpi').value.trim(), notifier: $('#m-notifier').checked,
+        fraisGreffe: $('#m-greffe').value.trim(), fraisAnnonce: $('#m-annonce').value.trim(), autresFrais: $('#m-autres').value.trim(),
+        numeroFacture: $('#m-facture').value.trim(), factureLe: $('#m-facture-le').value,
+        assigneId: $('#m-assigne').value, assigneNom: $('#m-assigne').value ? assigneOpt.dataset.nom : ''
+      } });
+      remplacer(dossier);
+      fermer();
+      if (!document.getElementById('vue-facturation').hidden) afficherFacturation();
+      if (!document.getElementById('vue-tableau').hidden) afficherTableau();
+      F.toast(mail && mail.envoye ? `Enregistré. ${d.deposantPrenom || 'Le client'} a été prévenu par e-mail.` : 'Enregistré.' + (mail && mail.raison && mail.raison !== 'aucune notification demandée' ? ` E-mail non envoyé : ${mail.raison}.` : ''));
+    } catch (ex) { F.toast(ex.message, true); b.disabled = false; }
+  });
+
+  $('#fin-envoyer').addEventListener('click', async (e) => {
+    const bouton = e.currentTarget;
+    const f = $('#fin-fichier').files[0];
+    if (!f) { F.toast('Choisissez un fichier.', true); return; }
+    if (f.size > catalogue.tailleMaxFinal) { F.toast('Fichier trop volumineux (4 Mo maximum pour un document final).', true); return; }
+    bouton.disabled = true;
+    try {
+      const { dossier } = await api('/api/pieces', { methode: 'POST', corps: {
+        dossierId: d.id, cible: 'final', type: $('#fin-type').value, filename: f.name,
+        contentType: f.type || 'application/octet-stream', contentBase64: await F.fichierEnBase64(f)
+      } });
+      remplacer(dossier);
+      fermer(); ouvrirDossier(d.id, 'pieces');
+      F.toast('Document mis en ligne : le client peut le télécharger.');
+    } catch (ex) { F.toast(ex.message, true); bouton.disabled = false; }
+  });
+
+  $('#supprimer').addEventListener('click', async () => {
+    if ($('#supprimer').dataset.confirme !== '1') {
+      $('#supprimer').dataset.confirme = '1';
+      $('#supprimer').textContent = 'Confirmer la suppression définitive';
+      return;
+    }
+    try {
+      await api('/api/dossiers?id=' + d.id, { methode: 'DELETE' });
+      dossiers = dossiers.filter((x) => x.id !== d.id);
+      afficherDossiers(); fermer();
+      F.toast('Dossier supprimé.');
+    } catch (ex) { F.toast(ex.message, true); }
+  });
+}
+
+function blocsPieces(d) {
+  return `<ul class="fichiers controle-liste">${d.pieces.map((p) => {
+    const c = p.controle || {};
+    return `<li data-piece="${esc(p.id)}" class="${c.etat === 'ok' ? 'ctrl-ok' : c.etat === 'ko' ? 'ctrl-ko' : ''}">
+      <span class="ico-f" aria-hidden="true">${esc(F.extension(p.nom))}</span>
+      <span class="nom"><b title="${esc(p.nom)}">${esc(p.nom)}</b><small>${esc(p.type)}${p.taille ? ', ' + F.taille(p.taille) : ''}</small>
+        ${c.etat === 'ko' ? `<em class="controle ko">À refaire : ${esc(c.motif)}</em>` : c.etat === 'ok' ? '<em class="controle ok">Conforme</em>' : ''}
+        <span class="motif" hidden><input type="text" placeholder="Motif : PV non signé, page manquante…" maxlength="300"><button class="btn danger petit" type="button" data-ctrl="ko">Demander à refaire</button></span></span>
+      <span class="ctrl-boutons">
+        <a href="${esc(p.url)}" target="_blank" rel="noopener">Ouvrir</a>
+        ${c.etat === 'ok' ? '' : '<button type="button" class="ctrl ok" data-ctrl="ok" title="Pièce conforme">✓</button>'}
+        ${c.etat === 'ko' ? '' : '<button type="button" class="ctrl ko" data-ctrl="ko-ouvrir" title="Pièce à refaire">✗</button>'}
+        ${c.etat ? '<button type="button" class="ctrl" data-ctrl="annuler" title="Retirer le contrôle">↺</button>' : ''}
+      </span></li>`;
+  }).join('')}</ul>`;
+}
+
+/* ── Facturation ── */
+function lignesFacturation() {
+  const m = document.getElementById('fa-mois').value;
+  const c = document.getElementById('fa-client').value;
+  const etat = document.getElementById('fa-etat').value;
+  return dossiers.filter((d) => d.statut === 'valide' && (!m || moisDe(dateValidation(d)) === m) && (!c || d.clientId === c)
+    && (!etat || (etat === 'f' ? !!d.numeroFacture : !d.numeroFacture)))
+    .sort((a, b) => a.clientNom.localeCompare(b.clientNom) || String(dateValidation(a)).localeCompare(String(dateValidation(b))));
+}
+function afficherFacturation() {
+  const l = lignesFacturation();
+  const e2 = (v) => (v ? F.euros(v).replace(' HT', '') : '<span class="sec">—</span>');
+  document.querySelector('#t-factu tbody').innerHTML = l.map((d) => `<tr class="cliquable" data-id="${d.id}" tabindex="0">
+    <td><span class="ref">${esc(d.reference)}</span></td><td data-tri="${esc(d.denomination)}"><span class="soc">${esc(d.denomination)}</span><div class="sec">${esc(d.clientNom)}</div></td>
+    <td>${esc(d.formalite)}</td><td class="num" data-tri="${esc(dateValidation(d))}">${F.date(dateValidation(d))}</td>
+    <td class="num" style="text-align:right" data-tri="${d.honoraires ?? -1}">${d.honoraires == null ? 'devis' : e2(d.honoraires)}</td>
+    <td class="num" style="text-align:right" data-tri="${d.fraisGreffe || 0}">${e2(d.fraisGreffe)}</td><td class="num" style="text-align:right" data-tri="${d.fraisAnnonce || 0}">${e2(d.fraisAnnonce)}</td><td class="num" style="text-align:right" data-tri="${d.autresFrais || 0}">${e2(d.autresFrais)}</td>
+    <td class="num" style="text-align:right" data-tri="${(d.honoraires || 0) + (d.fraisTotal || 0)}"><b>${e2((d.honoraires || 0) + (d.fraisTotal || 0))}</b></td>
+    <td>${d.numeroFacture ? esc(d.numeroFacture) : '<span class="badge attente">À facturer</span>'}</td></tr>`).join('') || '<tr><td colspan="10" class="vide-ligne">Aucune formalité validée sur cette période.</td></tr>';
+  const somme = (f) => l.reduce((t, d) => t + (f(d) || 0), 0);
+  const e0 = (v) => F.euros(v).replace(' HT', '');
+  const aFacturer = l.filter((d) => !d.numeroFacture);
+  document.getElementById('kpis-factu').innerHTML = `
+    <div class="kpi or"><span class="l"><i></i>Formalités validées</span><span class="n">${l.length}</span><span class="s">sur la période choisie</span></div>
+    <div class="kpi cours"><span class="l"><i></i>Honoraires HT</span><span class="n">${e0(somme((d) => d.honoraires))}</span><span class="s">accord-cadre</span></div>
+    <div class="kpi"><span class="l"><i></i>Frais officiels</span><span class="n">${e0(somme((d) => d.fraisTotal))}</span><span class="s">greffe, annonces, autres</span></div>
+    <div class="kpi attente"><span class="l"><i></i>Reste à facturer</span><span class="n">${e0(aFacturer.reduce((t, d) => t + (d.honoraires || 0) + (d.fraisTotal || 0), 0))}</span><span class="s">${aFacturer.length} dossier${aFacturer.length > 1 ? 's' : ''} sans n° de facture</span></div>`;
+  document.querySelector('#t-factu tfoot').innerHTML = l.length ? `<tr><td colspan="4"><b>Total (${l.length} dossier${l.length > 1 ? 's' : ''})</b></td>
+    ${[somme((d) => d.honoraires), somme((d) => d.fraisGreffe), somme((d) => d.fraisAnnonce), somme((d) => d.autresFrais), somme((d) => (d.honoraires || 0) + (d.fraisTotal || 0))].map((v) => `<td class="num" style="text-align:right"><b>${F.euros(v).replace(' HT', '')}</b></td>`).join('')}<td></td></tr>` : '';
+}
+['fa-mois', 'fa-client', 'fa-etat'].forEach((id) => document.getElementById(id).addEventListener('change', afficherFacturation));
+document.getElementById('fa-mois').value = new Date().toISOString().slice(0, 7);
+document.querySelector('#t-factu tbody').addEventListener('click', (e) => { const tr = e.target.closest('tr[data-id]'); if (tr) ouvrirDossier(tr.dataset.id, 'facturation'); });
+document.getElementById('fa-export').addEventListener('click', () => {
+  const l = lignesFacturation();
+  if (!l.length) { F.toast('Rien à exporter sur cette période.', true); return; }
+  F.telechargerCsv(`facturation-formalys-${document.getElementById('fa-mois').value || 'tout'}.csv`,
+    ['Client', 'E-mail de facturation', 'Référence', 'Société', 'SIREN', 'Formalité', 'Déposant', 'Validé le', 'Honoraires HT', 'Frais de greffe', "Frais d'annonce légale", 'Autres frais', 'Total', 'N° de facture', 'Facturé le'],
+    l.map((d) => { const c = clients.find((x) => x.id === d.clientId) || {}; return [d.clientNom, c.emailFacturation || '', d.reference, d.denomination, d.siren, d.formalite, d.deposantNom, F.date(dateValidation(d)),
+      F.nombreFr(d.honoraires), F.nombreFr(d.fraisGreffe), F.nombreFr(d.fraisAnnonce), F.nombreFr(d.autresFrais), F.nombreFr((d.honoraires || 0) + (d.fraisTotal || 0)), d.numeroFacture, d.factureLe]; }));
+});
+
+/* ── Sociétés clientes ── */
+async function chargerClients() {
+  ({ clients, conditions } = await api('/api/clients'));
+  const opts = clients.filter((c) => c.actif).map((c) => `<option value="${c.id}">${esc(c.nom)}</option>`).join('');
+  document.getElementById('c-client').innerHTML = opts ? '<option value="">Choisir la société</option>' + opts : '<option value="">Ajoutez d\'abord une société cliente</option>';
+  ['f-client', 'c-filtre', 'fa-client'].forEach((id) => {
+    const s = document.getElementById(id); const v = s.value;
+    s.innerHTML = '<option value="">Toutes les sociétés</option>' + clients.map((c) => `<option value="${c.id}">${esc(c.nom)}</option>`).join('');
+    s.value = v;
+  });
+  document.getElementById('s-conditions').innerHTML = conditions.map((c) => `<option>${esc(c)}</option>`).join('');
+  document.getElementById('nav-n-clients').textContent = clients.filter((c) => c.actif).length;
+  afficherClients();
+}
+function afficherClients() {
+  document.querySelector('#t-clients tbody').innerHTML = clients.map((c) => `<tr>
+    <td data-tri="${esc(c.nom)}"><div class="cellule-soc"><span class="avatar">${esc(F.initiales(c.nom))}</span><div><span class="soc">${esc(c.nom)}</span>${c.siren ? `<div class="sec num">SIREN ${F.siren(c.siren)}</div>` : ''}${c.actif ? '' : '<div class="sec" style="color:var(--rouge)">Désactivée</div>'}</div></div></td>
+    <td>${esc(c.conditions)}</td>
+    <td>${esc(c.emailFacturation) || '<span class="sec">—</span>'}</td>
+    <td class="num" style="text-align:right">${comptes.filter((u) => u.clientId === c.id && u.actif).length}</td>
+    <td class="num" style="text-align:right">${dossiers.filter((d) => d.clientId === c.id && !['valide', 'annule', 'brouillon'].includes(d.statut)).length}</td>
+    <td style="text-align:right"><button class="btn second petit" type="button" data-basculer-client="${c.id}">${c.actif ? 'Désactiver' : 'Réactiver'}</button></td>
+  </tr>`).join('') || '<tr><td colspan="6" class="vide-ligne">Aucune société cliente. Ajoutez-en une pour ouvrir des accès à ses salariés.</td></tr>';
+}
+document.querySelector('#t-clients tbody').addEventListener('click', async (e) => {
+  const id = e.target.dataset.basculerClient;
+  if (!id) return;
+  const c = clients.find((x) => x.id === id);
+  try { await api('/api/clients?id=' + id, { methode: 'PATCH', corps: { actif: !c.actif } }); await chargerClients(); }
+  catch (ex) { F.toast(ex.message, true); }
+});
+document.getElementById('form-client').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const err = document.getElementById('s-err'); err.hidden = true;
+  try {
+    await api('/api/clients', { methode: 'POST', corps: {
+      nom: document.getElementById('s-nom').value, siren: document.getElementById('s-siren').value,
+      conditions: document.getElementById('s-conditions').value, emailFacturation: document.getElementById('s-email').value
+    } });
+    e.target.reset();
+    await chargerClients();
+    F.toast('Société ajoutée. Vous pouvez maintenant ouvrir des accès à ses salariés.');
+  } catch (ex) { err.textContent = ex.message; err.hidden = false; }
+});
+
+/* ── Comptes ── */
+async function chargerComptes() {
+  ({ utilisateurs: comptes } = await api('/api/utilisateurs'));
+  document.getElementById('nav-n-comptes').textContent = comptes.filter((u) => u.actif).length;
+  afficherComptes();
+  if (clients.length) afficherClients();
+  const admins = comptes.filter((u) => u.role === 'admin' && u.actif);
+  document.getElementById('sel-assigne').innerHTML = '<option value="">Assigner à…</option>' +
+    admins.map((u) => `<option value="${esc(u.id)}" data-nom="${esc(u.prenom + ' ' + u.nom)}">${esc(u.prenom)} ${esc(u.nom)}</option>`).join('') +
+    '<option value="__retirer__" data-nom="">— Retirer l\'assignation —</option>';
+}
+const ROLES_COURTS = { salarie: 'Salarié', referent: 'Référent', admin: 'FORMALYS' };
+function afficherComptes() {
+  const f = document.getElementById('c-filtre').value;
+  document.querySelector('#t-comptes tbody').innerHTML = comptes.filter((u) => !f || u.clientId === f).map((u) => `<tr>
+    <td data-tri="${esc(u.nom + ' ' + u.prenom)}"><div class="cellule-soc"><span class="avatar">${esc((u.prenom[0] || '') + (u.nom[0] || ''))}</span><div><span class="soc">${esc(u.prenom)} ${esc(u.nom)}</span><div class="sec">${esc(u.email)}</div>${u.actif ? '' : '<div class="sec" style="color:var(--rouge)">Accès désactivé</div>'}</div></div></td>
+    <td class="num">${esc(u.identifiant)}</td>
+    <td>${esc(u.clientNom)}</td>
+    <td><span class="badge ${u.role === 'admin' ? 'recu' : u.role === 'referent' ? 'valide' : ''}">${ROLES_COURTS[u.role] || u.role}</span></td>
+    <td class="sec" style="white-space:nowrap" data-tri="${esc(u.derniereConnexion || '')}" title="${u.derniereConnexion ? esc(F.dateHeure(u.derniereConnexion)) : ''}">${u.derniereConnexion ? esc(F.depuis(u.derniereConnexion)) : 'Jamais connecté'}</td>
+    <td class="droite"><span class="ctrl-boutons" style="justify-content:flex-end">
+      <button class="ctrl" type="button" data-reinit="${u.id}" title="Envoyer un nouveau mot de passe" aria-label="Envoyer un nouveau mot de passe à ${esc(u.prenom)} ${esc(u.nom)}">${F.ico('cle')}</button>
+      <button class="ctrl ${u.actif ? 'ko' : 'ok'}" type="button" data-basculer="${u.id}" title="${u.actif ? 'Désactiver l\'accès' : 'Réactiver l\'accès'}" aria-label="${u.actif ? 'Désactiver' : 'Réactiver'} l'accès de ${esc(u.prenom)} ${esc(u.nom)}">${F.ico(u.actif ? 'bloquer' : 'coche')}</button>
+    </span></td></tr>`).join('') || '<tr><td colspan="6" class="vide-ligne">Aucun compte.</td></tr>';
+}
+document.getElementById('c-filtre').addEventListener('change', afficherComptes);
+document.querySelector('#t-comptes tbody').addEventListener('click', async (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  const id = b.dataset.reinit || b.dataset.basculer;
+  const u = comptes.find((x) => x.id === id);
+  try {
+    if (b.dataset.reinit) {
+      const r = await api('/api/utilisateurs?id=' + id, { methode: 'PATCH', corps: { reinitialiser: true } });
+      afficherResultatCompte(r, true);
+      document.getElementById('form-compte').scrollIntoView({ behavior: 'smooth' });
+    } else {
+      await api('/api/utilisateurs?id=' + id, { methode: 'PATCH', corps: { actif: !u.actif } });
+      F.toast(u.actif ? `Accès de ${u.prenom} ${u.nom} désactivé, déconnexion immédiate.` : `Accès de ${u.prenom} ${u.nom} réactivé.`);
+    }
+    await chargerComptes();
+  } catch (ex) { F.toast(ex.message, true); }
+});
+function afficherResultatCompte(r, reinit) {
+  const ok = document.getElementById('c-ok');
+  const u = r.utilisateur;
+  const parti = r.mail && r.mail.envoye;
+  ok.className = 'resultat' + (parti ? '' : ' ko');
+  ok.innerHTML = `<strong>${reinit ? 'Mot de passe réinitialisé' : 'Accès créé'} pour ${esc(u.prenom)} ${esc(u.nom)}</strong>`
+    + `Identifiant <b>${esc(u.identifiant)}</b>, mot de passe provisoire <b class="num">${esc(r.motDePasseProvisoire)}</b>.<br>`
+    + (parti ? `Envoyé par e-mail à ${esc(u.email)}.` : `L'e-mail n'est pas parti (${esc(r.mail && r.mail.raison)}) : transmettez ces informations vous-même.`);
+  ok.hidden = false;
+}
+document.getElementById('form-compte').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const err = document.getElementById('c-err'); err.hidden = true;
+  document.getElementById('c-ok').hidden = true;
+  const role = document.getElementById('c-role').value;
+  try {
+    const r = await api('/api/utilisateurs', { methode: 'POST', corps: {
+      prenom: document.getElementById('c-prenom').value, nom: document.getElementById('c-nom').value,
+      email: document.getElementById('c-email').value, clientId: role === 'admin' ? '' : document.getElementById('c-client').value, role
+    } });
+    ['c-prenom', 'c-nom', 'c-email'].forEach((id) => { document.getElementById(id).value = ''; });
+    afficherResultatCompte(r, false);
+    await chargerComptes();
+  } catch (ex) { err.textContent = ex.message; err.hidden = false; }
+});
+
+['t-dossiers', 't-factu', 't-comptes', 't-clients', 't-recents'].forEach((id) => F.triable(document.getElementById(id)));
+demarrer();
+</script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+{
+  "name": "formalys-portail",
+  "private": true,
+  "type": "module",
+  "description": "Portail client FORMALYS CONSEIL — dépôt et suivi des formalités par les salariés des clients sous accord-cadre. Une seule dépendance : @netlify/blobs (stockage des pièces jusqu'à 20 Mo).",
+  "scripts": {
+    "test": "node tests/run-all.mjs",
+    "demo": "node tests/serveur-local.mjs"
+  },
+  "dependencies": {
+    "@netlify/blobs": "11.1.4"
+  }
+}

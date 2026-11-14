@@ -1,0 +1,7 @@
+# Local Netlify folder
+.netlify
+
+# Dépendances de test (jsdom) — jamais expédiées au site, seulement utiles
+# en local pour lancer `npm test`.
+node_modules
+_site
