@@ -116,6 +116,7 @@ tous les dossiers déposés par les salariés Nexity (avec le nom du déposant),
 - Tableau de tous ses dossiers avec frise d'avancement : Reçu → Vérification → Déposé INPI → Greffe → Validé.
 - Filtre « À compléter » quand FORMALYS demande une pièce : il l'ajoute dans le dossier et le signale en un clic.
 - Téléchargement des documents définitifs (Kbis, extrait RBE…) mis en ligne par FORMALYS.
+- Mon compte > Mes données personnelles : export RGPD de ses propres données (JSON) et formulaire de demande d'exercice d'un droit (suppression, accès, autre), transmis au DPO.
 
 **Automatismes**
 - Mot de passe oublié en libre-service : lien par e-mail valable 1 heure, à usage unique.
@@ -158,7 +159,7 @@ démonstration et les e-mails s'affichent dans le terminal :
 | `sophie.martin` | `demo-sophie-2026` | référente Nexity |
 | `admin` | `demo-admin-2026` | équipe FORMALYS |
 
-Tests automatiques : `npm test` (38 scénarios : parcours complet, cloisonnement, sessions, grille tarifaire, sauvegarde).
+Tests automatiques : `npm test` (60 scénarios : parcours complet, cloisonnement, sessions, double authentification, grille tarifaire, sauvegarde, RGPD).
 
 ## Sauvegarde et restauration des données
 
