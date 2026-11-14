@@ -9,9 +9,10 @@
 <link rel="preload" href="/assets/polices/cormorant-garamond-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
 <link rel="icon" type="image/png" sizes="64x64" href="/favicon.png">
-<link rel="stylesheet" href="/assets/app.css?v=20261114-v13">
+<link rel="stylesheet" href="/assets/app.css?v=20261114-v14">
 </head>
 <body>
+<a class="lien-evitement" href="#contenu-principal">Aller au contenu principal</a>
 <div class="app">
   <aside class="cote" aria-label="Menu">
     <a class="marque" href="/admin.html" id="marque"><div><b>FORMALYS</b><small>Cabinet, back-office</small></div></a>
@@ -45,7 +46,7 @@
       </div>
     </header>
 
-    <main class="contenu">
+    <main class="contenu" id="contenu-principal" tabindex="-1">
       <!-- ─── Tableau de bord ─── -->
       <section id="vue-tableau">
         <div class="bandeau">
@@ -209,7 +210,7 @@
   </div>
 </div>
 
-<script src="/assets/commun.js?v=20261114-v13"></script>
+<script src="/assets/commun.js?v=20261114-v14"></script>
 <script>
 'use strict';
 const { esc, api } = F;

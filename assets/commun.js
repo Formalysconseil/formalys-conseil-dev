@@ -108,7 +108,10 @@
     minuteurToast = setTimeout(() => { el.hidden = true; }, ko ? 7000 : 4200);
   }
 
-  /* Panneau latéral : ferme sur Échap / clic sur le voile, rend le focus. */
+  /* Éléments pouvant recevoir le focus clavier, pour le piège de focus des panneaux modaux. */
+  const SELECTEUR_FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+  /* Panneau latéral : ferme sur Échap / clic sur le voile, rend le focus, piège le focus (Tab) à l'intérieur tant qu'il est ouvert. */
   function panneau(html, { onFermer } = {}) {
     const precedent = document.activeElement;
     const voile = document.createElement('div');
@@ -127,7 +130,15 @@
       if (precedent && precedent.focus) precedent.focus();
       if (onFermer) onFermer();
     };
-    const clavier = (e) => { if (e.key === 'Escape') fermer(); };
+    const clavier = (e) => {
+      if (e.key === 'Escape') { fermer(); return; }
+      if (e.key !== 'Tab') return;
+      const focusables = Array.from(p.querySelectorAll(SELECTEUR_FOCUSABLE)).filter((el) => el.offsetParent !== null);
+      if (!focusables.length) return;
+      const premier = focusables[0], dernier = focusables[focusables.length - 1];
+      if (e.shiftKey && document.activeElement === premier) { e.preventDefault(); dernier.focus(); }
+      else if (!e.shiftKey && document.activeElement === dernier) { e.preventDefault(); premier.focus(); }
+    };
     document.addEventListener('keydown', clavier);
     voile.addEventListener('click', fermer);
     p.addEventListener('click', (e) => { if (e.target.closest('[data-fermer]')) fermer(); });
