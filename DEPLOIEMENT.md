@@ -158,4 +158,30 @@ démonstration et les e-mails s'affichent dans le terminal :
 | `sophie.martin` | `demo-sophie-2026` | référente Nexity |
 | `admin` | `demo-admin-2026` | équipe FORMALYS |
 
-Tests automatiques : `npm test` (31 scénarios : parcours complet, cloisonnement, sessions, grille tarifaire).
+Tests automatiques : `npm test` (38 scénarios : parcours complet, cloisonnement, sessions, grille tarifaire, sauvegarde).
+
+## Sauvegarde et restauration des données
+
+Une fonction planifiée (`netlify/functions/sauvegarde.js`) exporte chaque nuit
+à 3 h UTC l'intégralité des tables Airtable (Clients, Utilisateurs, Dossiers)
+vers un instantané JSON daté, rangé sur Netlify Blobs (magasin « sauvegardes »).
+Les 30 instantanés les plus récents sont conservés ; les plus anciens sont
+supprimés automatiquement. En cas d'échec, un e-mail d'alerte part vers
+l'adresse `FORMALYS_EMAIL_NOTIF`.
+
+**Pour consulter ou récupérer un instantané** (depuis l'interface Netlify
+Blobs, ou via un petit script utilisant `getStore({ name: 'sauvegardes' })`
+du SDK `@netlify/blobs`) : chaque clé est nommée `sauvegarde-AAAA-MM-JJ.json`
+et contient `{ date, clients, utilisateurs, dossiers, compte }`.
+
+**Limite à connaître avant de restaurer quoi que ce soit** : Airtable attribue
+lui-même l'identifiant de chaque ligne (`rec...`) et ne permet pas de le
+réimposer à la création. Un instantané permet donc de retrouver les *valeurs*
+d'une ligne supprimée ou corrompue par erreur (en la recréant à la main ou via
+l'API Airtable), mais la ligne recréée aura un **nouvel** identifiant — jamais
+l'ancien. Si des dossiers y font référence ailleurs (liens Airtable), il faudra
+les remettre à jour manuellement. Pour une restauration fiable des liens entre
+tables, la méthode la plus sûre reste l'historique de versions natif
+d'Airtable (Base → Historique des modifications), qui conserve les identifiants
+d'origine ; l'instantané JSON sert surtout de filet de sécurité en dernier
+recours (base supprimée, compte Airtable perdu, etc.).

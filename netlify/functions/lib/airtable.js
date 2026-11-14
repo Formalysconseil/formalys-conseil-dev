@@ -25,23 +25,37 @@ const baseId = () => process.env.AIRTABLE_BASE_ID || BASE_PAR_DEFAUT;
 
 export const airtableConfigure = () => Boolean(process.env.AIRTABLE_TOKEN);
 
+/* Airtable limite chaque base à 5 requêtes/seconde ; au-delà, l'API renvoie
+   429 et il faut réessayer après un court délai (recommandation Airtable :
+   environ 30 s, mais en pratique une seconde ou deux suffisent largement
+   pour ce volume d'usage). Jusqu'à 3 tentatives, avec un petit temps
+   d'attente croissant, avant d'abandonner et de remonter l'erreur. */
+const pause = (ms) => new Promise((r) => setTimeout(r, ms));
+const MAX_TENTATIVES_429 = 3;
+
 async function appel(url, options = {}) {
-  const reponse = await fetch(url, {
-    ...options,
-    headers: {
-      Authorization: `Bearer ${process.env.AIRTABLE_TOKEN}`,
-      'Content-Type': 'application/json',
-      ...(options.headers || {})
+  for (let tentative = 1; ; tentative++) {
+    const reponse = await fetch(url, {
+      ...options,
+      headers: {
+        Authorization: `Bearer ${process.env.AIRTABLE_TOKEN}`,
+        'Content-Type': 'application/json',
+        ...(options.headers || {})
+      }
+    });
+    if (reponse.status === 429 && tentative < MAX_TENTATIVES_429) {
+      await pause(300 * tentative);
+      continue;
     }
-  });
-  const texte = await reponse.text();
-  if (!reponse.ok) {
-    const erreur = new Error(`Airtable ${reponse.status} : ${texte.slice(0, 400)}`);
-    erreur.statut = reponse.status;
-    erreur.corps = texte;
-    throw erreur;
+    const texte = await reponse.text();
+    if (!reponse.ok) {
+      const erreur = new Error(`Airtable ${reponse.status} : ${texte.slice(0, 400)}`);
+      erreur.statut = reponse.status;
+      erreur.corps = texte;
+      throw erreur;
+    }
+    return texte ? JSON.parse(texte) : {};
   }
-  return texte ? JSON.parse(texte) : {};
 }
 
 const urlTable = (table) => `${API}/${baseId()}/${encodeURIComponent(table)}`;
