@@ -658,11 +658,18 @@ button.kpi[aria-pressed="true"] { background: var(--surface-2); box-shadow: inse
 .apercu small { display: block; color: var(--texte-3); font-size: 12px; margin-top: 2px; }
 .connexion-vitrine .pied { position: relative; z-index: 1; margin-top: 34px; font-size: 12.5px; color: var(--texte-3); }
 .halo { position: absolute; right: -180px; top: -160px; width: 560px; height: 560px; border-radius: 50%; background: radial-gradient(closest-side, rgba(201, 164, 98, .16), transparent); pointer-events: none; }
-.connexion-form { display: flex; align-items: center; justify-content: center; padding: 48px 32px; }
+/* flex-direction: column est essentiel : sans elle, le formulaire visible et
+   .pied-legal (ci-dessous) se retrouvent côte à côte au lieu de s'empiler —
+   .pied-legal se resserre alors sur sa propre largeur de contenu, à côté du
+   champ mot de passe, au lieu de courir sur toute la largeur en pied de page. */
+.connexion-form { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 48px 32px; }
 .connexion-form form { width: 100%; max-width: 380px; }
 .connexion-form h2 { font: 600 32px/1.1 var(--serif); }
 .connexion-form .chapo { margin: 8px 0 28px; }
 .connexion-form .btn { width: 100%; margin-top: 6px; }
+/* margin-top: auto ancre le pied de page légal en bas de la colonne, quelle
+   que soit la hauteur du formulaire affiché (connexion, 2FA, réinitialisation). */
+.connexion-form .pied-legal { width: 100%; max-width: 380px; margin-top: auto; padding-top: 40px; text-align: center; font-size: 12.5px; color: var(--texte-3); }
 .aide { margin-top: 24px; padding-top: 18px; border-top: 1px solid var(--filet); font-size: 13px; color: var(--texte-3); line-height: 1.6; }
 
 /* ───────────── Adaptations ───────────── */
