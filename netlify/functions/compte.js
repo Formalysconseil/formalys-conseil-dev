@@ -214,6 +214,10 @@ async function motDePasseOublie(request) {
   const { identifiant } = await lireCorps(request);
   const id = String(identifiant || '').trim().toLowerCase();
   if (!id) throw new ErreurHttp(400, 'champs', 'Indiquez votre identifiant ou votre adresse e-mail.');
+  // Même plafond que la connexion : empêche de noyer une boîte e-mail sous les
+  // liens de réinitialisation, ou de faire tourner Airtable/SMTP pour rien.
+  await verifierPlafondTentatives('oubli:' + id);
+  await enregistrerEchecConnexion('oubli:' + id);
   const recs = await lister(TABLES.utilisateurs(), { formule: `OR(LOWER({Identifiant})=${formuleTexte(id)}, LOWER({Email})=${formuleTexte(id)})` });
   const u = recs[0] ? versUtilisateur(recs[0]) : null;
   if (u && u.actif && u.email && u._hash) {

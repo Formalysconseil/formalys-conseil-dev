@@ -63,7 +63,7 @@ const urlTable = (table) => `${API}/${baseId()}/${encodeURIComponent(table)}`;
 /* Échappe une valeur pour l'insérer entre guillemets dans une formule Airtable. */
 export const formuleTexte = (v) => `"${String(v == null ? '' : v).replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"`;
 
-export async function lister(table, { formule, champs, tri } = {}) {
+export async function lister(table, { formule, champs, tri, maxRecords } = {}) {
   let tous = [];
   let offset;
   do {
@@ -71,10 +71,15 @@ export async function lister(table, { formule, champs, tri } = {}) {
     if (formule) q.set('filterByFormula', formule);
     (champs || []).forEach((c) => q.append('fields[]', c));
     if (tri) { q.set('sort[0][field]', tri.champ); q.set('sort[0][direction]', tri.sens || 'desc'); }
+    if (maxRecords) q.set('maxRecords', String(maxRecords));
     if (offset) q.set('offset', offset);
     const page = await appel(`${urlTable(table)}?${q}`);
     tous = tous.concat(page.records || []);
     offset = page.offset;
+    // maxRecords : Airtable borne déjà le nombre total renvoyé, mais peut tout
+    // de même fournir un offset de pagination ; on s'arrête nous-mêmes dès que
+    // la limite demandée est atteinte pour ne jamais déclencher de page suivante.
+    if (maxRecords && tous.length >= maxRecords) break;
   } while (offset);
   return tous;
 }

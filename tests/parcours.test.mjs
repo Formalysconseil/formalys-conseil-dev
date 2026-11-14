@@ -359,6 +359,16 @@ await test('Mot de passe oublié : lien par e-mail, à usage unique, qui n\'ouvr
   cJulie = ok.cookie;
 });
 
+await test('Mot de passe oublié : plafonné contre le bourrage de liens de réinitialisation', async () => {
+  const cible = 'cible-bourrage@nexity.test';
+  for (let i = 0; i < 6; i++) {
+    const r = await appel(compte, '/api/mot-de-passe-oublie', { methode: 'POST', corps: { identifiant: cible } });
+    assertEqual(r.statut, 200, `tentative ${i + 1}`);
+  }
+  const bloque = await appel(compte, '/api/mot-de-passe-oublie', { methode: 'POST', corps: { identifiant: cible } });
+  assertEqual(bloque.statut, 429);
+});
+
 await test('Relances automatiques à J+3 puis J+7, une seule fois chacune, et récapitulatif interne', async () => {
   const { executerRelances } = await import('../netlify/functions/relances.js');
   await appel(dossiers, '/api/dossiers?id=' + dossierId, { methode: 'PATCH', cookie: cAdmin, corps: { action: 'mettre-a-jour', statut: 'attente', messageClient: 'Merci de renvoyer le PV signé.', notifier: false } });
