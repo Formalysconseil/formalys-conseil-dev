@@ -9,7 +9,7 @@
 <link rel="preload" href="/assets/polices/cormorant-garamond-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
 <link rel="icon" type="image/png" sizes="64x64" href="/favicon.png">
-<link rel="stylesheet" href="/assets/app.css?v=20261114-v15">
+<link rel="stylesheet" href="/assets/app.css?v=20261114-v16">
 </head>
 <body>
 <div class="connexion">
@@ -25,7 +25,7 @@
       <div class="dossier-ap"><div><b>Transfert de siège</b><small>SCI, déposé il y a 6 jours</small></div><div class="frise"><div class="frise-barres" data-frise="2"></div><div class="frise-l"><b>Au greffe</b><span>3 sur 4</span></div></div></div>
       <div class="dossier-ap"><div><b>Mise à jour RBE</b><small>SA, Kbis disponible</small></div><div class="frise"><div class="frise-barres" data-frise="4"></div><div class="frise-l"><b>Validée</b><span>Terminé</span></div></div></div>
     </div>
-    <p class="pied">FORMALYS CONSEIL, 173 rue de Courcelles, 75017 Paris<br><a href="/mentions-legales.html">Mentions légales</a> · <a href="/cgu.html">CGU</a> · <a href="/confidentialite.html">Confidentialité</a></p>
+    <p class="pied">FORMALYS CONSEIL, 173 rue de Courcelles, 75017 Paris<br><a href="/mentions-legales.html">Mentions légales</a> · <a href="/cgu.html">CGU</a> · <a href="/confidentialite.html">Confidentialité</a> · <a href="/aide.html">Aide</a></p>
   </div>
   <div class="connexion-form">
     <form id="f" novalidate>
@@ -74,10 +74,10 @@
       <button class="btn grand" type="submit" id="d-go">Valider</button>
       <p class="aide"><button class="btn-lien" type="button" id="d-vers-secours">Je n'ai plus mon téléphone, utiliser un code de secours</button><br><button class="btn-lien" type="button" data-retour-2fa>Retour à la connexion</button></p>
     </form>
-    <p class="pied-legal">FORMALYS CONSEIL — <a href="/mentions-legales.html">Mentions légales</a> · <a href="/cgu.html">CGU</a> · <a href="/confidentialite.html">Confidentialité</a></p>
+    <p class="pied-legal">FORMALYS CONSEIL — <a href="/mentions-legales.html">Mentions légales</a> · <a href="/cgu.html">CGU</a> · <a href="/confidentialite.html">Confidentialité</a> · <a href="/aide.html">Aide</a></p>
   </div>
 </div>
-<script src="/assets/commun.js?v=20261114-v15"></script>
+<script src="/assets/commun.js?v=20261114-v16"></script>
 <script>
   document.getElementById('marque').insertAdjacentHTML('afterbegin', F.MARQUE);
   document.querySelectorAll('[data-frise]').forEach((el) => { const r = +el.dataset.frise; el.innerHTML = [0, 1, 2, 3].map((i) => `<i class="${i < r ? 'fait' : i === r ? 'actuel' : ''}"></i>`).join(''); });

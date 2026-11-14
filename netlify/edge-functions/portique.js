@@ -1,8 +1,11 @@
 /* Portique des pages (edge, Deno).
  *
- * Toute page autre que la page de connexion exige une session valide
- * (cookie signé par SESSION_SECRET) ; sinon, redirection vers /connexion.html.
- * Le back-office (admin.html) exige en plus le rôle « admin ».
+ * Toute page exige une session valide (cookie signé par SESSION_SECRET),
+ * sinon redirection vers /connexion.html — à l'exception des pages
+ * publiques (connexion, mentions légales, CGU, confidentialité, aide) qui
+ * doivent rester consultables sans compte, notamment depuis les liens du
+ * pied de page de connexion.html. Le back-office (admin.html) exige en
+ * plus le rôle « admin ».
  *
  * Les fonctions /api/* ne passent pas par ici : chacune vérifie elle-même la
  * session ET l'état du compte dans Airtable (compte désactivé, mot de passe
@@ -11,7 +14,7 @@
  */
 import { lireJeton, lireCookie } from '../lib/session.js';
 
-const PUBLIC = [/^\/connexion(\.html)?$/, /^\/assets\//, /^\/api\//, /^\/favicon/, /^\/robots\.txt$/];
+const PUBLIC = [/^\/connexion(\.html)?$/, /^\/mentions-legales(\.html)?$/, /^\/cgu(\.html)?$/, /^\/confidentialite(\.html)?$/, /^\/aide(\.html)?$/, /^\/assets\//, /^\/api\//, /^\/favicon/, /^\/robots\.txt$/];
 
 export default async (request, context) => {
   const url = new URL(request.url);

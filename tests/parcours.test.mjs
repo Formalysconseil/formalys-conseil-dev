@@ -323,6 +323,10 @@ await test('Portique des pages : redirection vers la connexion ; back-office ré
   assertEqual(salarieAdmin.status, 302);
   assertEqual(await (await portique(new Request(H + '/admin.html', { headers: { Cookie: cAdmin } }), passe)).text(), 'page');
   assertEqual(await (await portique(new Request(H + '/', { headers: { Cookie: cMarc } }), passe)).text(), 'page');
+  // Pages légales et aide : accessibles sans session (liens du pied de page de connexion.html).
+  for (const chemin of ['/mentions-legales.html', '/cgu.html', '/confidentialite.html', '/aide.html']) {
+    assertEqual(await (await portique(new Request(H + chemin), passe)).text(), 'page', chemin);
+  }
   delete globalThis.Deno;
 });
 
