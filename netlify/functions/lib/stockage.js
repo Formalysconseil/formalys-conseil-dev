@@ -61,7 +61,8 @@ export function magasinMemoire() {
       const v = m.get(cle); if (!v) return null;
       return v.json !== undefined ? v.json : JSON.parse(new TextDecoder().decode(v.bin));
     },
-    async delete(cle) { m.delete(cle); }
+    async delete(cle) { m.delete(cle); },
+    async list() { return { blobs: Array.from(m.keys(), (key) => ({ key })) }; }
   };
 }
 
