@@ -2,7 +2,7 @@
 # documentation ni node_modules) : la commande les copie dans _site.
 [build]
   publish = "_site"
-  command = "rm -rf _site && mkdir _site && cp -R index.html admin.html connexion.html mentions-legales.html confidentialite.html cgu.html favicon.png favicon-32.png robots.txt assets _site/"
+  command = "rm -rf _site && mkdir _site && cp -R index.html admin.html connexion.html mentions-legales.html confidentialite.html cgu.html aide.html favicon.png favicon-32.png apple-touch-icon.png icon-192.png icon-512.png icon-512-maskable.png manifest.json robots.txt assets _site/"
 
 # Fonctions serveur (Airtable, e-mails) : les clés vivent dans les variables
 # d'environnement Netlify, jamais dans le navigateur. Chaque fonction déclare

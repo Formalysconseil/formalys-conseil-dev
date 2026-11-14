@@ -15,6 +15,8 @@ limite à copier les pages publiques dans `_site`.
 | `assets/app.css`, `assets/commun.js`, `assets/polices/` | Interface (feuille unique : encre marine et or du logo, polices Geist et Cormorant hébergées sur le site) et utilitaires communs (graphiques, pictogrammes, panneaux) |
 | `deployer-mac.command`, `deployer-windows.bat` | Mise en ligne en un double-clic (voir étape 2) |
 | `netlify/functions/lib/catalogue.js` | **Grille tarifaire 2026, liste des formalités, pièces conseillées, étapes** — à modifier ici pour changer un tarif |
+| `aide.html` | Page d'aide (questions fréquentes) |
+| `manifest.json`, `apple-touch-icon.png`, `icon-*.png` | Installation sur l'écran d'accueil (mobile/tablette/ordinateur) — portail installable comme une application |
 
 ---
 
