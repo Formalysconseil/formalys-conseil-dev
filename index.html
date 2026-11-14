@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="FORMALYS">
-<link rel="stylesheet" href="/assets/app.css?v=20261114-v22">
+<link rel="stylesheet" href="/assets/app.css?v=20261114-v23">
 </head>
 <body>
 <a class="lien-evitement" href="#contenu-principal">Aller au contenu principal</a>
@@ -166,7 +166,7 @@
   </div>
 </div>
 
-<script src="/assets/commun.js?v=20261114-v22"></script>
+<script src="/assets/commun.js?v=20261114-v23"></script>
 <script>
 'use strict';
 const { esc, api } = F;
@@ -441,10 +441,10 @@ document.getElementById('btn-compte').addEventListener('click', ouvrirCompte);
 
 document.getElementById('btn-export').addEventListener('click', () => {
   if (!dossiers.length) { F.toast('Aucun dossier à exporter.', true); return; }
-  F.telechargerCsv(`dossiers-formalys-${new Date().toISOString().slice(0, 10)}.csv`,
+  F.telechargerExcel(`dossiers-formalys-${new Date().toISOString().slice(0, 10)}.xls`, 'Dossiers',
     ['Référence', 'Société', 'SIREN', 'Formalité', 'Étape', 'Déposé le', 'Déposant', 'Honoraires HT', 'Frais officiels', 'N° INPI', 'N° facture'],
     dossiers.filter((d) => d.statut !== 'brouillon').map((d) => [d.reference, d.denomination, d.siren, d.formalite, d.statutLibelle, F.date(d.deposeLe), d.deposantNom,
-      F.nombreFr(d.honoraires), F.nombreFr(d.fraisTotal || null), d.numeroInpi, d.numeroFacture]));
+      d.honoraires, d.fraisTotal || null, d.numeroInpi, d.numeroFacture]));
 });
 
 /* ───────────── Pièces à joindre (dépôt et complément) ───────────── */

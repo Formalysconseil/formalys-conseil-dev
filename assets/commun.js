@@ -87,13 +87,34 @@
   }
 
   /* Export CSV lisible par Excel en français (séparateur « ; », BOM UTF-8). */
-  function telechargerCsv(nom, entetes, lignes) {
-    const cellule = (v) => { const t = v == null ? '' : String(v); return /[;"\n\r]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; };
-    const texte = '\ufeff' + [entetes].concat(lignes).map((l) => l.map(cellule).join(';')).join('\r\n');
+  // Vrai classeur Excel (SpreadsheetML — XML natif d'Excel, aucune dépendance
+  // ni build) : les colonnes numériques restent de vrais nombres, triables et
+  // sommables dans Excel, pas du texte formaté comme l'était le CSV.
+  function telechargerExcel(nom, nomFeuille, entetes, lignes) {
+    const xmlEsc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' }[c]));
+    const cellule = (v) => (typeof v === 'number' && Number.isFinite(v))
+      ? `<Cell><Data ss:Type="Number">${v}</Data></Cell>`
+      : `<Cell><Data ss:Type="String">${xmlEsc(v)}</Data></Cell>`;
+    const feuille = String(nomFeuille || 'Feuille1').replace(/[[\]*/\\?:]/g, ' ').slice(0, 31);
+    const xml = '<?xml version="1.0"?><?mso-application progid="Excel.Sheet"?>'
+      + '<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">'
+      + '<Styles><Style ss:ID="entete"><Font ss:Bold="1"/><Interior ss:Color="#F3EEE3" ss:Pattern="Solid"/></Style></Styles>'
+      + `<Worksheet ss:Name="${xmlEsc(feuille)}"><Table>`
+      + `<Row ss:StyleID="entete">${entetes.map((e) => `<Cell><Data ss:Type="String">${xmlEsc(e)}</Data></Cell>`).join('')}</Row>`
+      + lignes.map((l) => `<Row>${l.map(cellule).join('')}</Row>`).join('')
+      + '</Table></Worksheet></Workbook>';
     const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([texte], { type: 'text/csv;charset=utf-8' }));
+    a.href = URL.createObjectURL(new Blob([xml], { type: 'application/vnd.ms-excel' }));
     a.download = nom; document.body.appendChild(a); a.click();
     setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  }
+
+  // Limite les appels d'une fonction coûteuse (ex. ré-affichage complet d'une
+  // liste à chaque frappe au clavier) à une fois toutes les `ms` millisecondes
+  // de silence — évite de reconstruire le tableau à chaque caractère tapé.
+  function debounce(fn, ms) {
+    let t;
+    return (...args) => { clearTimeout(t); t = setTimeout(() => fn(...args), ms); };
   }
   const nombreFr = (n) => (n == null || n === '' ? '' : String(Math.round(n * 100) / 100).replace('.', ','));
 
@@ -441,5 +462,5 @@
     location.href = '/connexion.html';
   }
 
-  window.F = { ico, coque, vues, histo, histoPile, triable, anneau, jauges, activite, depuisCourt, esc, api, euros, date, dateCourte, dateHeure, depuis, siren, taille, sirenValide, fichierEnBase64, envoyerPiece, telechargerCsv, nombreFr, toast, panneau, steps, badge, etapes, initiales, fichiers, extension, MARQUE, deconnexion, choixFormalite };
+  window.F = { ico, coque, vues, histo, histoPile, triable, anneau, jauges, activite, depuisCourt, esc, api, euros, date, dateCourte, dateHeure, depuis, siren, taille, sirenValide, fichierEnBase64, envoyerPiece, telechargerExcel, debounce, nombreFr, toast, panneau, steps, badge, etapes, initiales, fichiers, extension, MARQUE, deconnexion, choixFormalite };
 })();

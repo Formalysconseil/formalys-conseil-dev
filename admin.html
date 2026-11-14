@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="FORMALYS">
-<link rel="stylesheet" href="/assets/app.css?v=20261114-v22">
+<link rel="stylesheet" href="/assets/app.css?v=20261114-v23">
 </head>
 <body>
 <a class="lien-evitement" href="#contenu-principal">Aller au contenu principal</a>
@@ -231,7 +231,7 @@
   </div>
 </div>
 
-<script src="/assets/commun.js?v=20261114-v22"></script>
+<script src="/assets/commun.js?v=20261114-v23"></script>
 <script>
 'use strict';
 const { esc, api } = F;
@@ -298,7 +298,8 @@ function afficherApercuRecherche(valeur) {
   liste.hidden = false;
 }
 const champRecherche = document.getElementById('recherche-globale');
-champRecherche.addEventListener('input', (e) => afficherApercuRecherche(e.target.value));
+const apercuRechercheDebounce = F.debounce((v) => afficherApercuRecherche(v), 150);
+champRecherche.addEventListener('input', (e) => apercuRechercheDebounce(e.target.value));
 champRecherche.addEventListener('focus', (e) => { if (e.target.value) afficherApercuRecherche(e.target.value); });
 champRecherche.addEventListener('blur', () => setTimeout(() => { document.getElementById('recherche-resultats').hidden = true; }, 150));
 champRecherche.addEventListener('keydown', (e) => {
@@ -321,7 +322,9 @@ document.getElementById('recherche-resultats').addEventListener('mousedown', (e)
 /* ── Dossiers ── */
 let derniereListeDossiers = [];
 async function chargerDossiers() {
-  ({ dossiers } = await api('/api/dossiers'));
+  const r = await api('/api/dossiers');
+  ({ dossiers } = r);
+  if (r.limite) F.toast('Plus de 3000 dossiers : liste tronquée. Filtrez par société pour tout voir.', true);
   afficherDossiers();
 }
 function afficherDossiers() {
@@ -368,12 +371,12 @@ document.querySelectorAll('[data-f]').forEach((b) => b.addEventListener('click',
 }));
 document.getElementById('f-client').addEventListener('change', afficherDossiers);
 document.getElementById('f-assigne').addEventListener('change', afficherDossiers);
-document.getElementById('f-recherche').addEventListener('input', afficherDossiers);
+document.getElementById('f-recherche').addEventListener('input', F.debounce(afficherDossiers, 150));
 document.getElementById('dos-export').addEventListener('click', () => {
   if (!derniereListeDossiers.length) { F.toast('Aucun dossier à exporter avec ces filtres.', true); return; }
-  F.telechargerCsv(`dossiers-formalys-admin-${new Date().toISOString().slice(0, 10)}.csv`,
+  F.telechargerExcel(`dossiers-formalys-admin-${new Date().toISOString().slice(0, 10)}.xls`, 'Dossiers',
     ['Référence', 'Société', 'SIREN', 'Formalité', 'Client', 'Assigné', 'État', 'Déposé le', 'Honoraires HT', 'N° INPI'],
-    derniereListeDossiers.map((d) => [d.reference, d.denomination, d.siren, d.formalite, d.clientNom, d.assigneNom, d.statutLibelle, F.date(d.deposeLe), F.nombreFr(d.honoraires), d.numeroInpi]));
+    derniereListeDossiers.map((d) => [d.reference, d.denomination, d.siren, d.formalite, d.clientNom, d.assigneNom, d.statutLibelle, F.date(d.deposeLe), d.honoraires, d.numeroInpi]));
 });
 const tb = document.querySelector('#t-dossiers tbody');
 tb.addEventListener('click', (e) => { if (e.target.closest('input[type=checkbox]')) return; const tr = e.target.closest('tr[data-id]'); if (tr) ouvrirDossier(tr.dataset.id); });
@@ -783,10 +786,10 @@ document.querySelector('#t-factu tbody').addEventListener('click', (e) => { cons
 document.getElementById('fa-export').addEventListener('click', () => {
   const l = lignesFacturation();
   if (!l.length) { F.toast('Rien à exporter sur cette période.', true); return; }
-  F.telechargerCsv(`facturation-formalys-${document.getElementById('fa-mois').value || 'tout'}.csv`,
+  F.telechargerExcel(`facturation-formalys-${document.getElementById('fa-mois').value || 'tout'}.xls`, 'Facturation',
     ['Client', 'E-mail de facturation', 'Référence', 'Société', 'SIREN', 'Formalité', 'Déposant', 'Validé le', 'Honoraires HT', 'Frais de greffe', "Frais d'annonce légale", 'Autres frais', 'Total', 'N° de facture', 'Facturé le'],
     l.map((d) => { const c = clients.find((x) => x.id === d.clientId) || {}; return [d.clientNom, c.emailFacturation || '', d.reference, d.denomination, d.siren, d.formalite, d.deposantNom, F.date(dateValidation(d)),
-      F.nombreFr(d.honoraires), F.nombreFr(d.fraisGreffe), F.nombreFr(d.fraisAnnonce), F.nombreFr(d.autresFrais), F.nombreFr((d.honoraires || 0) + (d.fraisTotal || 0)), d.numeroFacture, d.factureLe]; }));
+      d.honoraires, d.fraisGreffe, d.fraisAnnonce, d.autresFrais, (d.honoraires || 0) + (d.fraisTotal || 0), d.numeroFacture, d.factureLe]; }));
 });
 
 /* ── Sociétés clientes ── */

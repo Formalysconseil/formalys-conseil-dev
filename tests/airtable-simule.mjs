@@ -98,7 +98,9 @@ export function installer({ colonnesInconnues = [] } = {}) {
     }
     if (methode === 'GET') {
       const formule = url.searchParams.get('filterByFormula');
-      const liste = formule ? recs.filter((r) => evaluer(formule, r.fields)) : recs;
+      const maxRecords = Number(url.searchParams.get('maxRecords')) || 0;
+      let liste = formule ? recs.filter((r) => evaluer(formule, r.fields)) : recs;
+      if (maxRecords) liste = liste.slice(0, maxRecords);
       return rep({ records: JSON.parse(JSON.stringify(liste)) });
     }
     if (methode === 'DELETE') {

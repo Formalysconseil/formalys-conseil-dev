@@ -41,10 +41,16 @@ async function listerDossiers(request, u) {
   } else {
     formule = `{Déposant ID}=${formuleTexte(u.id)}`;
   }
-  const recs = await lister(TABLES.dossiers(), { formule });
+  // Garde-fou de performance : même sans filtre (vue FORMALYS « tous »), on
+  // ne charge jamais une liste illimitée en mémoire ni dans la réponse HTTP.
+  // Le plafond est volontairement très au-dessus du volume actuel ; `limite`
+  // permet au front d'avertir plutôt que de dégrader silencieusement le
+  // temps de réponse si le portail grossit beaucoup plus que prévu.
+  const PLAFOND_DOSSIERS = 3000;
+  const recs = await lister(TABLES.dossiers(), { formule, maxRecords: PLAFOND_DOSSIERS });
   const dossiers = recs.map((r) => versDossier(r, { admin: u.role === 'admin' }))
     .sort((a, b) => String(b.deposeLe || b.creeLe).localeCompare(String(a.deposeLe || a.creeLe)));
-  return json({ dossiers });
+  return json({ dossiers, limite: recs.length >= PLAFOND_DOSSIERS });
 }
 
 async function commencerDepot(request, u) {
