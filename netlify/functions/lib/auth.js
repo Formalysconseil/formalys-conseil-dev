@@ -78,12 +78,15 @@ export function versUtilisateur(rec) {
     motDePasseProvisoire: !!f['Mot de passe provisoire'],
     derniereConnexion: f['Dernière connexion'] || '',
     creeLe: f['Créé le'] || '',
-    _hash: f['Mot de passe (hash)'] || ''
+    _hash: f['Mot de passe (hash)'] || '',
+    deuxFaActif: !!f['2FA Actif'],
+    _deuxFaSecret: f['2FA Secret'] || '',
+    _deuxFaCodesSecours: f['2FA Codes de secours (JSON)'] || ''
   };
 }
 
 export const utilisateurPublic = (u) => {
-  const { _hash, ...reste } = u; // eslint-disable-line no-unused-vars
+  const { _hash, _deuxFaSecret, _deuxFaCodesSecours, ...reste } = u; // eslint-disable-line no-unused-vars
   return reste;
 };
 

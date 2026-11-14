@@ -10,6 +10,7 @@
  */
 
 import { creerJeton, lireJeton, cookieSession, cookieEffacement, hacherMotDePasse, verifierMotDePasse, versionMotDePasse } from '../lib/session.js';
+import { genererSecret, verifierCodeTotp, otpauthUrl, secretLisible, genererCodesSecours } from '../lib/totp.js';
 import { lister, obtenir, modifier, formuleTexte, TABLES } from './lib/airtable.js';
 import { envoyerMail } from './lib/smtp.js';
 import { mailReinitialisation, urlSite } from './lib/mails.js';
@@ -69,7 +70,13 @@ async function ouvrirSession(u, version) {
 
 async function connexion(request) {
   verifierConfiguration();
-  const { identifiant, motDePasse } = await lireCorps(request);
+  const corps = await lireCorps(request);
+
+  // Étape 2 (si le compte a la double authentification active) : le mot de
+  // passe a déjà été vérifié à l'étape 1, il reste à valider le code.
+  if (corps.jeton2fa) return connexionDeuxiemeFacteur(corps);
+
+  const { identifiant, motDePasse } = corps;
   const id = String(identifiant || '').trim().toLowerCase();
   if (!id || !motDePasse) throw new ErreurHttp(400, 'champs', 'Identifiant et mot de passe requis.');
 
@@ -79,6 +86,8 @@ async function connexion(request) {
   if (process.env.ADMIN_PASSWORD && id === adminId) {
     if (egaliteConstante(motDePasse, process.env.ADMIN_PASSWORD)) {
       await reinitialiserTentatives(id);
+      // Le compte administrateur de secours n'a pas de double authentification
+      // (il n'existe pas dans Airtable — ses identifiants vivent dans Netlify).
       return ouvrirSession(utilisateurAdminEnv(), await versionAdminEnv());
     }
     await Promise.all([pause(600), enregistrerEchecConnexion(id)]);
@@ -97,8 +106,88 @@ async function connexion(request) {
   }
   if (!u.actif) throw new ErreurHttp(403, 'inactif', 'Ce compte a été désactivé. Contactez FORMALYS CONSEIL.');
   await reinitialiserTentatives(id);
+
+  if (u.deuxFaActif) {
+    // Jeton de courte durée (5 min), porté par le client vers l'étape 2 —
+    // jamais un cookie de session : charge.t l'exclut explicitement de exigerSession.
+    const jeton2fa = await creerJeton({ t: '2fa', u: u.id, v: versionMotDePasse(u._hash) }, secretSession(), 5 / 1440);
+    return json({ deuxFaRequise: true, jeton2fa });
+  }
+
   await modifier(TABLES.utilisateurs(), u.id, { 'Dernière connexion': new Date().toISOString() }).catch(() => {});
   return ouvrirSession(u, versionMotDePasse(u._hash));
+}
+
+async function connexionDeuxiemeFacteur({ jeton2fa, codeTotp, codeSecours }) {
+  const invalide = () => new ErreurHttp(400, '2fa-jeton', 'Session de connexion expirée — recommencez depuis le début.');
+  const charge = await lireJeton(jeton2fa, secretSession());
+  if (!charge || charge.t !== '2fa') throw invalide();
+  const rec = await obtenir(TABLES.utilisateurs(), charge.u);
+  const u = rec ? versUtilisateur(rec) : null;
+  if (!u || !u.actif || !u.deuxFaActif || charge.v !== versionMotDePasse(u._hash)) throw invalide();
+
+  const cleThrottle = `2fa:${u.id}`;
+  await verifierPlafondTentatives(cleThrottle);
+
+  let codesRestants = null;
+  let ok = false;
+  if (codeTotp) {
+    ok = await verifierCodeTotp(u._deuxFaSecret, codeTotp);
+  } else if (codeSecours) {
+    const liste = u._deuxFaCodesSecours ? JSON.parse(u._deuxFaCodesSecours) : [];
+    const propre = String(codeSecours).toUpperCase().replace(/\s|-/g, '');
+    for (const entree of liste) {
+      if (entree.utilise) continue;
+      if (await verifierMotDePasse(propre, entree.hash)) { entree.utilise = true; ok = true; codesRestants = liste; break; }
+    }
+  } else {
+    throw new ErreurHttp(400, 'champs', 'Code requis.');
+  }
+
+  if (!ok) {
+    await Promise.all([pause(600), enregistrerEchecConnexion(cleThrottle)]);
+    throw new ErreurHttp(401, '2fa-code', 'Code incorrect.');
+  }
+  await reinitialiserTentatives(cleThrottle);
+
+  const champs = { 'Dernière connexion': new Date().toISOString() };
+  if (codesRestants) champs['2FA Codes de secours (JSON)'] = JSON.stringify(codesRestants);
+  await modifier(TABLES.utilisateurs(), u.id, champs).catch(() => {});
+  return ouvrirSession(u, versionMotDePasse(u._hash));
+}
+
+/* Double authentification : activer (génère un secret, pas encore actif tant
+   que non confirmé) -> confirmer (vérifie un premier code, active, renvoie les
+   codes de secours UNE SEULE FOIS) -> désactiver (mot de passe requis). */
+async function deuxFa(request) {
+  const u = await exigerSession(request);
+  if (u.id === ID_ADMIN_ENV) throw new ErreurHttp(400, 'admin-env', "Le compte administrateur de secours n'a pas de double authentification.");
+  const { action, code, motDePasse } = await lireCorps(request);
+
+  if (action === 'activer') {
+    const secret = genererSecret();
+    await modifier(TABLES.utilisateurs(), u.id, { '2FA Secret': secret, '2FA Actif': false, '2FA Codes de secours (JSON)': '' });
+    return json({ secret, secretLisible: secretLisible(secret), otpauthUrl: otpauthUrl(secret, u.identifiant || u.email) });
+  }
+
+  if (action === 'confirmer') {
+    const rec = await obtenir(TABLES.utilisateurs(), u.id);
+    const frais = versUtilisateur(rec);
+    if (!frais._deuxFaSecret) throw new ErreurHttp(400, '2fa-etat', "Démarrez d'abord l'activation.");
+    if (!(await verifierCodeTotp(frais._deuxFaSecret, code))) throw new ErreurHttp(400, '2fa-code', 'Code incorrect — vérifiez l\'heure de votre téléphone.');
+    const codes = genererCodesSecours();
+    const codesHaches = await Promise.all(codes.map(async (c) => ({ hash: await hacherMotDePasse(c.replace(/-/g, '')), utilise: false })));
+    await modifier(TABLES.utilisateurs(), u.id, { '2FA Actif': true, '2FA Codes de secours (JSON)': JSON.stringify(codesHaches) });
+    return json({ ok: true, codesSecours: codes });
+  }
+
+  if (action === 'desactiver') {
+    if (!(await verifierMotDePasse(motDePasse, u._hash))) throw new ErreurHttp(400, 'mot-de-passe', 'Mot de passe incorrect.');
+    await modifier(TABLES.utilisateurs(), u.id, { '2FA Actif': false, '2FA Secret': '', '2FA Codes de secours (JSON)': '' });
+    return json({ ok: true });
+  }
+
+  throw new ErreurHttp(400, 'action', 'Action inconnue.');
 }
 
 async function changerMotDePasse(request) {
@@ -161,10 +250,11 @@ export default gerer(async (request) => {
   }
   if (request.method !== 'POST') throw new ErreurHttp(405, 'methode', `Méthode ${request.method} non prise en charge.`);
   if (chemin === '/api/connexion') return connexion(request);
+  if (chemin === '/api/2fa') return deuxFa(request);
   if (chemin === '/api/mot-de-passe') return changerMotDePasse(request);
   if (chemin === '/api/mot-de-passe-oublie') return motDePasseOublie(request);
   if (chemin === '/api/mot-de-passe-reinitialiser') return reinitialiser(request);
   throw new ErreurHttp(404, 'route', 'Route inconnue.');
 });
 
-export const config = { path: ['/api/connexion', '/api/deconnexion', '/api/moi', '/api/mot-de-passe', '/api/mot-de-passe-oublie', '/api/mot-de-passe-reinitialiser'] };
+export const config = { path: ['/api/connexion', '/api/deconnexion', '/api/moi', '/api/2fa', '/api/mot-de-passe', '/api/mot-de-passe-oublie', '/api/mot-de-passe-reinitialiser'] };
