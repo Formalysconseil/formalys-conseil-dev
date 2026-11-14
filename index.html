@@ -9,7 +9,7 @@
 <link rel="preload" href="/assets/polices/cormorant-garamond-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
 <link rel="icon" type="image/png" sizes="64x64" href="/favicon.png">
-<link rel="stylesheet" href="/assets/app.css?v=20261114-v14">
+<link rel="stylesheet" href="/assets/app.css?v=20261114-v15">
 </head>
 <body>
 <a class="lien-evitement" href="#contenu-principal">Aller au contenu principal</a>
@@ -162,7 +162,7 @@
   </div>
 </div>
 
-<script src="/assets/commun.js?v=20261114-v14"></script>
+<script src="/assets/commun.js?v=20261114-v15"></script>
 <script>
 'use strict';
 const { esc, api } = F;
@@ -851,7 +851,15 @@ function ouvrirCompte() {
       <label class="champ"><span>Confirmer le nouveau mot de passe</span><input type="password" id="m-confirm" autocomplete="new-password"></label>
       <p class="erreur" id="m-err" role="alert" hidden></p>
       <button class="btn" type="submit">Enregistrer le mot de passe</button>
-    </div><div class="bloc" id="bloc-2fa"></div></form>`);
+    </div><div class="bloc" id="bloc-2fa"></div>
+    <div class="bloc">
+      <h3>Mes données personnelles</h3>
+      <p class="chapo">Conformément au RGPD, vous pouvez à tout moment obtenir une copie de vos données ou demander l'exercice d'un de vos droits. Le détail est expliqué dans notre <a class="btn-lien" href="/confidentialite.html" target="_blank" rel="noopener">politique de confidentialité</a>.</p>
+      <button class="btn second" type="button" id="rgpd-export">Exporter mes données (JSON)</button>
+      <div id="rgpd-zone" style="margin-top:14px">
+        <button class="btn-lien" type="button" id="rgpd-ouvrir-droits">Demander la suppression de mon compte ou exercer un autre droit</button>
+      </div>
+    </div></form>`);
   el.querySelector('#form-mdp').addEventListener('submit', async (e) => {
     e.preventDefault();
     const err = el.querySelector('#m-err');
@@ -868,6 +876,44 @@ function ouvrirCompte() {
     } catch (ex) { err.textContent = ex.message; err.hidden = false; }
   });
   rendre2fa(el.querySelector('#bloc-2fa'));
+
+  el.querySelector('#rgpd-export').addEventListener('click', async (e) => {
+    const bouton = e.currentTarget;
+    bouton.disabled = true;
+    try {
+      const donnees = await api('/api/mes-donnees');
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(donnees, null, 2)], { type: 'application/json' }));
+      a.download = `formalys-mes-donnees-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a); a.click();
+      setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+      F.toast('Export téléchargé.');
+    } catch (ex) { F.toast(ex.message, true); }
+    finally { bouton.disabled = false; }
+  });
+
+  const zoneRgpd = el.querySelector('#rgpd-zone');
+  zoneRgpd.querySelector('#rgpd-ouvrir-droits').addEventListener('click', () => {
+    zoneRgpd.innerHTML = `
+      <label class="champ"><span>Nature de la demande</span>
+        <select id="rgpd-type">
+          <option value="suppression">Suppression de mon compte et de mes données</option>
+          <option value="acces">Accès / copie de mes données</option>
+          <option value="autre">Autre demande (rectification, opposition…)</option>
+        </select>
+      </label>
+      <p class="sec">Un e-mail est transmis à notre délégué à la protection des données, qui vous répond sous un mois. Aucune suppression n'est automatique : elle tient compte de nos obligations légales de conservation.</p>
+      <button class="btn second" type="button" id="rgpd-envoyer">Envoyer la demande</button>`;
+    zoneRgpd.querySelector('#rgpd-envoyer').addEventListener('click', async (e) => {
+      const bouton = e.currentTarget;
+      bouton.disabled = true;
+      try {
+        const type = zoneRgpd.querySelector('#rgpd-type').value;
+        const { message } = await api('/api/droits-rgpd', { methode: 'POST', corps: { type } });
+        zoneRgpd.innerHTML = `<p class="chapo">${esc(message)}</p>`;
+      } catch (ex) { F.toast(ex.message, true); bouton.disabled = false; }
+    });
+  });
 }
 
 /* État + flux d'activation/désactivation de la double authentification,

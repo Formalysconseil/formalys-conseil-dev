@@ -12,8 +12,9 @@
 import { creerJeton, lireJeton, cookieSession, cookieEffacement, hacherMotDePasse, verifierMotDePasse, versionMotDePasse } from '../lib/session.js';
 import { genererSecret, verifierCodeTotp, otpauthUrl, secretLisible, genererCodesSecours } from '../lib/totp.js';
 import { lister, obtenir, modifier, formuleTexte, TABLES } from './lib/airtable.js';
-import { envoyerMail } from './lib/smtp.js';
-import { mailReinitialisation, urlSite } from './lib/mails.js';
+import { versDossier } from './lib/modele-dossier.js';
+import { envoyerMail, adresseNotificationInterne } from './lib/smtp.js';
+import { mailReinitialisation, mailDemandeDroitRgpd, urlSite } from './lib/mails.js';
 import {
   gerer, json, ErreurHttp, exigerSession, verifierConfiguration, secretSession, lireCorps,
   versUtilisateur, utilisateurPublic, ID_ADMIN_ENV, versionAdminEnv, utilisateurAdminEnv
@@ -240,6 +241,42 @@ async function reinitialiser(request) {
   return ouvrirSession(u, versionMotDePasse(hash));
 }
 
+/* RGPD — droit à la portabilité : exporte les données personnelles de
+   l'utilisateur connecté (son compte, et les dossiers dont il est
+   personnellement le déposant — jamais, pour un simple salarié ou un
+   référent, l'ensemble des dossiers de la société, qui ne sont pas ses
+   données personnelles). L'administrateur FORMALYS exporte uniquement
+   son propre compte : les données clients ne lui appartiennent pas non
+   plus personnellement. */
+async function exporterMesDonnees(request) {
+  const u = await exigerSession(request);
+  const recs = u.id === ID_ADMIN_ENV ? [] : await lister(TABLES.dossiers(), { formule: `{Déposant ID}=${formuleTexte(u.id)}` });
+  const dossiers = recs.map((r) => versDossier(r, { admin: false })).map((d) => ({
+    reference: d.reference, formalite: d.formalite, denomination: d.denomination, siren: d.siren,
+    statut: d.statutLibelle, creeLe: d.creeLe, deposeLe: d.deposeLe, misAJourLe: d.misAJourLe, commentaire: d.commentaire
+  }));
+  return json({
+    exporteLe: new Date().toISOString(),
+    compte: utilisateurPublic(u),
+    dossiersDeposesParMoi: dossiers
+  });
+}
+
+/* RGPD — demande d'exercice d'un droit (effacement, accès, rectification…) :
+   ne supprime ni ne modifie rien automatiquement — chaque demande doit être
+   vérifiée au regard des durées de conservation légales (voir la politique
+   de confidentialité) — mais la transmet immédiatement au DPO pour
+   traitement sous un mois. */
+async function demanderDroitRgpd(request) {
+  const u = await exigerSession(request);
+  const { type } = await lireCorps(request);
+  const libelles = { suppression: 'Suppression du compte et des données', acces: 'Accès / copie des données', autre: "Autre demande relative aux données personnelles" };
+  const libelle = libelles[type] || libelles.autre;
+  const destinataire = adresseNotificationInterne();
+  if (destinataire) await envoyerMail({ ...mailDemandeDroitRgpd(u, libelle), to: destinataire });
+  return json({ ok: true, message: 'Votre demande a été transmise au délégué à la protection des données. Vous recevrez une réponse par e-mail dans un délai maximal d\'un mois.' });
+}
+
 export default gerer(async (request) => {
   const chemin = new URL(request.url).pathname;
   if (chemin === '/api/deconnexion') {
@@ -248,13 +285,15 @@ export default gerer(async (request) => {
   if (chemin === '/api/moi' && request.method === 'GET') {
     return json({ utilisateur: utilisateurPublic(await exigerSession(request)) });
   }
+  if (chemin === '/api/mes-donnees' && request.method === 'GET') return exporterMesDonnees(request);
   if (request.method !== 'POST') throw new ErreurHttp(405, 'methode', `Méthode ${request.method} non prise en charge.`);
   if (chemin === '/api/connexion') return connexion(request);
   if (chemin === '/api/2fa') return deuxFa(request);
   if (chemin === '/api/mot-de-passe') return changerMotDePasse(request);
   if (chemin === '/api/mot-de-passe-oublie') return motDePasseOublie(request);
   if (chemin === '/api/mot-de-passe-reinitialiser') return reinitialiser(request);
+  if (chemin === '/api/droits-rgpd') return demanderDroitRgpd(request);
   throw new ErreurHttp(404, 'route', 'Route inconnue.');
 });
 
-export const config = { path: ['/api/connexion', '/api/deconnexion', '/api/moi', '/api/2fa', '/api/mot-de-passe', '/api/mot-de-passe-oublie', '/api/mot-de-passe-reinitialiser'] };
+export const config = { path: ['/api/connexion', '/api/deconnexion', '/api/moi', '/api/2fa', '/api/mot-de-passe', '/api/mot-de-passe-oublie', '/api/mot-de-passe-reinitialiser', '/api/mes-donnees', '/api/droits-rgpd'] };

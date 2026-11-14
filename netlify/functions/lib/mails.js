@@ -246,3 +246,33 @@ export function mailRecapInterne(aTraiter, attente, maintenant = Date.now()) {
     .replace('Suivre mes dossiers', 'Ouvrir le back-office').replace('Message automatique, merci de ne pas y répondre directement.', 'Alerte interne du portail client.');
   return avecLogo({ subject: `[Portail] Récapitulatif : ${aTraiter.length} à traiter, ${attente.length} en attente client`, text: texte, html });
 }
+
+/* Demande d'exercice d'un droit RGPD (suppression, accès, etc.) formulée
+   depuis le portail — notifiée au délégué à la protection des données /
+   adresse interne pour traitement manuel (l'effacement n'est jamais
+   automatique : il doit tenir compte des durées de conservation légales). */
+export function mailDemandeDroitRgpd(u, typeDemande) {
+  const lignes = [
+    ['Demande', typeDemande],
+    ['Utilisateur', `${u.nom || u.id}${u.email ? ' — ' + u.email : ''}`],
+    ['Identifiant', u.id],
+    ['Rôle', u.role],
+    ['Société', u.clientNom || u.clientId || '—'],
+    ['Reçue le', new Date().toLocaleString('fr-FR', { timeZone: 'Europe/Paris', dateStyle: 'long', timeStyle: 'short' })]
+  ].filter(([, v]) => v);
+  const texte = [
+    `Demande d'exercice d'un droit RGPD reçue depuis le portail : ${typeDemande}.`,
+    '',
+    ...lignes.map(([l, v]) => `${l} : ${v}`),
+    '',
+    "Délai légal de réponse : un mois. Traiter manuellement (vérifier les obligations de conservation avant toute suppression)."
+  ].join('\n');
+  const html = gabarit('Demande RGPD reçue', [
+    para(`Un utilisateur a formulé une demande d'exercice de droit : <strong>${esc(typeDemande)}</strong>.`),
+    tableau(lignes.map(([l, v]) => ligne(l, v))),
+    para('<span style="color:#48566f;font-size:12.5px;">Délai légal de réponse : un mois. Vérifier les obligations de conservation applicables avant toute suppression effective.</span>')
+  ].join(''))
+    .replace('Suivre mes dossiers', '')
+    .replace('Message automatique, merci de ne pas y répondre directement.', 'Alerte interne du portail client.');
+  return avecLogo({ subject: `[Portail] Demande RGPD — ${typeDemande} — ${u.nom || u.id}`, text: texte, html });
+}
