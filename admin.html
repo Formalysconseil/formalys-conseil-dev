@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="FORMALYS">
-<link rel="stylesheet" href="/assets/app.css?v=20261114-v17">
+<link rel="stylesheet" href="/assets/app.css?v=20261114-v18">
 </head>
 <body>
 <a class="lien-evitement" href="#contenu-principal">Aller au contenu principal</a>
@@ -112,6 +112,7 @@
       <section id="vue-dossiers" hidden>
         <div class="tete-page">
           <div><h1>Dossiers</h1><p id="resume-admin">Chargement…</p></div>
+          <div class="tete-actions"><button class="btn second" type="button" id="dos-export" data-ico="export">Exporter (Excel)</button></div>
         </div>
         <div class="panneau-c plat">
           <div class="outils-liste">
@@ -217,7 +218,7 @@
   </div>
 </div>
 
-<script src="/assets/commun.js?v=20261114-v17"></script>
+<script src="/assets/commun.js?v=20261114-v18"></script>
 <script>
 'use strict';
 const { esc, api } = F;
@@ -305,6 +306,7 @@ document.getElementById('recherche-resultats').addEventListener('mousedown', (e)
 });
 
 /* ── Dossiers ── */
+let derniereListeDossiers = [];
 async function chargerDossiers() {
   ({ dossiers } = await api('/api/dossiers'));
   afficherDossiers();
@@ -332,6 +334,7 @@ function afficherDossiers() {
     [d.reference, d.denomination, d.siren, d.formalite, d.deposantNom, d.clientNom, d.numeroInpi].join(' ').toLowerCase().replace(/\s/g, '').includes(q));
   if (filtre === 'atraiter') liste.sort((a, b) => String(a.deposeLe).localeCompare(String(b.deposeLe)));
   else liste.sort((a, b) => String(b.deposeLe).localeCompare(String(a.deposeLe)));
+  derniereListeDossiers = liste;
   document.querySelector('#t-dossiers tbody').innerHTML = liste.map((d) => `<tr class="cliquable" data-id="${d.id}" tabindex="0">
       <td><input type="checkbox" class="sel-ligne" data-id="${esc(d.id)}" aria-label="Sélectionner ${esc(d.reference)}"></td>
       <td data-tri="${esc(d.deposeLe)}"><span class="ref">${esc(d.reference)}</span><div class="sec">déposé ${esc(F.depuis(d.deposeLe))}</div></td>
@@ -353,6 +356,12 @@ document.querySelectorAll('[data-f]').forEach((b) => b.addEventListener('click',
 document.getElementById('f-client').addEventListener('change', afficherDossiers);
 document.getElementById('f-assigne').addEventListener('change', afficherDossiers);
 document.getElementById('f-recherche').addEventListener('input', afficherDossiers);
+document.getElementById('dos-export').addEventListener('click', () => {
+  if (!derniereListeDossiers.length) { F.toast('Aucun dossier à exporter avec ces filtres.', true); return; }
+  F.telechargerCsv(`dossiers-formalys-admin-${new Date().toISOString().slice(0, 10)}.csv`,
+    ['Référence', 'Société', 'SIREN', 'Formalité', 'Client', 'Assigné', 'État', 'Déposé le', 'Honoraires HT', 'N° INPI'],
+    derniereListeDossiers.map((d) => [d.reference, d.denomination, d.siren, d.formalite, d.clientNom, d.assigneNom, d.statutLibelle, F.date(d.deposeLe), F.nombreFr(d.honoraires), d.numeroInpi]));
+});
 const tb = document.querySelector('#t-dossiers tbody');
 tb.addEventListener('click', (e) => { if (e.target.closest('input[type=checkbox]')) return; const tr = e.target.closest('tr[data-id]'); if (tr) ouvrirDossier(tr.dataset.id); });
 tb.addEventListener('keydown', (e) => { const tr = e.target.closest('tr[data-id]'); if (tr && e.key === 'Enter') ouvrirDossier(tr.dataset.id); });

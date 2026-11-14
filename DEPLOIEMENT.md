@@ -134,6 +134,7 @@ tous les dossiers déposés par les salariés Nexity (avec le nom du déposant),
 - Gestion des comptes : création, nouveau mot de passe, désactivation immédiate (départ d'un salarié).
 - Contrôle pièce par pièce (conforme / à refaire avec motif) : le client voit la pièce à refaire, le motif est repris dans l'e-mail et dans les relances.
 - Facturation : frais officiels réels (greffe, annonce légale, autres), n° et date de facture par dossier ; onglet « Facturation » mensuel par société avec export Excel.
+- Export Excel de la liste des dossiers elle-même (onglet « Dossiers »), avec les filtres et la recherche en cours appliqués — pas seulement la facturation.
 - Tableau de bord : dossiers en cours, à traiter, en attente, délai moyen dépôt → validation, honoraires sur 6 mois, dossiers sans mouvement, activité par société.
 - Alerte e-mail à l'équipe à chaque nouveau dossier et à chaque complément.
 
