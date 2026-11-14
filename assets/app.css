@@ -460,6 +460,7 @@ button.kpi[aria-pressed="true"] { background: var(--surface-2); box-shadow: inse
 .fiche { display: grid; grid-template-columns: 170px 1fr; gap: 10px 16px; margin: 0; font-size: 13.5px; }
 .fiche dt { color: var(--texte-3); }
 .fiche dd { margin: 0; color: var(--texte); min-width: 0; overflow-wrap: anywhere; }
+.codes-secours { font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-size: 13px; line-height: 1.9; background: var(--surface-2); border: 1px solid var(--filet); border-radius: var(--r-champ); padding: 10px 12px; }
 .message-formalys { padding: 14px 16px; border-radius: var(--r-panneau); border: 1px solid rgba(231, 174, 90, .32); background: var(--ambre-fond); font-size: 13.5px; color: var(--texte); }
 .message-formalys strong { display: block; margin-bottom: 4px; color: var(--ambre); font-size: 13px; }
 .message-formalys.neutre { border-color: var(--filet-2); background: var(--surface); }

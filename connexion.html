@@ -61,6 +61,19 @@
       <button class="btn grand" type="submit" id="r-go">Enregistrer et me connecter</button>
       <p class="aide"><button class="btn-lien" type="button" data-retour>Retour à la connexion</button></p>
     </form>
+    <form id="f-2fa" novalidate hidden>
+      <h2>Double authentification</h2>
+      <p class="chapo" id="d-chapo">Ouvrez votre application d'authentification et saisissez le code à 6 chiffres.</p>
+      <label class="champ" id="d-champ-code"><span>Code à 6 chiffres</span>
+        <input type="text" id="d-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="123456">
+      </label>
+      <label class="champ" id="d-champ-secours" hidden><span>Code de secours</span>
+        <input type="text" id="d-secours" autocomplete="off" placeholder="XXXX-XXXX">
+      </label>
+      <p class="erreur" id="d-err" role="alert" hidden></p>
+      <button class="btn grand" type="submit" id="d-go">Valider</button>
+      <p class="aide"><button class="btn-lien" type="button" id="d-vers-secours">Je n'ai plus mon téléphone, utiliser un code de secours</button><br><button class="btn-lien" type="button" data-retour-2fa>Retour à la connexion</button></p>
+    </form>
     <p class="pied-legal">FORMALYS CONSEIL — <a href="/mentions-legales.html">Mentions légales</a> · <a href="/cgu.html">CGU</a> · <a href="/confidentialite.html">Confidentialité</a></p>
   </div>
 </div>
@@ -70,10 +83,11 @@
   document.querySelectorAll('[data-frise]').forEach((el) => { const r = +el.dataset.frise; el.innerHTML = [0, 1, 2, 3].map((i) => `<i class="${i < r ? 'fait' : i === r ? 'actuel' : ''}"></i>`).join(''); });
   const f = document.getElementById('f');
   const err = document.getElementById('err');
-  const vues = { connexion: f, oubli: document.getElementById('f-oubli'), reinit: document.getElementById('f-reinit') };
+  const vues = { connexion: f, oubli: document.getElementById('f-oubli'), reinit: document.getElementById('f-reinit'), deuxfa: document.getElementById('f-2fa') };
   const montrer = (v) => { Object.entries(vues).forEach(([k, el]) => { el.hidden = k !== v; }); const i = vues[v].querySelector('input'); if (i) i.focus(); };
   document.getElementById('vers-oubli').addEventListener('click', () => { document.getElementById('o-identifiant').value = document.getElementById('identifiant').value; montrer('oubli'); });
   document.querySelectorAll('[data-retour]').forEach((b) => b.addEventListener('click', () => { history.replaceState(null, '', location.pathname); montrer('connexion'); }));
+  document.querySelectorAll('[data-retour-2fa]').forEach((b) => b.addEventListener('click', () => montrer('connexion')));
   const jetonReinit = new URLSearchParams(location.search).get('reinit');
   if (jetonReinit) montrer('reinit');
 
@@ -100,6 +114,41 @@
     } catch (ex) { er.textContent = ex.message; er.hidden = false; b.disabled = false; }
   });
 
+  function allerApres(utilisateur) {
+    const suite = new URLSearchParams(location.search).get('suite');
+    const sur = suite && suite.startsWith('/') && !suite.startsWith('//') && !suite.startsWith('/connexion') ? suite : null;
+    location.href = sur || (utilisateur.role === 'admin' ? '/admin.html' : '/');
+  }
+
+  let jeton2fa = null;
+  const dCode = document.getElementById('d-code');
+  const dSecours = document.getElementById('d-secours');
+  document.getElementById('d-vers-secours').addEventListener('click', () => {
+    const versSecours = document.getElementById('d-champ-secours').hidden;
+    document.getElementById('d-champ-code').hidden = versSecours;
+    document.getElementById('d-champ-secours').hidden = !versSecours;
+    document.getElementById('d-vers-secours').textContent = versSecours ? "J'ai mon téléphone, utiliser le code de l'application" : "Je n'ai plus mon téléphone, utiliser un code de secours";
+    (versSecours ? dSecours : dCode).focus();
+  });
+
+  vues.deuxfa.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const er = document.getElementById('d-err'); er.hidden = true;
+    const avecSecours = !document.getElementById('d-champ-secours').hidden;
+    const corps = { jeton2fa, ...(avecSecours ? { codeSecours: dSecours.value.trim() } : { codeTotp: dCode.value.trim() }) };
+    if (avecSecours ? !corps.codeSecours : !/^\d{6}$/.test(corps.codeTotp)) {
+      er.textContent = avecSecours ? 'Indiquez un code de secours.' : 'Indiquez les 6 chiffres du code.'; er.hidden = false; return;
+    }
+    const b = document.getElementById('d-go'); b.disabled = true;
+    try {
+      const { utilisateur } = await F.api('/api/connexion', { methode: 'POST', corps });
+      allerApres(utilisateur);
+    } catch (ex) {
+      er.textContent = ex.message; er.hidden = false; b.disabled = false;
+      dCode.value = ''; dCode.focus();
+    }
+  });
+
   f.addEventListener('submit', async (e) => {
     e.preventDefault();
     err.hidden = true;
@@ -109,10 +158,14 @@
     const go = document.getElementById('go');
     go.disabled = true; go.textContent = 'Connexion…';
     try {
-      const { utilisateur } = await F.api('/api/connexion', { methode: 'POST', corps: { identifiant, motDePasse } });
-      const suite = new URLSearchParams(location.search).get('suite');
-      const sur = suite && suite.startsWith('/') && !suite.startsWith('//') && !suite.startsWith('/connexion') ? suite : null;
-      location.href = sur || (utilisateur.role === 'admin' ? '/admin.html' : '/');
+      const reponse = await F.api('/api/connexion', { methode: 'POST', corps: { identifiant, motDePasse } });
+      if (reponse.deuxFaRequise) {
+        jeton2fa = reponse.jeton2fa;
+        go.disabled = false; go.textContent = 'Se connecter';
+        montrer('deuxfa');
+        return;
+      }
+      allerApres(reponse.utilisateur);
     } catch (ex) {
       err.textContent = ex.message; err.hidden = false;
       go.disabled = false; go.textContent = 'Se connecter';
