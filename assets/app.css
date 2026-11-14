@@ -280,6 +280,26 @@ button.kpi[aria-pressed="true"] { background: var(--surface-2); box-shadow: inse
 .outils-liste select { width: auto; min-width: 190px; }
 .outils-liste .spacer { flex: 1; }
 .puces { display: flex; gap: 6px; flex-wrap: wrap; }
+
+/* Fil d'Ariane (ex. Documents > Nexity > FC-IMM-2611-ABCD), utilisé pour la
+   navigation à trois niveaux de "Mes documents" (société -> formalité -> pièces). */
+.fil-ariane { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 13.5px; min-width: 0; }
+.fil-ariane button { background: none; border: none; padding: 2px 4px; color: var(--texte-3); font: inherit; cursor: pointer; border-radius: 6px; max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fil-ariane button:hover, .fil-ariane button:focus-visible { color: var(--encre); background: #fbf8f1; }
+.fil-ariane .courant { color: var(--texte); font-weight: 600; max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fil-ariane .sep { color: var(--texte-3); }
+
+/* Lignes cliquables de la vue "Mes documents" (niveaux société et formalité). */
+.ligne-drill { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; background: none; border: none; padding: 14px 22px; border-bottom: 1px solid var(--filet); cursor: pointer; font: inherit; color: inherit; }
+.ligne-drill:last-child { border-bottom: none; }
+.ligne-drill:hover, .ligne-drill:focus-visible { background: #fbf8f1; }
+.ligne-drill .avatar { flex-shrink: 0; }
+.ligne-drill .corps { flex: 1; min-width: 0; }
+.ligne-drill .corps .soc { display: block; font-weight: 600; }
+.ligne-drill .corps .sec { margin-top: 2px; }
+.ligne-drill .nb { flex-shrink: 0; color: var(--texte-3); font-size: 13px; white-space: nowrap; }
+.ligne-drill .chevron-droite { flex-shrink: 0; color: var(--texte-3); }
+
 .puce { display: inline-flex; align-items: center; gap: 7px; min-height: 32px; padding: 5px 12px; border: 1px solid var(--filet-2); border-radius: 999px; background: none; color: var(--texte-2); font-size: 13px; font-weight: 500; cursor: pointer; }
 .puce b { font-weight: 600; color: var(--texte); font-variant-numeric: tabular-nums; }
 .puce:hover { border-color: #4a6491; color: var(--texte); }

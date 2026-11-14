@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="FORMALYS">
-<link rel="stylesheet" href="/assets/app.css?v=20261114-v19">
+<link rel="stylesheet" href="/assets/app.css?v=20261114-v20">
 </head>
 <body>
 <a class="lien-evitement" href="#contenu-principal">Aller au contenu principal</a>
@@ -132,18 +132,15 @@
       <!-- ─── Documents ─── -->
       <section id="vue-documents" hidden>
         <div class="tete-page">
-          <div><h1>Documents</h1><p>Vos documents définitifs (Kbis, récépissés, extraits) et les pièces que vous avez transmises, du plus récent au plus ancien.</p></div>
+          <div><h1>Documents</h1><p id="docs-sous-titre">Vos documents définitifs et les pièces transmises, classés par société puis par formalité.</p></div>
         </div>
         <div class="panneau-c plat">
           <div class="outils-liste">
-            <div class="puces" role="group" aria-label="Type de documents">
-              <button class="puce" type="button" data-docs="finaux" aria-pressed="true">Documents définitifs <b>0</b></button>
-              <button class="puce" type="button" data-docs="pieces" aria-pressed="false">Pièces transmises <b>0</b></button>
-            </div>
+            <nav class="fil-ariane" id="docs-fil" aria-label="Fil d'Ariane"></nav>
             <span class="spacer"></span>
-            <input type="search" id="recherche-docs" placeholder="Document, société, référence" aria-label="Rechercher un document">
+            <input type="search" id="recherche-docs" placeholder="Rechercher" aria-label="Rechercher dans cette liste">
           </div>
-          <div class="defile"><table class="tableau" id="t-docs"><thead><tr><th>Document</th><th>Dossier</th><th>Référence</th><th>Date</th><th class="droite"><span class="sr">Télécharger</span></th></tr></thead><tbody></tbody></table></div>
+          <div id="docs-contenu"></div>
         </div>
       </section>
     </main>
@@ -169,7 +166,7 @@
   </div>
 </div>
 
-<script src="/assets/commun.js?v=20261114-v19"></script>
+<script src="/assets/commun.js?v=20261114-v20"></script>
 <script>
 'use strict';
 const { esc, api } = F;
@@ -314,32 +311,107 @@ function afficher() {
   el.innerHTML = liste.length ? liste.map(ligneDossier).join('') : '<div class="vide-bloc">Aucun dossier ne correspond à cette recherche.</div>';
 }
 
-let filtreDocs = 'finaux';
-function afficherDocuments() {
-  const lignes = [];
-  dossiers.forEach((d) => {
-    (d.documentsFinaux || []).forEach((p) => lignes.push({ p, d, finaux: true, quand: d.misAJourLe }));
-    (d.pieces || []).forEach((p) => lignes.push({ p, d, finaux: false, quand: d.deposeLe || d.creeLe }));
-  });
-  lignes.sort((x, y) => String(y.quand).localeCompare(String(x.quand)));
-  const nf = lignes.filter((l) => l.finaux).length;
-  document.querySelector('[data-docs="finaux"] b').textContent = nf;
-  document.querySelector('[data-docs="pieces"] b').textContent = lignes.length - nf;
-  const q = document.getElementById('recherche-docs').value.trim().toLowerCase();
-  const vues = lignes.filter((l) => l.finaux === (filtreDocs === 'finaux')).filter((l) => !q || [l.p.nom, l.p.type, l.d.denomination, l.d.reference, l.d.formalite].join(' ').toLowerCase().includes(q));
-  document.querySelector('#t-docs tbody').innerHTML = vues.map(({ p, d, quand }) => `<tr>
-    <td><div class="cellule-soc"><span class="ico-doc">${esc(F.extension(p.nom))}</span><div><span class="soc">${esc(p.nom)}</span><div class="sec">${esc(p.type)}${p.taille ? ', ' + F.taille(p.taille) : ''}</div></div></div></td>
-    <td data-tri="${esc(d.denomination)}"><button class="btn-lien lien-dossier" type="button" data-ouvrir="${d.id}">${esc(d.denomination)}</button><div class="sec">${esc(d.formalite)}</div></td>
-    <td class="num sec">${esc(d.reference)}</td>
-    <td class="num" data-tri="${esc(quand)}">${F.date(quand)}</td>
-    <td class="droite"><a class="btn second petit" href="${esc(p.url)}" target="_blank" rel="noopener" download="${esc(p.nom)}">${F.ico('export')}Télécharger</a></td></tr>`).join('')
-    || `<tr><td colspan="5" class="vide-ligne">${filtreDocs === 'finaux' ? 'Les documents définitifs (Kbis, récépissés, extraits) apparaissent ici dès qu\'une formalité est validée.' : 'Aucune pièce transmise pour le moment.'}</td></tr>`;
+// « Mes documents » : navigation à trois niveaux (société -> formalité -> pièces)
+// pour rester lisible même avec beaucoup de pièces transmises.
+let etatDocs = { niveau: 'societes', societe: null, dossierId: null, filtrePieces: 'finaux' };
+
+function nbDocs(d) { return (d.documentsFinaux || []).length + (d.pieces || []).length; }
+function derniereActivite(d) { return d.misAJourLe || d.deposeLe || d.creeLe || ''; }
+
+function filAriane() {
+  const fil = document.getElementById('docs-fil');
+  const miettes = [`<button type="button" data-fil="societes">Documents</button>`];
+  if (etatDocs.niveau === 'dossiers' || etatDocs.niveau === 'pieces') {
+    miettes.push('<span class="sep" aria-hidden="true">›</span>');
+    miettes.push(etatDocs.niveau === 'dossiers'
+      ? `<span class="courant">${esc(etatDocs.societe)}</span>`
+      : `<button type="button" data-fil="dossiers">${esc(etatDocs.societe)}</button>`);
+  }
+  if (etatDocs.niveau === 'pieces') {
+    const d = dossiers.find((x) => x.id === etatDocs.dossierId);
+    miettes.push('<span class="sep" aria-hidden="true">›</span>');
+    miettes.push(`<span class="courant">${esc(d ? d.reference : '')}</span>`);
+  }
+  fil.innerHTML = miettes.join('');
 }
-document.querySelectorAll('[data-docs]').forEach((b) => b.addEventListener('click', () => {
-  filtreDocs = b.dataset.docs;
-  document.querySelectorAll('[data-docs]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+
+function afficherDocuments() {
+  filAriane();
+  const q = document.getElementById('recherche-docs').value.trim().toLowerCase();
+  const contenu = document.getElementById('docs-contenu');
+  const sousTitre = document.getElementById('docs-sous-titre');
+
+  if (etatDocs.niveau === 'societes') {
+    sousTitre.textContent = 'Vos documents définitifs et les pièces transmises, classés par société puis par formalité.';
+    const parSociete = new Map();
+    dossiers.forEach((d) => {
+      const cle = d.denomination || 'Société non renseignée';
+      if (!parSociete.has(cle)) parSociete.set(cle, []);
+      parSociete.get(cle).push(d);
+    });
+    let lignes = Array.from(parSociete.entries()).map(([nom, ds]) => ({
+      nom, ds, nb: ds.reduce((t, d) => t + nbDocs(d), 0), quand: ds.map(derniereActivite).sort().at(-1) || ''
+    })).filter((l) => l.nb > 0);
+    if (q) lignes = lignes.filter((l) => l.nom.toLowerCase().includes(q));
+    lignes.sort((a, b) => b.quand.localeCompare(a.quand));
+    contenu.innerHTML = lignes.length ? lignes.map((l) => `<button type="button" class="ligne-drill" data-societe="${esc(l.nom)}">
+      <span class="avatar">${esc((l.nom[0] || '?').toUpperCase())}</span>
+      <span class="corps"><span class="soc">${esc(l.nom)}</span><span class="sec">${l.ds.length} formalité${l.ds.length > 1 ? 's' : ''}</span></span>
+      <span class="nb">${l.nb} document${l.nb > 1 ? 's' : ''}</span>
+      <span class="chevron-droite">${F.ico('chevron')}</span></button>`).join('')
+      : `<div class="vide-bloc">${q ? 'Aucune société ne correspond à cette recherche.' : 'Vos documents et pièces transmises apparaîtront ici, classés par société.'}</div>`;
+    return;
+  }
+
+  if (etatDocs.niveau === 'dossiers') {
+    sousTitre.textContent = `Formalités de ${etatDocs.societe}.`;
+    let ds = dossiers.filter((d) => (d.denomination || 'Société non renseignée') === etatDocs.societe && nbDocs(d) > 0);
+    if (q) ds = ds.filter((d) => [d.formalite, d.reference].join(' ').toLowerCase().includes(q));
+    ds.sort((a, b) => derniereActivite(b).localeCompare(derniereActivite(a)));
+    contenu.innerHTML = ds.length ? ds.map((d) => `<button type="button" class="ligne-drill" data-dossier="${esc(d.id)}">
+      <span class="corps"><span class="soc">${esc(d.formalite)}</span><span class="sec">${esc(d.reference)} · ${F.date(derniereActivite(d))}</span></span>
+      <span class="nb">${nbDocs(d)} document${nbDocs(d) > 1 ? 's' : ''}</span>
+      <span class="chevron-droite">${F.ico('chevron')}</span></button>`).join('')
+      : `<div class="vide-bloc">Aucune formalité ne correspond à cette recherche.</div>`;
+    return;
+  }
+
+  // niveau === 'pieces'
+  const d = dossiers.find((x) => x.id === etatDocs.dossierId);
+  if (!d) { etatDocs = { niveau: 'societes', societe: null, dossierId: null, filtrePieces: 'finaux' }; afficherDocuments(); return; }
+  sousTitre.innerHTML = `${esc(d.formalite)} — <button class="btn-lien" type="button" data-ouvrir="${esc(d.id)}">ouvrir le dossier complet</button>`;
+  const nf = (d.documentsFinaux || []).length, np = (d.pieces || []).length;
+  let lignes = (etatDocs.filtrePieces === 'finaux' ? (d.documentsFinaux || []).map((p) => ({ p, quand: d.misAJourLe })) : (d.pieces || []).map((p) => ({ p, quand: d.deposeLe || d.creeLe })));
+  if (q) lignes = lignes.filter((l) => [l.p.nom, l.p.type].join(' ').toLowerCase().includes(q));
+  contenu.innerHTML = `<div class="outils-liste" style="padding:14px 22px;border-bottom:1px solid var(--filet)">
+      <div class="puces" role="group" aria-label="Type de documents">
+        <button class="puce" type="button" data-docs="finaux" aria-pressed="${etatDocs.filtrePieces === 'finaux'}">Documents définitifs <b>${nf}</b></button>
+        <button class="puce" type="button" data-docs="pieces" aria-pressed="${etatDocs.filtrePieces === 'pieces'}">Pièces transmises <b>${np}</b></button>
+      </div></div>
+    <div class="defile"><table class="tableau"><thead><tr><th>Document</th><th>Date</th><th class="droite"><span class="sr">Télécharger</span></th></tr></thead><tbody>${
+      lignes.length ? lignes.map(({ p, quand }) => `<tr>
+        <td><div class="cellule-soc"><span class="ico-doc">${esc(F.extension(p.nom))}</span><div><span class="soc">${esc(p.nom)}</span><div class="sec">${esc(p.type)}${p.taille ? ', ' + F.taille(p.taille) : ''}</div></div></div></td>
+        <td class="num" data-tri="${esc(quand)}">${F.date(quand)}</td>
+        <td class="droite"><a class="btn second petit" href="${esc(p.url)}" target="_blank" rel="noopener" download="${esc(p.nom)}">${F.ico('export')}Télécharger</a></td></tr>`).join('')
+      : `<tr><td colspan="3" class="vide-ligne">${etatDocs.filtrePieces === 'finaux' ? 'Les documents définitifs (Kbis, récépissés, extraits) apparaissent ici dès que la formalité est validée.' : 'Aucune pièce transmise pour ce dossier.'}</td></tr>`
+    }</tbody></table></div>`;
+}
+
+document.getElementById('docs-fil').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-fil]'); if (!b) return;
+  if (b.dataset.fil === 'societes') etatDocs = { niveau: 'societes', societe: null, dossierId: null, filtrePieces: 'finaux' };
+  else if (b.dataset.fil === 'dossiers') etatDocs = { ...etatDocs, niveau: 'dossiers', dossierId: null };
+  document.getElementById('recherche-docs').value = '';
   afficherDocuments();
-}));
+});
+document.getElementById('docs-contenu').addEventListener('click', (e) => {
+  const soc = e.target.closest('[data-societe]');
+  if (soc) { etatDocs = { niveau: 'dossiers', societe: soc.dataset.societe, dossierId: null, filtrePieces: 'finaux' }; document.getElementById('recherche-docs').value = ''; afficherDocuments(); return; }
+  const dos = e.target.closest('[data-dossier]');
+  if (dos) { etatDocs = { ...etatDocs, niveau: 'pieces', dossierId: dos.dataset.dossier, filtrePieces: 'finaux' }; document.getElementById('recherche-docs').value = ''; afficherDocuments(); return; }
+  const puce = e.target.closest('[data-docs]');
+  if (puce) { etatDocs = { ...etatDocs, filtrePieces: puce.dataset.docs }; afficherDocuments(); }
+});
 document.getElementById('recherche-docs').addEventListener('input', afficherDocuments);
 
 function choisirFiltre(f) {
