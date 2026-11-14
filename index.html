@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="FORMALYS">
-<link rel="stylesheet" href="/assets/app.css?v=20261114-v23">
+<link rel="stylesheet" href="/assets/app.css?v=20261114-v24">
 </head>
 <body>
 <a class="lien-evitement" href="#contenu-principal">Aller au contenu principal</a>
@@ -166,7 +166,8 @@
   </div>
 </div>
 
-<script src="/assets/commun.js?v=20261114-v23"></script>
+<script src="/assets/commun.js?v=20261114-v24"></script>
+<script src="/assets/compression.js?v=20261114-v24"></script>
 <script>
 'use strict';
 const { esc, api } = F;
@@ -478,7 +479,7 @@ function zoneFichiers(conteneur, { surChange } = {}) {
   conteneur.innerHTML = `
     <div class="depot-zone" tabindex="0" role="button" aria-label="Ajouter des fichiers">
       <strong>Glissez vos fichiers ici</strong> ou cliquez pour les choisir
-      <small>PDF, JPG, PNG ou Word, 20 Mo maximum par fichier</small>
+      <small>PDF, JPG, PNG ou Word, 20 Mo maximum par fichier (les photos et scans trop lourds sont compressés automatiquement)</small>
       <input type="file" multiple hidden accept=".${catalogue.extensions.join(',.')}">
     </div>
     <ul class="fichiers" style="margin-top:14px" hidden></ul>`;
@@ -495,10 +496,14 @@ function zoneFichiers(conteneur, { surChange } = {}) {
     </li>`).join('');
     if (surChange) surChange(fichiers);
   };
-  const ajouter = (liste) => {
-    for (const file of liste) {
+  const ajouter = async (liste) => {
+    for (let file of liste) {
       const ext = file.name.split('.').pop().toLowerCase();
       if (!catalogue.extensions.includes(ext)) { F.toast(`« ${file.name} » : format non accepté (PDF, JPG, PNG ou Word).`, true); continue; }
+      if (file.size > catalogue.tailleMaxPiece) {
+        const { file: reduit, compresse, avant, apres } = await F.comprimerSiUtile(file);
+        if (compresse) { F.toast(`« ${file.name} » compressé automatiquement (${F.taille(avant)} → ${F.taille(apres)}).`); file = reduit; }
+      }
       if (file.size > catalogue.tailleMaxPiece) { F.toast(`« ${file.name} » dépasse 20 Mo. Scannez en 200 ppp noir et blanc, ou séparez le document en plusieurs fichiers.`, true); continue; }
       fichiers.push({ file, type: devinerType(file.name), etat: '' });
     }
@@ -506,7 +511,7 @@ function zoneFichiers(conteneur, { surChange } = {}) {
   };
   zone.addEventListener('click', () => input.click());
   zone.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); input.click(); } });
-  input.addEventListener('change', () => { ajouter(input.files); input.value = ''; });
+  input.addEventListener('change', () => { const f = [...input.files]; input.value = ''; ajouter(f); });
   zone.addEventListener('dragover', (e) => { e.preventDefault(); zone.classList.add('survol'); });
   zone.addEventListener('dragleave', () => zone.classList.remove('survol'));
   zone.addEventListener('drop', (e) => { e.preventDefault(); zone.classList.remove('survol'); ajouter(e.dataTransfer.files); });
@@ -658,11 +663,15 @@ function ouvrirDepot(brouillon) {
     $('#d-compte').textContent = total ? `${n} / ${total} obligatoires` : '';
     majBordereau();
   }
-  function ajouterFichiers(i, liste) {
+  async function ajouterFichiers(i, liste) {
     if (verrouille) return;
-    for (const file of liste) {
+    for (let file of liste) {
       const extn = file.name.split('.').pop().toLowerCase();
       if (!catalogue.extensions.includes(extn)) { F.toast(`« ${file.name} » : format non accepté (PDF, JPG, PNG ou Word).`, true); continue; }
+      if (file.size > catalogue.tailleMaxPiece) {
+        const { file: reduit, compresse, avant, apres } = await F.comprimerSiUtile(file);
+        if (compresse) { F.toast(`« ${file.name} » compressé automatiquement (${F.taille(avant)} → ${F.taille(apres)}).`); file = reduit; }
+      }
       if (file.size > catalogue.tailleMaxPiece) { F.toast(`« ${file.name} » dépasse 20 Mo. Scannez en 200 ppp noir et blanc, ou séparez le document en plusieurs fichiers.`, true); continue; }
       tuiles[i].fichiers.push({ file, etat: '' });
     }
