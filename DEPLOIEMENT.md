@@ -84,6 +84,8 @@ puis **redéployez** (les fonctions ne lisent les variables qu'au démarrage) : 
 | `SMTP_FROM_NAME` | nom affiché, défaut `FORMALYS CONSEIL` | non |
 | `FORMALYS_EMAIL_NOTIF` | où l'équipe reçoit l'alerte « nouveau dossier » (défaut : `SMTP_USER`) | non |
 | `SITE_URL` | adresse publique du portail, pour les liens des e-mails (défaut : celle de Netlify) | non |
+| `FORMALYS_WEBHOOK_URL` | URL d'un webhook tiers (Zapier, Make, Slack, CRM interne…) notifié à chaque dépôt et changement de statut | non |
+| `FORMALYS_WEBHOOK_SECRET` | si définie, chaque requête webhook est signée en HMAC SHA-256 (en-tête `X-Formalys-Signature: sha256=…`), à vérifier côté récepteur | non |
 
 Pour générer `SESSION_SECRET` : dans un terminal, `openssl rand -hex 32`
 (ou n'importe quel gestionnaire de mots de passe, 40 caractères).
@@ -121,6 +123,7 @@ tous les dossiers déposés par les salariés Nexity (avec le nom du déposant),
 **Automatismes**
 - Mot de passe oublié en libre-service : lien par e-mail valable 1 heure, à usage unique.
 - Relances automatiques (lundi-vendredi, 7 h UTC) : quand des pièces sont demandées, relance du client à J+3 puis J+7 ; récapitulatif quotidien à FORMALYS (dossiers à traiter depuis plus de 2 jours, en attente client depuis plus de 7 jours). Nécessite la boîte d'envoi (SMTP).
+- Intégration : webhook sortant (optionnel) à chaque dépôt et changement de statut — permet de brancher Zapier, Make, Slack ou un CRM interne sans toucher au code.
 
 **Côté FORMALYS**
 - File « À traiter » (plus anciens d'abord), filtres par statut et par société, recherche.

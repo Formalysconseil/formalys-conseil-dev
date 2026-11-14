@@ -19,6 +19,7 @@ import { sirenValide, nettoyerSiren, rechercherSiren } from './lib/siren.js';
 import { versDossier, dossierAccessible, entreeHistorique, ajouterHistorique, jsonObjet, CHAMP_CONTROLE } from './lib/modele-dossier.js';
 import { envoyerMail, adresseNotificationInterne } from './lib/smtp.js';
 import { mailConfirmationDepot, mailNotificationInterne, mailChangementStatut } from './lib/mails.js';
+import { notifierWebhook } from './lib/webhook.js';
 
 function nouvelleReference(codeFormalite) {
   const d = new Date();
@@ -86,7 +87,9 @@ async function commencerDepot(request, u) {
     'Mis à jour le': maintenant,
     'Historique (JSON)': JSON.stringify([])
   });
-  return json({ dossier: versDossier(rec, { admin: u.role === 'admin' }) }, 201);
+  const d = versDossier(rec, { admin: u.role === 'admin' });
+  await notifierWebhook('dossier.cree', d);
+  return json({ dossier: d }, 201);
 }
 
 async function finaliser(rec, u) {
@@ -106,6 +109,7 @@ async function finaliser(rec, u) {
   const mail = await envoyerMail(mailConfirmationDepot(d));
   const interne = adresseNotificationInterne();
   if (interne) await envoyerMail({ to: interne, ...mailNotificationInterne(d, 'Nouvelle formalité reçue') });
+  await notifierWebhook('dossier.depose', d);
   return json({ dossier: d, mail });
 }
 
@@ -197,6 +201,7 @@ async function mettreAJour(rec, u, corps) {
   if (corps.notifier !== false && (nouveauStatut || messageNouveau)) {
     mail = await envoyerMail(mailChangementStatut(d, d.statut, messageNouveau ? corps.messageClient.trim() : ''));
   }
+  if (nouveauStatut) await notifierWebhook('dossier.statut-modifie', d);
   return json({ dossier: d, mail });
 }
 
