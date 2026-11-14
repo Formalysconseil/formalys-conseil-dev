@@ -53,32 +53,30 @@
     return nom.replace(/\.(pdf|jpe?g|png)$/i, '') + '-compresse.jpg';
   }
 
-  /* ─────────── Images (JPG / PNG) : redimension + réencodage JPEG ─────── */
-  function chargerImage(file) {
-    return new Promise((resolve, reject) => {
-      const img = new Image();
-      const url = URL.createObjectURL(file);
-      img.onload = () => { URL.revokeObjectURL(url); resolve(img); };
-      img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('image illisible')); };
-      img.src = url;
-    });
-  }
-
+  /* ─────────── Images (JPG / PNG) : redimension + réencodage JPEG ───────
+     Décodage via createImageBitmap(Blob) plutôt que <img src="blob:...">     :
+     évite toute dépendance à la politique CSP img-src (qui n'autorise pas
+     forcément les URL blob:) — createImageBitmap travaille directement sur
+     le Blob, sans passer par une URL ni par le DOM. */
   async function comprimerImage(file) {
-    const img = await chargerImage(file);
-    const ratio = Math.min(1, DIMENSION_MAX / Math.max(img.naturalWidth, img.naturalHeight));
-    const largeur = Math.max(1, Math.round(img.naturalWidth * ratio));
-    const hauteur = Math.max(1, Math.round(img.naturalHeight * ratio));
-    const toile = document.createElement('canvas');
-    toile.width = largeur; toile.height = hauteur;
-    const ctx = toile.getContext('2d');
-    // Fond blanc : un PNG transparent réencodé en JPEG ne doit pas devenir noir.
-    ctx.fillStyle = '#fff';
-    ctx.fillRect(0, 0, largeur, hauteur);
-    ctx.drawImage(img, 0, 0, largeur, hauteur);
-    const blob = await new Promise((resolve) => toile.toBlob(resolve, 'image/jpeg', QUALITE_JPEG));
-    if (!blob) throw new Error('réencodage impossible');
-    return new File([blob], nouveauNomCompresse(file.name), { type: 'image/jpeg' });
+    const bitmap = await createImageBitmap(file).catch(() => { throw new Error('image illisible'); });
+    try {
+      const ratio = Math.min(1, DIMENSION_MAX / Math.max(bitmap.width, bitmap.height));
+      const largeur = Math.max(1, Math.round(bitmap.width * ratio));
+      const hauteur = Math.max(1, Math.round(bitmap.height * ratio));
+      const toile = document.createElement('canvas');
+      toile.width = largeur; toile.height = hauteur;
+      const ctx = toile.getContext('2d');
+      // Fond blanc : un PNG transparent réencodé en JPEG ne doit pas devenir noir.
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(0, 0, largeur, hauteur);
+      ctx.drawImage(bitmap, 0, 0, largeur, hauteur);
+      const blob = await new Promise((resolve) => toile.toBlob(resolve, 'image/jpeg', QUALITE_JPEG));
+      if (!blob) throw new Error('réencodage impossible');
+      return new File([blob], nouveauNomCompresse(file.name), { type: 'image/jpeg' });
+    } finally {
+      bitmap.close();
+    }
   }
 
   /* ─────────── PDF : on ne touche qu'à un document qui est un scan ────── */
