@@ -92,7 +92,9 @@ async function pieceClient(rec, u, corps, nom, type) {
   const cle = `pieces/${rec.id}/${envoiId}`;
   const mime = String(corps.contentType || 'application/octet-stream').slice(0, 100);
   await m.set(cle, fichier, { metadata: { nom, type, mime } });
-  for (let i = 0; i < parties; i++) await m.delete(prefixe + i).catch(() => {});
+  // Nettoyage des morceaux temporaires : indépendants les uns des autres, donc
+  // en parallèle plutôt qu'un aller-retour Blobs après l'autre.
+  await Promise.all(Array.from({ length: parties }, (_, i) => m.delete(prefixe + i).catch(() => {})));
 
   const dossier = await avecVerrouDossier(rec.id, async () => {
     const frais = await obtenir(TABLES.dossiers(), rec.id); // relu sous verrou : plus de risque qu'un autre ajout entre-temps soit écrasé

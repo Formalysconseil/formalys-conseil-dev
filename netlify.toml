@@ -17,6 +17,25 @@
   [headers.values]
     Cache-Control = "public, max-age=0, must-revalidate"
 
+# Les polices, images et icônes ne changent jamais à chemin constant (les
+# CSS/JS, eux, sont réclamés avec ?v=<horodatage> à chaque déploiement, donc
+# déjà protégés par leur propre URL). Un an de cache navigateur + CDN leur est
+# donc sûr et évite un aller-retour réseau à chaque visite.
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/icon-*.png"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/apple-touch-icon.png"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
 [[headers]]
   for = "/*"
   [headers.values]
