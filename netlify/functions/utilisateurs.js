@@ -15,6 +15,7 @@ import { gerer, json, ErreurHttp, exigerSession, lireCorps, versUtilisateur, uti
 import { hacherMotDePasse } from '../lib/session.js';
 import { envoyerMail } from './lib/smtp.js';
 import { mailCreationCompte } from './lib/mails.js';
+import { journaliser } from './lib/journal.js';
 
 /* Mot de passe provisoire lisible (pas de caractères ambigus), 12 caractères. */
 function motDePasseProvisoire() {
@@ -80,6 +81,7 @@ export default gerer(async (request) => {
     });
     const u = versUtilisateur(rec);
     const mail = await envoyerMail(mailCreationCompte(u, mdp, false));
+    journaliser('compte-cree', { acteur: `${admin.prenom} ${admin.nom}`.trim(), cible: u.id, details: `${u.prenom} ${u.nom} (${u.role})` });
     // Le mot de passe provisoire est renvoyé UNE fois à l'administrateur,
     // pour le transmettre autrement si l'e-mail n'est pas parti.
     return json({ utilisateur: utilisateurPublic(u), motDePasseProvisoire: mdp, mail }, 201);
@@ -90,8 +92,12 @@ export default gerer(async (request) => {
     const rec = id && id.startsWith('rec') ? await obtenir(TABLES.utilisateurs(), id) : null;
     if (!rec) throw new ErreurHttp(404, 'introuvable', 'Compte introuvable.');
     const c = await lireCorps(request);
+    const cible = versUtilisateur(rec);
     const champs = {};
-    if (typeof c.actif === 'boolean') champs['Actif'] = c.actif;
+    if (typeof c.actif === 'boolean') {
+      champs['Actif'] = c.actif;
+      journaliser(c.actif ? 'compte-reactive' : 'compte-desactive', { acteur: `${admin.prenom} ${admin.nom}`.trim(), cible: cible.id, details: `${cible.prenom} ${cible.nom}` });
+    }
     if (['salarie', 'referent', 'admin'].includes(c.role)) champs['Rôle'] = c.role;
     if (c.clientId !== undefined) {
       const soc = await client(c.clientId);
@@ -103,11 +109,13 @@ export default gerer(async (request) => {
       mdp = motDePasseProvisoire();
       champs['Mot de passe (hash)'] = await hacherMotDePasse(mdp);
       champs['Mot de passe provisoire'] = true;
+      journaliser('mot-de-passe-reinitialise', { acteur: `${admin.prenom} ${admin.nom}`.trim(), cible: cible.id, details: `${cible.prenom} ${cible.nom} — par FORMALYS` });
     }
     if (c.reinitialiser2fa) {
       champs['2FA Actif'] = false;
       champs['2FA Secret'] = '';
       champs['2FA Codes de secours (JSON)'] = '';
+      journaliser('2fa-desactivee', { acteur: `${admin.prenom} ${admin.nom}`.trim(), cible: cible.id, details: `${cible.prenom} ${cible.nom} — par FORMALYS` });
     }
     const maj = await modifier(TABLES.utilisateurs(), rec.id, champs);
     const u = versUtilisateur(maj);

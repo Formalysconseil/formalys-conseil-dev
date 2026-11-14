@@ -200,7 +200,7 @@ démonstration et les e-mails s'affichent dans le terminal :
 | `sophie.martin` | `demo-sophie-2026` | référente Nexity |
 | `admin` | `demo-admin-2026` | équipe FORMALYS |
 
-Tests automatiques : `npm test` (74 scénarios : parcours complet, cloisonnement, sessions, double authentification, grille tarifaire, sauvegarde, RGPD, webhook sortant, API externe).
+Tests automatiques : `npm test` (86 scénarios : parcours complet, cloisonnement, sessions, double authentification, grille tarifaire, sauvegarde, RGPD, webhook sortant, API externe, journal des accès).
 
 Un salarié bloqué ou une demande RGPD à traiter : voir `GUIDE-SUPPORT.md`.
 

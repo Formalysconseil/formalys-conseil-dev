@@ -54,6 +54,7 @@ Fonctions serveur, par domaine :
 | `assistant.js` | assistant conversationnel, limité au catalogue et aux dossiers visibles |
 | `externe.js` | API de lecture pour un système tiers (clé d'API, voir `DEPLOIEMENT.md`) |
 | `sante.js` | contrôle de santé (`/api/sante`), pour supervision externe |
+| `journal-acces.js` | journal des accès et actions sensibles (RGPD), consultable par FORMALYS |
 | `sauvegarde.js` | export quotidien planifié de toute la base vers Netlify Blobs |
 | `relances.js` | relances automatiques des dossiers en attente de pièces |
 

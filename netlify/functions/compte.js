@@ -20,6 +20,7 @@ import {
   versUtilisateur, utilisateurPublic, ID_ADMIN_ENV, versionAdminEnv, utilisateurAdminEnv, egaliteConstante
 } from './lib/auth.js';
 import { magasin } from './lib/stockage.js';
+import { journaliser } from './lib/journal.js';
 
 const pause = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -96,6 +97,7 @@ async function connexion(request) {
   const ok = u ? await verifierMotDePasse(motDePasse, u._hash) : false;
   if (!ok) {
     await Promise.all([pause(600), enregistrerEchecConnexion(id)]); // ralentit les essais en série + comptabilise l'échec
+    journaliser('connexion-echec', { cible: id });
     throw new ErreurHttp(401, 'identifiants', 'Identifiant ou mot de passe incorrect.');
   }
   if (!u.actif) throw new ErreurHttp(403, 'inactif', 'Ce compte a été désactivé. Contactez FORMALYS CONSEIL.');
@@ -109,6 +111,7 @@ async function connexion(request) {
   }
 
   await modifier(TABLES.utilisateurs(), u.id, { 'Dernière connexion': new Date().toISOString() }).catch(() => {});
+  journaliser('connexion', { acteur: u.identifiant || u.id, cible: u.id });
   return ouvrirSession(u, versionMotDePasse(u._hash));
 }
 
@@ -147,6 +150,7 @@ async function connexionDeuxiemeFacteur({ jeton2fa, codeTotp, codeSecours }) {
   const champs = { 'Dernière connexion': new Date().toISOString() };
   if (codesRestants) champs['2FA Codes de secours (JSON)'] = JSON.stringify(codesRestants);
   await modifier(TABLES.utilisateurs(), u.id, champs).catch(() => {});
+  journaliser('connexion', { acteur: u.identifiant || u.id, cible: u.id, details: codeSecours ? '2FA (code de secours)' : '2FA' });
   return ouvrirSession(u, versionMotDePasse(u._hash));
 }
 
@@ -172,12 +176,14 @@ async function deuxFa(request) {
     const codes = genererCodesSecours();
     const codesHaches = await Promise.all(codes.map(async (c) => ({ hash: await hacherMotDePasse(c.replace(/-/g, '')), utilise: false })));
     await modifier(TABLES.utilisateurs(), u.id, { '2FA Actif': true, '2FA Codes de secours (JSON)': JSON.stringify(codesHaches) });
+    journaliser('2fa-activee', { acteur: u.identifiant || u.id, cible: u.id });
     return json({ ok: true, codesSecours: codes });
   }
 
   if (action === 'desactiver') {
     if (!(await verifierMotDePasse(motDePasse, u._hash))) throw new ErreurHttp(400, 'mot-de-passe', 'Mot de passe incorrect.');
     await modifier(TABLES.utilisateurs(), u.id, { '2FA Actif': false, '2FA Secret': '', '2FA Codes de secours (JSON)': '' });
+    journaliser('2fa-desactivee', { acteur: u.identifiant || u.id, cible: u.id, details: 'par le titulaire du compte' });
     return json({ ok: true });
   }
 
@@ -194,6 +200,7 @@ async function changerMotDePasse(request) {
   if (!nouveau || String(nouveau).length < 10) throw new ErreurHttp(400, 'faible', 'Le nouveau mot de passe doit contenir au moins 10 caractères.');
   const hash = await hacherMotDePasse(String(nouveau));
   await modifier(TABLES.utilisateurs(), u.id, { 'Mot de passe (hash)': hash, 'Mot de passe provisoire': false });
+  journaliser('mot-de-passe-change', { acteur: u.identifiant || u.id, cible: u.id });
   // Nouvelle session immédiatement (l'ancienne devient invalide avec l'ancien hash).
   return ouvrirSession(u, versionMotDePasse(hash));
 }
@@ -235,6 +242,7 @@ async function reinitialiser(request) {
   if (!nouveau || String(nouveau).length < 10) throw new ErreurHttp(400, 'faible', 'Le nouveau mot de passe doit contenir au moins 10 caractères.');
   const hash = await hacherMotDePasse(String(nouveau));
   await modifier(TABLES.utilisateurs(), u.id, { 'Mot de passe (hash)': hash, 'Mot de passe provisoire': false });
+  journaliser('mot-de-passe-reinitialise', { acteur: u.identifiant || u.id, cible: u.id, details: 'via lien reçu par e-mail' });
   return ouvrirSession(u, versionMotDePasse(hash));
 }
 
@@ -252,6 +260,7 @@ async function exporterMesDonnees(request) {
     reference: d.reference, formalite: d.formalite, denomination: d.denomination, siren: d.siren,
     statut: d.statutLibelle, creeLe: d.creeLe, deposeLe: d.deposeLe, misAJourLe: d.misAJourLe, commentaire: d.commentaire
   }));
+  journaliser('rgpd-export', { acteur: u.identifiant || u.id, cible: u.id });
   return json({
     exporteLe: new Date().toISOString(),
     compte: utilisateurPublic(u),
@@ -271,6 +280,7 @@ async function demanderDroitRgpd(request) {
   const libelle = libelles[type] || libelles.autre;
   const destinataire = adresseNotificationInterne();
   if (destinataire) await envoyerMail({ ...mailDemandeDroitRgpd(u, libelle), to: destinataire });
+  journaliser('rgpd-demande', { acteur: u.identifiant || u.id, cible: u.id, details: libelle });
   return json({ ok: true, message: 'Votre demande a été transmise au délégué à la protection des données. Vous recevrez une réponse par e-mail dans un délai maximal d\'un mois.' });
 }
 

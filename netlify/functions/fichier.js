@@ -5,6 +5,7 @@
 import { gerer, ErreurHttp, exigerSession } from './lib/auth.js';
 import { dossierAccessible, jsonListe, CHAMP_STOCKEES } from './lib/modele-dossier.js';
 import { magasin } from './lib/stockage.js';
+import { journaliser } from './lib/journal.js';
 
 export default gerer(async (request) => {
   const u = await exigerSession(request);
@@ -15,6 +16,8 @@ export default gerer(async (request) => {
   if (!piece || !cle.startsWith(`pieces/${rec.id}/`)) throw new ErreurHttp(404, 'introuvable', 'Fichier introuvable.');
   const flux = await (await magasin()).get(cle, { type: 'stream' });
   if (!flux) throw new ErreurHttp(404, 'introuvable', 'Fichier introuvable.');
+  // Non attendu : la journalisation ne doit jamais retarder le téléchargement.
+  journaliser('piece-telechargee', { acteur: u.identifiant || u.id, cible: rec.id, details: piece.nom });
   const nomAscii = piece.nom.replace(/[^\x20-\x7e]/g, '_').replace(/"/g, '');
   const enLigne = /^(application\/pdf|image\/(png|jpe?g))$/.test(piece.mime) && url.searchParams.get('telecharger') !== '1';
   return new Response(flux, {

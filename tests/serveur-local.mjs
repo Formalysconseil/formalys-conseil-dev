@@ -31,6 +31,7 @@ installer();
   st.definirStockageTest(st.magasinMemoire());
   st.definirStockageTest('connexion-throttle', st.magasinMemoire());
   st.definirStockageTest('assistant-quota', st.magasinMemoire());
+  st.definirStockageTest('journal-acces', st.magasinMemoire());
 }
 globalThis.__mailsEnvoyes = new Proxy([], {
   get(cible, prop) {

@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="FORMALYS">
-<link rel="stylesheet" href="/assets/app.css?v=20261114-v20">
+<link rel="stylesheet" href="/assets/app.css?v=20261114-v21">
 </head>
 <body>
 <a class="lien-evitement" href="#contenu-principal">Aller au contenu principal</a>
@@ -29,6 +29,7 @@
       <div class="nav-groupe">Accords-cadres</div>
       <button type="button" data-vue="clients" data-ico="societe">Sociétés clientes<span class="compte-nav" id="nav-n-clients">0</span></button>
       <button type="button" data-vue="comptes" data-ico="equipe">Comptes et accès<span class="compte-nav" id="nav-n-comptes">0</span></button>
+      <button type="button" data-vue="journal" data-ico="horloge">Journal des accès</button>
       <a href="/aide.html" data-ico="aide">Aide</a>
       <div class="nav-groupe">Session</div>
       <button type="button" data-ico="sortie" onclick="F.deconnexion()">Se déconnecter</button>
@@ -192,6 +193,18 @@
         </div>
       </section>
 
+      <!-- ─── Journal des accès ─── -->
+      <section id="vue-journal" hidden>
+        <div class="tete-page">
+          <div><h1>Journal des accès</h1><p>Connexions, échecs de connexion, réinitialisations, actions RGPD et téléchargements de pièces — les 500 derniers événements, du plus récent au plus ancien.</p></div>
+        </div>
+        <div class="panneau-c plat">
+          <div class="defile"><table class="tableau" id="t-journal"><thead><tr>
+            <th>Quand</th><th>Événement</th><th>Par</th><th>Concerne</th><th>Détail</th>
+          </tr></thead><tbody></tbody></table></div>
+        </div>
+      </section>
+
       <!-- ─── Clients ─── -->
       <section id="vue-clients" hidden>
         <div class="tete-page">
@@ -218,7 +231,7 @@
   </div>
 </div>
 
-<script src="/assets/commun.js?v=20261114-v20"></script>
+<script src="/assets/commun.js?v=20261114-v21"></script>
 <script>
 'use strict';
 const { esc, api } = F;
@@ -237,8 +250,8 @@ const GROUPES = {
   valide: (d) => d.statut === 'valide',
   tous: (d) => d.statut !== 'brouillon'
 };
-const VUES = ['tableau', 'dossiers', 'facturation', 'comptes', 'clients'];
-const montrerVue = F.vues(VUES, { surChange: (v) => { if (v === 'tableau') afficherTableau(); if (v === 'facturation') afficherFacturation(); } });
+const VUES = ['tableau', 'dossiers', 'facturation', 'comptes', 'clients', 'journal'];
+const montrerVue = F.vues(VUES, { surChange: (v) => { if (v === 'tableau') afficherTableau(); if (v === 'facturation') afficherFacturation(); if (v === 'journal') chargerJournal(); } });
 
 async function demarrer() {
   try {
@@ -777,6 +790,37 @@ document.getElementById('fa-export').addEventListener('click', () => {
 });
 
 /* ── Sociétés clientes ── */
+const LIBELLES_JOURNAL = {
+  'connexion': 'Connexion',
+  'connexion-echec': 'Échec de connexion',
+  '2fa-activee': 'Double authentification activée',
+  '2fa-desactivee': 'Double authentification désactivée',
+  'mot-de-passe-change': 'Mot de passe changé',
+  'mot-de-passe-reinitialise': 'Mot de passe réinitialisé',
+  'rgpd-export': 'Export de ses données (RGPD)',
+  'rgpd-demande': 'Demande RGPD',
+  'compte-cree': 'Compte créé',
+  'compte-desactive': 'Compte désactivé',
+  'compte-reactive': 'Compte réactivé',
+  'piece-telechargee': 'Pièce téléchargée'
+};
+async function chargerJournal() {
+  const conteneur = document.querySelector('#t-journal tbody');
+  conteneur.innerHTML = '<tr><td colspan="5" class="vide-ligne">Chargement…</td></tr>';
+  try {
+    const { entrees } = await api('/api/journal-acces');
+    conteneur.innerHTML = entrees.length ? entrees.map((e) => `<tr>
+      <td class="num sec" style="white-space:nowrap">${esc(F.dateHeure(e.date))}</td>
+      <td><span class="badge ${e.evenement.includes('echec') || e.evenement === 'compte-desactive' ? 'alerte' : ''}">${esc(LIBELLES_JOURNAL[e.evenement] || e.evenement)}</span></td>
+      <td class="sec">${esc(e.acteur) || '—'}</td>
+      <td class="sec">${esc(e.cible) || '—'}</td>
+      <td class="sec">${esc(e.details) || ''}</td></tr>`).join('')
+      : '<tr><td colspan="5" class="vide-ligne">Aucun événement enregistré pour le moment.</td></tr>';
+  } catch (ex) {
+    conteneur.innerHTML = `<tr><td colspan="5" class="vide-ligne"><p class="erreur">${esc(ex.message)}</p></td></tr>`;
+  }
+}
+
 async function chargerClients() {
   ({ clients, conditions } = await api('/api/clients'));
   const opts = clients.filter((c) => c.actif).map((c) => `<option value="${c.id}">${esc(c.nom)}</option>`).join('');

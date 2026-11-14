@@ -74,6 +74,15 @@ l'identité du salarié. Vous avez un mois pour répondre (voir
 d'abord le compte (Comptes → bouton bloquer), confirmez par écrit avec le
 demandeur, puis supprimez la ligne Airtable correspondante.
 
+## Retracer un événement (qui a fait quoi, quand)
+
+`admin.html` → **Journal des accès** liste les 500 derniers événements
+sensibles : connexions (réussies et échouées), activation/désactivation de
+la 2FA, changement ou réinitialisation de mot de passe, demandes RGPD,
+création/désactivation de compte, téléchargement d'une pièce. Utile pour
+retracer un accès contesté ou confirmer qu'une action a bien eu lieu, sans
+avoir à fouiller Airtable.
+
 ## Vérifier que le portail et ses intégrations fonctionnent
 
 `GET /api/sante` (ouvert, sans authentification, réponse en quelques
