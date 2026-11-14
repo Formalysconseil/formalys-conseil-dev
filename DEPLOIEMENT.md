@@ -202,6 +202,8 @@ démonstration et les e-mails s'affichent dans le terminal :
 
 Tests automatiques : `npm test` (74 scénarios : parcours complet, cloisonnement, sessions, double authentification, grille tarifaire, sauvegarde, RGPD, webhook sortant, API externe).
 
+Un salarié bloqué ou une demande RGPD à traiter : voir `GUIDE-SUPPORT.md`.
+
 ## Sauvegarde et restauration des données
 
 Une fonction planifiée (`netlify/functions/sauvegarde.js`) exporte chaque nuit

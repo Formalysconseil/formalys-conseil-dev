@@ -3,7 +3,11 @@
  *   GET   /api/utilisateurs              -> tous les comptes (sans les empreintes de mot de passe)
  *   POST  /api/utilisateurs              -> { prenom, nom, email, clientId, role } : crée le compte,
  *                                           génère un mot de passe provisoire et l'envoie par e-mail
- *   PATCH /api/utilisateurs?id=rec…      -> { actif?, role?, clientId?, reinitialiser? }
+ *   PATCH /api/utilisateurs?id=rec…      -> { actif?, role?, clientId?, reinitialiser?, reinitialiser2fa? }
+ *            reinitialiser2fa : à utiliser seulement après avoir vérifié l'identité du
+ *            salarié par un autre canal (téléphone, e-mail déjà connu) — désactive sa
+ *            double authentification sans preuve de code, pour le cas où il a perdu à
+ *            la fois son téléphone et ses codes de secours (voir GUIDE-SUPPORT.md).
  */
 
 import { lister, creer, modifier, obtenir, formuleTexte, TABLES } from './lib/airtable.js';
@@ -99,6 +103,11 @@ export default gerer(async (request) => {
       mdp = motDePasseProvisoire();
       champs['Mot de passe (hash)'] = await hacherMotDePasse(mdp);
       champs['Mot de passe provisoire'] = true;
+    }
+    if (c.reinitialiser2fa) {
+      champs['2FA Actif'] = false;
+      champs['2FA Secret'] = '';
+      champs['2FA Codes de secours (JSON)'] = '';
     }
     const maj = await modifier(TABLES.utilisateurs(), rec.id, champs);
     const u = versUtilisateur(maj);

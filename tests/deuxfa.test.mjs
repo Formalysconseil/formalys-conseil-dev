@@ -20,6 +20,7 @@ stockage.definirStockageTest('connexion-throttle', stockage.magasinMemoire());
 stockage.definirStockageTest('assistant-quota', stockage.magasinMemoire());
 
 const compte = (await import('../netlify/functions/compte.js')).default;
+const utilisateurs = (await import('../netlify/functions/utilisateurs.js')).default;
 const { hacherMotDePasse } = await import('../netlify/lib/session.js');
 
 base.Clients.push({ id: 'recCLI0000000001', fields: { Nom: 'Nexity', Actif: true } });
@@ -37,8 +38,8 @@ function req(chemin, { methode = 'GET', corps, cookie } = {}) {
     body: corps ? JSON.stringify(corps) : undefined
   });
 }
-async function appel(chemin, opts) {
-  const r = await compte(req(chemin, opts));
+async function appel(chemin, opts, fn = compte) {
+  const r = await fn(req(chemin, opts));
   return { statut: r.status, corps: await r.json(), cookie: (r.headers.get('set-cookie') || '').split(';')[0] };
 }
 async function connecter(identifiant, motDePasse) {
@@ -47,7 +48,7 @@ async function connecter(identifiant, motDePasse) {
 
 const codeActuel = (secretBase32) => calculerCodeTotp(secretBase32);
 
-let cJulie, secret, jeton2fa, codesSecours;
+let cJulie, cAdmin, secret, jeton2fa, codesSecours;
 
 await test('Connexion normale tant que la 2FA n’est pas activée', async () => {
   const r = await connecter('julie.lefevre', 'MotDePasseJulie!2026');
@@ -121,6 +122,29 @@ await test('Désactivation : mot de passe requis, puis connexion simple redevenu
   const r = await connecter('julie.lefevre', 'MotDePasseJulie!2026');
   assertEqual(r.statut, 200);
   assert(r.cookie.startsWith('formalys_session='));
+});
+
+await test('2FA perdue (téléphone + codes de secours) : réinitialisation admin', async () => {
+  // Julie réactive sa 2FA pour ce scénario.
+  const r1 = await appel('/api/2fa', { methode: 'POST', cookie: cJulie, corps: { action: 'activer' } });
+  const code = await codeActuel(r1.corps.secret);
+  await appel('/api/2fa', { methode: 'POST', cookie: cJulie, corps: { action: 'confirmer', code } });
+
+  const admin = await connecter('admin', process.env.ADMIN_PASSWORD);
+  cAdmin = admin.cookie;
+
+  // Sans l'action explicite, la double authentification reste active.
+  const avant = await connecter('julie.lefevre', 'MotDePasseJulie!2026');
+  assert(avant.corps.deuxFaRequise, 'la 2FA est toujours exigée avant la réinitialisation admin');
+
+  const reset = await appel('/api/utilisateurs?id=recUSR0000000001', { methode: 'PATCH', cookie: cAdmin, corps: { reinitialiser2fa: true } }, utilisateurs);
+  assertEqual(reset.statut, 200);
+
+  // Julie peut désormais se reconnecter avec son seul mot de passe.
+  const apres = await connecter('julie.lefevre', 'MotDePasseJulie!2026');
+  assertEqual(apres.statut, 200);
+  assert(apres.cookie.startsWith('formalys_session='));
+  assert(!apres.corps.deuxFaRequise);
 });
 
 resumer();

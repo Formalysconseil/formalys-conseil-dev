@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="FORMALYS">
-<link rel="stylesheet" href="/assets/app.css?v=20261114-v18">
+<link rel="stylesheet" href="/assets/app.css?v=20261114-v19">
 </head>
 <body>
 <a class="lien-evitement" href="#contenu-principal">Aller au contenu principal</a>
@@ -218,7 +218,7 @@
   </div>
 </div>
 
-<script src="/assets/commun.js?v=20261114-v18"></script>
+<script src="/assets/commun.js?v=20261114-v19"></script>
 <script>
 'use strict';
 const { esc, api } = F;
@@ -843,19 +843,24 @@ function afficherComptes() {
     <td class="sec" style="white-space:nowrap" data-tri="${esc(u.derniereConnexion || '')}" title="${u.derniereConnexion ? esc(F.dateHeure(u.derniereConnexion)) : ''}">${u.derniereConnexion ? esc(F.depuis(u.derniereConnexion)) : 'Jamais connecté'}</td>
     <td class="droite"><span class="ctrl-boutons" style="justify-content:flex-end">
       <button class="ctrl" type="button" data-reinit="${u.id}" title="Envoyer un nouveau mot de passe" aria-label="Envoyer un nouveau mot de passe à ${esc(u.prenom)} ${esc(u.nom)}">${F.ico('cle')}</button>
+      ${u.deuxFaActif ? `<button class="ctrl" type="button" data-reinit2fa="${u.id}" title="Désactiver sa double authentification (perte du téléphone et des codes de secours)" aria-label="Désactiver la double authentification de ${esc(u.prenom)} ${esc(u.nom)}">${F.ico('cadenas')}</button>` : ''}
       <button class="ctrl ${u.actif ? 'ko' : 'ok'}" type="button" data-basculer="${u.id}" title="${u.actif ? 'Désactiver l\'accès' : 'Réactiver l\'accès'}" aria-label="${u.actif ? 'Désactiver' : 'Réactiver'} l'accès de ${esc(u.prenom)} ${esc(u.nom)}">${F.ico(u.actif ? 'bloquer' : 'coche')}</button>
     </span></td></tr>`).join('') || '<tr><td colspan="6" class="vide-ligne">Aucun compte.</td></tr>';
 }
 document.getElementById('c-filtre').addEventListener('change', afficherComptes);
 document.querySelector('#t-comptes tbody').addEventListener('click', async (e) => {
   const b = e.target.closest('button'); if (!b) return;
-  const id = b.dataset.reinit || b.dataset.basculer;
+  const id = b.dataset.reinit || b.dataset.reinit2fa || b.dataset.basculer;
   const u = comptes.find((x) => x.id === id);
   try {
     if (b.dataset.reinit) {
       const r = await api('/api/utilisateurs?id=' + id, { methode: 'PATCH', corps: { reinitialiser: true } });
       afficherResultatCompte(r, true);
       document.getElementById('form-compte').scrollIntoView({ behavior: 'smooth' });
+    } else if (b.dataset.reinit2fa) {
+      if (!confirm(`Désactiver la double authentification de ${u.prenom} ${u.nom} ?\n\nÀ réserver au cas où le téléphone et les codes de secours sont tous les deux perdus — vérifiez son identité par un autre canal avant de confirmer.`)) return;
+      await api('/api/utilisateurs?id=' + id, { methode: 'PATCH', corps: { reinitialiser2fa: true } });
+      F.toast(`Double authentification de ${u.prenom} ${u.nom} désactivée — il/elle peut se reconnecter avec son seul mot de passe et la réactiver ensuite.`);
     } else {
       await api('/api/utilisateurs?id=' + id, { methode: 'PATCH', corps: { actif: !u.actif } });
       F.toast(u.actif ? `Accès de ${u.prenom} ${u.nom} désactivé, déconnexion immédiate.` : `Accès de ${u.prenom} ${u.nom} réactivé.`);
