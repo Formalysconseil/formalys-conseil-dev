@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#17273d">
+<title>Nos services et tarifs — FORMALYS CONSEIL</title>
+<meta name="description" content="Création, modification, dissolution, RBE, dépôt des comptes : les formalités d'entreprise prises en charge par FORMALYS CONSEIL, avec des honoraires annoncés à l'avance. Souscrivez en ligne.">
+<link rel="preload" href="/assets/polices/source-sans-3-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/polices/source-serif-4-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="icon" type="image/png" sizes="64x64" href="/favicon.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.json">
+<link rel="stylesheet" href="/assets/app.css?v=20261116-v26">
+<link rel="stylesheet" href="/assets/vitrine.css?v=20261122-v3">
+<style>
+  /* ----- bandeau d'en-tête ----- */
+  .sv-faq { max-width: 1360px; margin: 0 auto; padding: clamp(34px, 4.4vw, 60px) var(--marge) clamp(30px, 3.6vw, 48px); }
+  .sv-faq h2 { font: 700 clamp(23px, 2.4vw, 30px)/1.15 var(--serif); letter-spacing: -.02em; color: var(--texte); margin: 0 0 20px; }
+  .pub-faq { max-width: 800px; }
+  .pub-faq details { border-top: 1px solid var(--filet-2); padding: 12px 0; }
+  .pub-faq details:last-child { border-bottom: 1px solid var(--filet-2); }
+  .pub-faq summary { font-size: 15px; font-weight: 600; color: var(--texte); cursor: pointer; }
+  .pub-faq summary::marker { color: var(--or-clair); }
+  .pub-faq p { margin: 8px 0 0; color: var(--texte-2); font-size: 14.5px; max-width: 65ch; line-height: 1.55; }
+  .sv-tete { background: #FBF8F3; border-bottom: 1px solid var(--filet); }
+  .sv-tete-int { max-width: 1360px; margin: 0 auto; padding: clamp(34px, 4.4vw, 60px) var(--marge) clamp(26px, 3vw, 38px); }
+  .sv-tete h1 { font: 700 clamp(32px, 4vw, 52px)/1.08 var(--serif); letter-spacing: -.02em; color: var(--texte); margin: 0 0 14px; max-width: 18ch; }
+  .sv-tete p.accroche { font-size: clamp(16px, 1.6vw, 18.5px); line-height: 1.45; color: var(--texte); max-width: 46em; margin: 0 0 22px; }
+  .sv-validite { font-size: 15px; line-height: 1.5; color: var(--texte); margin: 0 0 22px; }
+  .sv-puces { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; margin: 0; padding: 0; }
+  .sv-puces a { display: inline-flex; align-items: center; min-height: 40px; padding: 0 16px; border: 1.5px solid var(--filet-2); border-radius: 999px; background: #fff; color: var(--texte); font-size: 14px; font-weight: 600; text-decoration: none; transition: border-color .15s ease, color .15s ease; }
+  .sv-puces a:hover { border-color: var(--or); color: var(--or-clair); text-decoration: none; }
+  .sv-puces a:focus-visible { outline: 2px solid var(--or); outline-offset: 2px; }
+
+  /* ----- trois étapes ----- */
+  .sv-etapes { max-width: 1360px; margin: 0 auto; padding: clamp(22px, 2.6vw, 34px) var(--marge) 0; }
+  .sv-etapes ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  .sv-etapes li { display: flex; align-items: flex-start; gap: 14px; padding: 16px 18px; background: #fff; border: 1px solid #ECECEF; border-radius: 12px; box-shadow: 0 2px 10px rgba(16,29,54,.05); }
+  .sv-etapes .n { flex: none; width: 32px; height: 32px; border-radius: 50%; background: #D9A93B; color: #fff; font: 700 16px/32px var(--sans); text-align: center; }
+  .sv-etapes b { display: block; font: 700 17px/1.2 var(--serif); color: var(--texte); margin-bottom: 3px; }
+  .sv-etapes span { font-size: 13.5px; color: var(--texte-2); line-height: 1.4; }
+
+  /* ----- catégories ----- */
+  .sv-cat { max-width: 1360px; margin: 0 auto; padding: clamp(30px, 4vw, 54px) var(--marge) 0; display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: clamp(20px, 4vw, 56px); scroll-margin-top: 12px; }
+  .sv-cat-titre { align-self: start; position: sticky; top: 16px; }
+  .sv-cat-titre h2 { font: 700 clamp(23px, 2.4vw, 30px)/1.15 var(--serif); letter-spacing: -.02em; color: var(--texte); margin: 0 0 10px; }
+  .sv-cat-titre p { font-size: 14.5px; line-height: 1.5; color: var(--texte-2); margin: 0 0 12px; }
+  .sv-cat-titre .depuis { font-size: 13px; font-weight: 600; color: var(--or-clair); }
+  .sv-liste { display: flex; flex-direction: column; border-top: 1px solid var(--filet-2); }
+  .sv-ligne { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 6px 20px; padding: 15px 0; border-bottom: 1px solid var(--filet-2); }
+  .sv-ligne h3 { font: 600 16px/1.3 var(--sans); color: var(--texte); margin: 0; }
+  .sv-prix { text-align: right; white-space: nowrap; font: 700 19px/1 var(--serif); color: var(--texte); }
+  .sv-prix small { font: 500 12px var(--sans); color: var(--texte-3); margin-left: 3px; }
+  .sv-prix.devis { font-size: 16px; color: var(--or-clair); }
+  .sv-ligne .btn { min-height: 40px; padding: 0 16px; font-size: 14px; font-weight: 700; white-space: nowrap; text-decoration: none; }
+  .sv-ligne details { grid-column: 1 / -1; }
+  .sv-ligne summary { display: inline-block; font-size: 13px; font-weight: 600; color: var(--or-clair); cursor: pointer; padding: 3px 0; }
+  .sv-ligne summary:focus-visible { outline: 2px solid var(--or); outline-offset: 2px; }
+  .sv-ligne ul { margin: 8px 0 4px; padding: 14px 18px 14px 34px; background: var(--surface-2); border: 1px solid var(--filet); border-radius: 10px; font-size: 13.5px; line-height: 1.5; color: var(--texte); columns: 2; column-gap: 32px; }
+  .sv-ligne li { margin-bottom: 5px; break-inside: avoid; }
+  .sv-ligne li::marker { color: var(--or); }
+  .sv-note { font-size: 12.5px; color: var(--texte-3); margin: 12px 0 0; line-height: 1.5; }
+  .sv-etat { max-width: 1360px; margin: 0 auto; padding: 40px var(--marge); color: var(--texte-2); font-size: 14.5px; }
+
+  /* ----- appel final ----- */
+  .sv-appel { margin-top: clamp(40px, 5vw, 70px); background: var(--encre); padding: clamp(34px, 4vw, 52px) 24px; text-align: center; }
+  .sv-appel h2 { font: 700 clamp(24px, 2.6vw, 32px)/1.18 var(--serif); letter-spacing: -.01em; color: #fff; margin: 0 0 8px; }
+  .sv-appel p { color: #c9cfdb; font-size: 15px; margin: 0 auto 22px; max-width: 52ch; line-height: 1.5; }
+  .sv-appel-btns { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+  .sv-appel .btn.second { background: transparent; border-color: rgba(255,255,255,.6); color: #fff; }
+  .sv-appel .btn.second:hover { background: rgba(255,255,255,.1); border-color: #fff; }
+  .sv-appel .btn { min-height: 46px; padding: 0 22px; font-weight: 700; text-decoration: none; }
+
+  @media (max-width: 860px) {
+    .sv-etapes ol { grid-template-columns: minmax(0, 1fr); }
+    .sv-cat { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+    .sv-cat-titre { position: static; }
+  }
+  @media (max-width: 600px) {
+    .sv-ligne { grid-template-columns: minmax(0, 1fr) auto; }
+    .sv-ligne .btn { grid-column: 1 / -1; justify-content: center; }
+    .sv-ligne ul { columns: 1; }
+  }
+</style>
+<link rel="canonical" href="https://formalysconseil.fr/services.html">
+</head>
+<body class="pub">
+
+<a class="lien-evitement" href="#contenu-public">Aller au contenu principal</a>
+
+<header class="pub-entete" id="entete">
+<nav class="pub-nav" aria-label="Navigation principale">
+  <a class="marque" href="/decouvrir.html"><img src="/assets/logo-sombre-92.webp" alt="FORMALYS CONSEIL" width="46" height="46"><div><b>FORMALYS</b><small>CONSEIL</small></div></a>
+  <div class="pub-nav-liens">
+    <a href="/decouvrir.html">Accueil</a>
+    <a href="/services.html" class="actif" aria-current="page">Nos services</a>
+    <a href="/decouvrir.html#fonctionnement">Comment ça marche</a>
+    <a href="/decouvrir.html#faq">FAQ</a>
+    <a href="/ressources.html">Ressources</a>
+    <a href="/qui-sommes-nous.html">À propos</a>
+  </div>
+  <div class="pub-nav-boutons">
+    <a class="btn second" href="/connexion.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Accéder au portail</a>
+    <a class="btn" href="/souscrire.html">Souscrire<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a>
+  </div>
+</nav>
+</header>
+
+<main id="contenu-public">
+
+  <header class="sv-tete">
+    <div class="sv-tete-int">
+      <p class="pub-oeillet">Nos services</p>
+      <h1>Des formalités à tarif annoncé.</h1>
+      <p class="accroche">Choisissez votre formalité, vérifiez les pièces à fournir et souscrivez en ligne : nous déposons le dossier au guichet unique de l'INPI et vous suivez l'avancement depuis votre portail.</p>
+      <p class="sv-validite" id="sv-validite"><strong>Tarifs 2026</strong> · Honoraires HT. Les frais officiels (greffe, annonce légale, INPI…) ne sont pas inclus : ils sont refacturés au réel, sans majoration, à la validation de la formalité.</p>
+      <ul class="sv-puces" id="sv-puces" aria-label="Aller à une catégorie"></ul>
+    </div>
+  </header>
+
+  <section class="sv-etapes" aria-label="Souscrire en ligne en trois étapes">
+    <ol>
+      <li><span class="n" aria-hidden="true">1</span><div><b>Choisissez votre formalité</b><span>Le tarif est affiché avant tout engagement.</span></div></li>
+      <li><span class="n" aria-hidden="true">2</span><div><b>Renseignez votre société</b><span>Quelques informations suffisent, les pièces viennent ensuite.</span></div></li>
+      <li><span class="n" aria-hidden="true">3</span><div><b>Signez votre contrat en ligne</b><span>Vous le recevez par e-mail, signature électronique en deux minutes.</span></div></li>
+    </ol>
+  </section>
+
+  <div id="sv-categories">
+    <p class="sv-etat" id="sv-etat">Chargement des services…</p>
+  </div>
+
+  <section class="sv-faq" id="faq" aria-labelledby="titre-faq">
+    <h2 id="titre-faq">Questions fréquentes</h2>
+    <div class="pub-faq">
+      <details>
+        <summary>Qui dépose réellement le dossier auprès de l'administration ?</summary>
+        <p>FORMALYS CONSEIL instruit et dépose votre dossier auprès du guichet unique de l'INPI. Vous gardez une visibilité complète sur l'avancement depuis votre portail, à chaque étape.</p>
+      </details>
+      <details>
+        <summary>Que se passe-t-il si une pièce est rejetée ou manquante ?</summary>
+        <p>Le statut de votre dossier passe en « Pièces complémentaires demandées » et vous recevez une notification précisant ce qui est attendu. Vous déposez le complément directement depuis le portail, sans repartir de zéro.</p>
+      </details>
+      <details>
+        <summary>Mes données et celles de ma société sont-elles confidentielles ?</summary>
+        <p>Oui. Chaque salarié habilité n'a accès qu'aux dossiers de sa propre société, et nos échanges sont régis par notre <a href="/confidentialite.html">politique de confidentialité</a> (dpo@formalysconseil.fr pour toute question RGPD).</p>
+      </details>
+      <details>
+        <summary>Combien de temps prend le traitement d'un dossier ?</summary>
+        <p>Cela dépend de la formalité et de la réactivité du guichet unique de l'INPI. Vous suivez l'avancement en temps réel depuis votre portail, sans avoir à relancer par e-mail.</p>
+      </details>
+    </div>
+  </section>
+
+  <section class="sv-appel" aria-labelledby="sv-appel-titre">
+    <h2 id="sv-appel-titre">Une situation particulière ?</h2>
+    <p>Fusion, scission, apport partiel, ou simple doute sur la bonne formalité : décrivez-nous votre besoin, nous vous répondons sous 24&nbsp;h ouvrées.</p>
+    <div class="sv-appel-btns">
+      <a class="btn" href="/souscrire.html?formalite=AUTRE">Demander un devis</a>
+      <a class="btn second" href="/decouvrir.html#contact">Nous contacter</a>
+    </div>
+  </section>
+
+</main>
+
+<footer class="pub-footer">
+  <div class="pub-footer-int">
+    <div class="pub-footer-marque">
+      <a class="marque" href="/decouvrir.html"><img src="/assets/logo-sombre-92.webp" alt="FORMALYS CONSEIL" width="36" height="36" loading="lazy"><div><b>FORMALYS</b><small>CONSEIL</small></div></a>
+      <p>SAS au capital de 1 000 € — SIREN 104 941 323 — RCS Paris<br>173 rue de Courcelles, 75017 Paris</p>
+    </div>
+    <div class="pub-footer-cols">
+      <div class="pub-footer-col">
+        <span class="titre">FORMALYS</span>
+        <a href="/services.html">Nos services</a>
+        <a href="/souscrire.html">Souscrire en ligne</a>
+        <a href="/decouvrir.html#fonctionnement">Comment ça marche</a>
+        <a href="/ressources.html#formes">Formes juridiques</a>
+        <a href="/ressources.html">Ressources</a>
+        <a href="/qui-sommes-nous.html">À propos</a>
+        <a href="/partenaires.html">Cabinets et partenaires</a>
+      </div>
+      <div class="pub-footer-col">
+        <span class="titre">LÉGAL</span>
+        <a href="/mentions-legales.html">Mentions légales</a>
+        <a href="/confidentialite.html">Confidentialité</a>
+        <a href="/cgu.html">CGU</a>
+      </div>
+      <div class="pub-footer-col">
+        <span class="titre">CONTACT</span>
+        <a href="mailto:contact@formalysconseil.fr">contact@formalysconseil.fr</a>
+        <a href="/decouvrir.html#contact">Nous contacter</a>
+        <a href="/decouvrir.html?besoin=partenaire#contact">Devenir partenaire</a>
+        <a href="/connexion.html">Accéder au portail client</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+  /* Les services et les tarifs viennent du catalogue serveur (source unique) :
+     modifier une formalité ou un prix = modifier netlify/functions/lib/catalogue.js. */
+  const CATEGORIES = {
+    'Création & immatriculation': { id: 'creation', court: 'Création', intro: "Votre société prend vie : nous préparons et déposons le dossier d'immatriculation au guichet unique." },
+    'Modifications statutaires & mandataires': { id: 'modifications', court: 'Modifications', intro: 'Dirigeants, siège, capital, objet, forme juridique : nous mettons votre Kbis à jour après chaque décision.' },
+    'Registre des bénéficiaires effectifs (RBE)': { id: 'rbe', court: 'Bénéficiaires effectifs', intro: 'Déclaration initiale et mises à jour du registre des bénéficiaires effectifs, obligatoires pour toute société.' },
+    'Comptes annuels': { id: 'comptes', court: 'Comptes annuels', intro: 'Dépôt de vos comptes annuels au greffe, dans les délais légaux.' },
+    'Vie de la société': { id: 'vie', court: 'Vie de la société', intro: "Mise en sommeil, reprise d'activité, ouverture ou fermeture d'un établissement secondaire." },
+    'Dissolution & liquidation': { id: 'dissolution', court: 'Dissolution', intro: 'De la décision de dissoudre à la radiation : nous déposons chaque étape de la fermeture.' },
+    'Autre': { id: 'autre', court: 'Autres opérations', intro: 'Les opérations complexes sont chiffrées au cas par cas.' }
+  };
+  const esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const fmtPrix = (n) => n.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+
+  (async () => {
+    const zone = document.getElementById('sv-categories');
+    try {
+      const rep = await fetch('/api/catalogue');
+      if (!rep.ok) throw new Error('catalogue ' + rep.status);
+      const cat = await rep.json();
+      const formalites = cat.formalites || [];
+      if (!formalites.length) throw new Error('catalogue vide');
+      if (cat.grilleValidite) document.getElementById('sv-validite').innerHTML = `<strong>Tarifs 2026</strong> · Honoraires HT, valables jusqu'au ${cat.grilleValidite}. Les frais officiels (greffe, annonce légale, INPI…) ne sont pas inclus : ils sont refacturés au réel, sans majoration, à la validation de la formalité.`;
+
+      const parCategorie = new Map();
+      formalites.forEach((f) => { if (!parCategorie.has(f.categorie)) parCategorie.set(f.categorie, []); parCategorie.get(f.categorie).push(f); });
+
+      document.getElementById('sv-puces').innerHTML = [...parCategorie.keys()].map((nom) => {
+        const c = CATEGORIES[nom] || { id: nom.toLowerCase().replace(/[^a-z0-9]+/g, '-'), court: nom };
+        return `<li><a href="#${c.id}">${esc(c.court)}</a></li>`;
+      }).join('');
+
+      zone.innerHTML = [...parCategorie.entries()].map(([nom, items]) => {
+        const c = CATEGORIES[nom] || { id: nom.toLowerCase().replace(/[^a-z0-9]+/g, '-'), court: nom, intro: '' };
+        const tarifies = items.filter((i) => typeof i.honoraires === 'number');
+        const depuis = tarifies.length ? `<span class="depuis">À partir de ${fmtPrix(Math.min(...tarifies.map((i) => i.honoraires)))} HT</span>` : '<span class="depuis">Sur devis</span>';
+        const lignes = items.map((f) => {
+          const surDevis = typeof f.honoraires !== 'number';
+          const pieces = (f.pieces || []).length ? `<details><summary>Pièces à fournir (${f.pieces.length})</summary><ul>${f.pieces.map((p) => `<li>${esc(p)}</li>`).join('')}</ul></details>` : '';
+          return `<article class="sv-ligne">
+            <h3>${esc(f.libelle)}</h3>
+            <div class="sv-prix${surDevis ? ' devis' : ''}">${surDevis ? 'Sur devis' : `${fmtPrix(f.honoraires)}<small>HT</small>`}</div>
+            <a class="btn${surDevis ? ' second' : ''}" href="/souscrire.html?formalite=${encodeURIComponent(f.code)}">${surDevis ? 'Demander un devis' : 'Souscrire'}</a>
+            ${pieces}
+          </article>`;
+        }).join('');
+        return `<section class="sv-cat" id="${c.id}" aria-labelledby="t-${c.id}">
+          <div class="sv-cat-titre"><h2 id="t-${c.id}">${esc(nom)}</h2><p>${esc(c.intro)}</p>${depuis}</div>
+          <div><div class="sv-liste">${lignes}</div></div>
+        </section>`;
+      }).join('') + '<p class="sv-etat sv-note" style="max-width:1360px;margin:0 auto;">Les frais officiels (greffe, annonce légale, INPI…) ne sont pas inclus dans nos honoraires : ils sont payés en sus. Le détail vous est présenté avant toute signature.</p>';
+
+      if (location.hash) { const cible = document.getElementById(location.hash.slice(1)); if (cible) cible.scrollIntoView(); }
+    } catch (e) {
+      zone.innerHTML = '<p class="sv-etat">La grille des services est momentanément indisponible. <a href="/decouvrir.html#contact">Contactez-nous</a> : nous vous communiquons les tarifs sans délai.</p>';
+    }
+  })();
+</script>
+<script src="/assets/entete.js" defer></script>
+<script src="/assets/menu-mobile.js" defer></script>
+</body>
+</html>

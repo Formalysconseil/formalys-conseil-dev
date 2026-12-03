@@ -1,7 +1,7 @@
 /* Traduction enregistrement Airtable <-> dossier, et règles de visibilité.
  * Partagé par dossiers.js et pieces.js. */
 
-import { etapeParLibelle, etapeParId } from './catalogue.js';
+import { etapeParLibelle, etapeParId, provisionPour, FRAIS_OFFICIELS } from './catalogue.js';
 import { obtenir, TABLES } from './airtable.js';
 import { ErreurHttp } from './auth.js';
 
@@ -11,8 +11,8 @@ export const CHAMP_FINAUX = () => process.env.AIRTABLE_CHAMP_FINAUX || 'Document
    (fld…). Valeurs par défaut : celles de la base « FORMALYS CONSEIL — Portail
    client » créée pour ce projet ; à remplacer via les variables
    d'environnement si vous utilisez une autre base. */
-export const ID_CHAMP_PIECES = () => process.env.AIRTABLE_CHAMP_PIECES_ID || 'fldHZyCO3bVsb8iFX';
-export const ID_CHAMP_FINAUX = () => process.env.AIRTABLE_CHAMP_FINAUX_ID || 'fld94y5jAu2qelduG';
+export const ID_CHAMP_PIECES = () => CHAMP_PIECES();
+export const ID_CHAMP_FINAUX = () => CHAMP_FINAUX();
 
 /* Le type de pièce est porté par le nom du fichier : « [Statuts] statuts.pdf ».
    Simple, lisible directement dans Airtable, et sans champ annexe à tenir
@@ -80,11 +80,28 @@ export function versDossier(rec, { admin = false } = {}) {
     fraisGreffe: montant(f['Frais de greffe']),
     fraisAnnonce: montant(f["Frais d'annonce légale"]),
     autresFrais: montant(f['Autres frais']),
+    honorairesCatalogue: typeof f['Honoraires catalogue HT'] === 'number' ? f['Honoraires catalogue HT'] : null,
+    remisePourcent: typeof f['Remise partenaire (%)'] === 'number' ? f['Remise partenaire (%)'] : 0,
+    provisionEstimee: provisionPour(f['Code formalité'] || ''),
+    provisionRecueLe: f['Provision reçue le'] || '',
+    provisionPayee: typeof f['Provision payée'] === 'number' ? f['Provision payée'] : null,
+    acompteHonoraires: typeof f['Acompte honoraires TTC'] === 'number' ? f['Acompte honoraires TTC'] : 0,
+    paiementStripe: f['Paiement Stripe'] || '',
+    provisionDemandeeLe: f['Provision demandée le'] || '',
+    relancesProvision: typeof f['Relances provision'] === 'number' ? f['Relances provision'] : 0,
+    dernRelanceProvision: f['Dernière relance provision'] || '',
+    relancesFacture: typeof f['Relances facture'] === 'number' ? f['Relances facture'] : 0,
+    dernRelanceFacture: f['Dernière relance facture'] || '',
+    fraisAttendus: !!FRAIS_OFFICIELS[f['Code formalité']] && (FRAIS_OFFICIELS[f['Code formalité']].greffe > 0 || FRAIS_OFFICIELS[f['Code formalité']].jal > 0),
     numeroFacture: f['N° de facture'] || '',
     factureLe: f['Facturé le'] || '',
+    facturePayeeLe: f['Facture payée le'] || '',
     relances: typeof f['Relances'] === 'number' ? f['Relances'] : 0,
     derniereRelance: f['Dernière relance'] || ''
   };
+  // Instructions de virement de la provision (seulement tant qu'elle n'est pas reçue).
+  d.provisionDue = typeof d.provisionEstimee === 'number' && d.provisionEstimee > 0 && !d.provisionRecueLe && d.statut !== 'brouillon' && d.statut !== 'annule';
+  d.virement = d.provisionDue && process.env.FORMALYS_IBAN ? { iban: process.env.FORMALYS_IBAN, bic: process.env.FORMALYS_BIC || '', beneficiaire: 'FORMALYS CONSEIL', reference: d.reference } : null;
   d.fraisTotal = [d.fraisGreffe, d.fraisAnnonce, d.autresFrais].reduce((t, v) => t + (v || 0), 0);
   // Contrôle pièce par pièce (conforme / à refaire) posé par FORMALYS.
   const controle = jsonObjet(f[CHAMP_CONTROLE]);
@@ -92,6 +109,10 @@ export function versDossier(rec, { admin = false } = {}) {
   d.piecesARefaire = d.pieces.filter((p) => p.controle && p.controle.etat === 'ko'
     && !d.pieces.some((q) => q !== p && q.type === p.type && String(q.date || '') > String(p.controle.date || '')));
   if (admin) {
+    const syn = jsonObjet(f['Synthèse IA (JSON)']);
+    d.syntheseIA = Object.keys(syn).length ? syn : null;
+    const sug = jsonObjet(f['Suggestions IA (JSON)']);
+    d.pieces.forEach((p) => { if (sug[p.id]) p.suggestionIA = sug[p.id]; });
     d.noteInterne = f['Note interne'] || '';
     d.assigneId = f['Assigné à ID'] || '';
     d.assigneNom = f['Assigné à'] || '';

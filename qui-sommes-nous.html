@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#111d33">
+<title>Qui sommes-nous — FORMALYS CONSEIL</title>
+<meta name="description" content="FORMALYS CONSEIL est né de l'expérience du terrain : direction juridique et structuration de sociétés. Découvrez l'équipe qui pilote vos dossiers.">
+<link rel="preload" href="/assets/polices/source-sans-3-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="icon" type="image/png" sizes="64x64" href="/favicon.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.json">
+<link rel="stylesheet" href="/assets/app.css?v=20261116-v26">
+<link rel="stylesheet" href="/assets/vitrine.css?v=20261122-v3">
+<style>
+
+  /* bandeau sombre, les deux cartes viennent mordre dessus */
+  .qsn-bandeau { background: var(--encre); padding: 44px 24px 110px; }
+  .qsn-bandeau-int { max-width: 1132px; margin: 0 auto; }
+  .qsn-oeillet { color: #d3b565; font-size: 12px; letter-spacing: .03em; font-weight: 600; margin: 0 0 10px; }
+  .qsn-bandeau h1 { font: 700 38px/1.1 var(--serif); letter-spacing: -.01em; color: #fff; margin: 0 0 14px; max-width: 20ch; }
+  .qsn-bandeau p.intro { color: #c9cfdb; font-size: 15px; line-height: 1.6; max-width: 62ch; margin: 0; }
+
+  .qsn-cartes { max-width: 1180px; margin: -76px auto 0; padding: 0 24px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 20px; }
+  .qsn-cartes { grid-template-rows: auto auto auto; row-gap: 0; }
+  .qsn-carte { background: var(--surface); border-radius: var(--r-panneau); box-shadow: 0 18px 36px rgba(15,29,53,.13); padding: 28px 28px 26px; display: grid; grid-template-rows: subgrid; grid-row: span 3; margin-bottom: 20px; }
+  .qsn-carte blockquote { font: 600 italic 24px/1.25 var(--serif); color: var(--texte); margin: 0 0 22px; padding: 0 0 22px; border-bottom: 1px solid var(--filet); }
+  .qsn-carte blockquote::before { content: "\201C"; display: block; font: 700 54px/.6 var(--serif); color: var(--or); margin-bottom: 6px; font-style: normal; }
+  .qsn-identite { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; }
+  .qsn-avatar { width: 52px; height: 52px; border-radius: 50%; background: var(--encre); color: #d3b565; font: 600 19px var(--serif); display: flex; align-items: center; justify-content: center; flex: none; }
+  .qsn-identite .nom { font: 700 21px/1.1 var(--serif); color: var(--texte); margin: 0 0 3px; }
+  .qsn-identite .role { font-size: 12.5px; color: var(--or-clair); font-weight: 600; margin: 0; }
+  .qsn-carte p.bio { color: var(--texte-2); font-size: 14px; line-height: 1.6; margin: 0; }
+
+  .qsn-suite { max-width: 1180px; margin: 0 auto; padding: 28px 24px 48px; }
+  .qsn-verif { border: 1px solid var(--filet-2); background: var(--surface); border-radius: var(--r-bloc); padding: 20px 24px; display: flex; flex-wrap: wrap; gap: 16px 28px; align-items: center; justify-content: space-between; }
+  .qsn-verif p { color: var(--texte-2); font-size: 14px; line-height: 1.55; margin: 0; flex: 999 1 380px; max-width: 64ch; }
+  .qsn-verif a.lien { color: var(--texte); font-weight: 600; font-size: 14px; border-bottom: 1.5px solid var(--or); text-decoration: none; white-space: nowrap; }
+  .qsn-appel { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; justify-content: center; margin-top: 28px; }
+  .qsn-appel a.lien-secondaire { display: inline-flex; align-items: center; min-height: 40px; padding: 8px 6px; color: var(--texte); font-weight: 500; font-size: 13.5px; border-bottom: 1.5px solid var(--or); text-decoration: none; }
+
+  @media (max-width: 760px) {
+      .qsn-bandeau h1 { font-size: 30px; }
+    .qsn-verif a.lien { white-space: normal; }
+    .qsn-carte { padding: 22px 20px; }
+    .qsn-carte blockquote { font-size: 21px; }
+  }
+</style>
+<link rel="canonical" href="https://formalysconseil.fr/qui-sommes-nous.html">
+</head>
+<body class="pub">
+
+<a class="lien-evitement" href="#contenu-public">Aller au contenu principal</a>
+
+<header class="pub-entete" id="entete">
+<nav class="pub-nav" aria-label="Navigation principale">
+  <a class="marque" href="/decouvrir.html"><img src="/assets/logo-sombre-92.webp" alt="FORMALYS CONSEIL" width="46" height="46"><div><b>FORMALYS</b><small>CONSEIL</small></div></a>
+  <div class="pub-nav-liens">
+    <a href="/decouvrir.html">Accueil</a>
+    <a href="/services.html">Nos services</a>
+    <a href="/decouvrir.html#fonctionnement">Comment ça marche</a>
+    <a href="/decouvrir.html#faq">FAQ</a>
+    <a href="/ressources.html">Ressources</a>
+    <a href="/qui-sommes-nous.html" class="actif" aria-current="page">À propos</a>
+  </div>
+  <div class="pub-nav-boutons">
+    <a class="btn second" href="/connexion.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Accéder au portail</a>
+    <a class="btn" href="/souscrire.html">Souscrire<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a>
+  </div>
+</nav>
+</header>
+
+<main id="contenu-public">
+  <section class="qsn-bandeau">
+    <div class="qsn-bandeau-int">
+      <p class="qsn-oeillet">Qui sommes-nous</p>
+      <h1>Qui pilote vos dossiers.</h1>
+      <p class="intro">FORMALYS CONSEIL est né de l'expérience du terrain : avant de simplifier les formalités des autres, nous les avons vécues — en direction juridique et en structuration de sociétés. Les deux fondateurs se sont rencontrés pendant leur MBA Droit des affaires.</p>
+    </div>
+  </section>
+
+  <div class="qsn-cartes">
+    <article class="qsn-carte">
+      <blockquote>Je connais les deux côtés du guichet — celui qui dépose, et celui qui instruit.</blockquote>
+      <div class="qsn-identite">
+        <div class="qsn-avatar" aria-hidden="true">JN</div>
+        <div><p class="nom">Job Ndandani</p><p class="role">Président, FORMALYS CONSEIL</p></div>
+      </div>
+      <p class="bio">Fort de plus de 7 ans au greffe du tribunal de commerce de Bobigny, où il a été chargé de contrôle et d'enregistrement des déclarations modificatives des entreprises, et titulaire d'un MBA Droit des affaires, Job se consacre aujourd'hui pleinement au développement de FORMALYS CONSEIL — avec une connaissance directe des exigences du guichet unique.</p>
+    </article>
+    <article class="qsn-carte">
+      <blockquote>Je voulais que ce soit plus simple pour tout le monde.</blockquote>
+      <div class="qsn-identite">
+        <div class="qsn-avatar" aria-hidden="true">DB</div>
+        <div><p class="nom">Dylan Bondo Tandu</p><p class="role">Co-fondateur</p></div>
+      </div>
+      <p class="bio">Fort de son expérience chez AYOMI, où il a dirigé une équipe de juristes corporate, puis de responsable juridique chez Nexity, en M&amp;A comme en droit des sociétés, et titulaire comme Job d'un MBA Droit des affaires — où ils se sont rencontrés — Dylan se consacre aujourd'hui pleinement au développement du portail FORMALYS CONSEIL.</p>
+    </article>
+  </div>
+
+  <div class="qsn-suite">
+    <div class="qsn-verif">
+      <p>Derrière chaque dossier, une équipe de formalistes dédiée au dépôt et au suivi — pas une plateforme anonyme, pas un ticket sans interlocuteur.</p>
+      <a class="lien" href="https://www.pappers.fr/entreprise/formalys-conseil-104941323" target="_blank" rel="noopener">Vérifier l'immatriculation de FORMALYS CONSEIL ↗</a>
+    </div>
+    <div class="qsn-appel">
+      <a class="btn grand" href="/decouvrir.html#contact">Nous contacter</a>
+      <a class="lien-secondaire" href="/decouvrir.html">Retour à l'accueil</a>
+    </div>
+  </div>
+</main>
+
+<footer class="pub-footer">
+  <div class="pub-footer-int">
+    <div class="pub-footer-marque">
+      <a class="marque" href="/decouvrir.html"><img src="/assets/logo-sombre-92.webp" alt="FORMALYS CONSEIL" width="36" height="36" loading="lazy"><div><b>FORMALYS</b><small>CONSEIL</small></div></a>
+      <p>SAS au capital de 1 000 € — SIREN 104 941 323 — RCS Paris<br>173 rue de Courcelles, 75017 Paris</p>
+    </div>
+    <div class="pub-footer-cols">
+      <div class="pub-footer-col">
+        <span class="titre">FORMALYS</span>
+        <a href="/services.html">Nos services</a>
+        <a href="/souscrire.html">Souscrire en ligne</a>
+        <a href="/decouvrir.html#fonctionnement">Comment ça marche</a>
+        <a href="/ressources.html#formes">Formes juridiques</a>
+        <a href="/ressources.html">Ressources</a>
+        <a href="/qui-sommes-nous.html">À propos</a>
+        <a href="/partenaires.html">Cabinets et partenaires</a>
+      </div>
+      <div class="pub-footer-col">
+        <span class="titre">LÉGAL</span>
+        <a href="/mentions-legales.html">Mentions légales</a>
+        <a href="/confidentialite.html">Confidentialité</a>
+        <a href="/cgu.html">CGU</a>
+      </div>
+      <div class="pub-footer-col">
+        <span class="titre">CONTACT</span>
+        <a href="mailto:contact@formalysconseil.fr">contact@formalysconseil.fr</a>
+        <a href="/decouvrir.html#contact">Nous contacter</a>
+        <a href="/decouvrir.html?besoin=partenaire#contact">Devenir partenaire</a>
+        <a href="/connexion.html">Accéder au portail client</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script src="/assets/commun.js?v=20261114-v24"></script>
+<script>
+</script>
+<script src="/assets/entete.js" defer></script>
+<script src="/assets/menu-mobile.js" defer></script>
+</body>
+</html>

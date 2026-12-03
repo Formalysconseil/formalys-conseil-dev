@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#111d33">
+<title>Ressources — FORMALYS CONSEIL</title>
+<meta name="description" content="Le droit des affaires expliqué simplement : notions, levées de fonds, pactes d'associés, droit boursier. Des fiches courtes avec le fondement juridique et un schéma.">
+<link rel="preload" href="/assets/polices/source-sans-3-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="icon" type="image/png" sizes="64x64" href="/favicon.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.json">
+<link rel="stylesheet" href="/assets/app.css?v=20261116-v26">
+<link rel="stylesheet" href="/assets/vitrine.css?v=20261122-v3">
+<style>
+
+
+  .res-bandeau { background: var(--encre); padding: 40px 24px 44px; }
+  .res-bandeau-int { max-width: 1132px; margin: 0 auto; }
+  .pub .res-oeillet { color: #d3b565; font-size: 12px; letter-spacing: .03em; font-weight: 600; margin: 0 0 10px; }
+  .res-bandeau h1 { font: 700 36px/1.1 var(--serif); letter-spacing: -.01em; color: #fff; margin: 0 0 12px; max-width: 22ch; }
+  .res-bandeau p { color: #c9cfdb; font-size: 15px; line-height: 1.6; max-width: 60ch; margin: 0 0 22px; }
+  .res-recherche { display: block; width: 100%; max-width: 420px; min-height: 44px; padding: 10px 14px; border-radius: 10px; border: 1px solid #3a4763; background: #1c2a48; color: #fff; font: 400 14.5px var(--sans); }
+  .res-recherche::placeholder { color: #9aa4b8; }
+  .res-recherche:focus-visible { outline: 2px solid var(--or); outline-offset: 2px; }
+
+  .res-corps { max-width: 1180px; margin: 0 auto; padding: 28px 24px 56px; display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 40px; align-items: start; }
+  .res-themes { position: sticky; top: 16px; display: flex; flex-direction: column; gap: 4px; }
+  .res-themes a { display: flex; justify-content: space-between; gap: 10px; padding: 10px 12px; border-radius: 10px; color: var(--texte-2); font-size: 14px; text-decoration: none; }
+  .res-themes a:hover { background: var(--surface); color: var(--texte); }
+  .res-themes a span { color: var(--texte-3); font-variant-numeric: tabular-nums; }
+  .res-theme { margin-bottom: 44px; scroll-margin-top: 16px; }
+  .res-theme h2 { font: 700 26px/1.16 var(--serif); letter-spacing: -.01em; color: var(--texte); margin: 0 0 6px; }
+  .res-theme > p { color: var(--texte-2); font-size: 14px; margin: 0 0 16px; max-width: 62ch; }
+  .res-vide { color: var(--texte-2); font-size: 14px; }
+
+  .rfiche { background: var(--surface); border: 1px solid var(--filet-2); border-radius: var(--r-bloc); margin-bottom: 8px; scroll-margin-top: 16px; }
+  .rfiche[open] { border-color: var(--or); box-shadow: 0 10px 24px rgba(15,29,53,.07); }
+  .rfiche summary { list-style: none; cursor: pointer; padding: 14px 18px; display: flex; align-items: center; justify-content: space-between; gap: 14px; font: 700 18px/1.25 var(--serif); color: var(--texte); }
+  .rfiche summary::-webkit-details-marker { display: none; }
+  .rfiche summary::after { content: "+"; font: 400 22px/1 var(--sans); color: var(--or-clair); flex: none; }
+  .rfiche[open] summary::after { content: "\2212"; }
+  .rfiche summary:focus-visible { outline: 2px solid var(--or); outline-offset: 2px; border-radius: var(--r-bloc); }
+  .rfiche-corps { padding: 0 18px 18px; }
+  .rfiche-etq { font-size: 12px; letter-spacing: .03em; font-weight: 600; color: var(--or-clair); margin: 14px 0 6px; }
+  .rfiche-etq:first-child { margin-top: 0; }
+  .rfiche-def { color: var(--texte); font-size: 14.5px; line-height: 1.62; margin: 0; max-width: 72ch; }
+  .rfiche-fond { margin: 0; padding: 0; list-style: none; color: var(--texte-2); font-size: 13.5px; line-height: 1.55; }
+  .rfiche-fond li { padding-left: 14px; position: relative; }
+  .rfiche-fond li::before { content: ""; position: absolute; left: 0; top: .62em; width: 5px; height: 5px; border-radius: 50%; background: var(--or); }
+
+  /* ----- schémas ----- */
+  .sch { background: var(--nuit); border: 1px solid var(--filet); border-radius: 10px; padding: 16px; }
+  .sch-flux { display: flex; flex-wrap: wrap; align-items: stretch; gap: 8px; margin: 0; padding: 0; list-style: none; }
+  .sch-flux li { display: flex; align-items: center; gap: 8px; flex: 1 1 150px; }
+  .sch-flux .boite { flex: 1; background: var(--surface); border: 1px solid var(--filet-2); border-radius: 8px; padding: 10px 12px; font-size: 13px; line-height: 1.35; color: var(--texte); min-height: 100%; display: flex; align-items: center; }
+  .sch-flux li:last-child .boite { background: var(--encre); border-color: var(--encre); color: #fff; }
+  .sch-flux .fleche { color: var(--or-clair); font-size: 16px; flex: none; }
+  .sch-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+  .sch-col { background: var(--surface); border: 1px solid var(--filet-2); border-radius: 8px; overflow: hidden; }
+  .sch-col b { display: block; background: var(--encre); color: #fff; font-size: 13px; padding: 8px 12px; }
+  .sch-col ul { margin: 0; padding: 10px 12px 10px 28px; font-size: 13px; line-height: 1.45; color: var(--texte-2); }
+  .sch-col li::marker { color: var(--or); }
+  .sch-calc { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  .sch-calc td { padding: 8px 10px; border-bottom: 1px solid var(--filet-2); color: var(--texte); }
+  .sch-calc td:last-child { text-align: right; color: var(--texte-2); font-variant-numeric: tabular-nums; }
+  .sch-calc tr:last-child td { border-bottom: none; border-top: 2px solid var(--or); font-weight: 600; color: var(--texte); }
+  .sch-frise { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); margin: 0; padding: 0; list-style: none; row-gap: 14px; }
+  .sch-frise li { border-top: 2px solid var(--or); padding: 12px 8px 0 0; position: relative; font-size: 12.5px; color: var(--texte-2); line-height: 1.4; }
+  .sch-frise li::before { content: ""; position: absolute; top: -6px; left: 0; width: 10px; height: 10px; border-radius: 50%; background: var(--encre); border: 2px solid var(--or); box-sizing: border-box; }
+  .sch-frise b { display: block; color: var(--texte); font-size: 13px; }
+
+  .res-avis { border-top: 1px solid var(--filet-2); padding-top: 16px; color: var(--texte-3); font-size: 12.5px; line-height: 1.6; max-width: 72ch; }
+    /* ----- onglets et comparateur ----- */
+  .res-onglets { max-width: 1120px; margin: 0 auto; padding: 18px 24px 0; display: flex; gap: 8px; flex-wrap: wrap; }
+  .res-onglets button { font: 600 15px var(--sans); padding: 9px 18px; border-radius: 999px; border: 1px solid var(--filet-2); background: var(--surface); color: var(--texte-2); cursor: pointer; }
+  .res-onglets button:hover { border-color: var(--or); color: var(--texte); }
+  .res-onglets button[aria-selected="true"] { background: var(--encre); border-color: var(--encre); color: #fff; }
+  .res-onglets button:focus-visible { outline: 2px solid var(--or); outline-offset: 2px; }
+  .res-formes { max-width: 1120px; margin: 0 auto; padding: 28px 24px 48px; }
+  .res-formes h2 { font: 700 clamp(24px, 3vw, 30px)/1.15 var(--serif); color: var(--texte); margin: 0 0 8px; }
+  .res-formes-intro { color: var(--texte-2); max-width: 70ch; margin: 0 0 22px; }
+  .pub-forme-detail[hidden], .res-formes[hidden] { display: none; }
+
+  /* ----- comparateur ----- */
+  .pub-formes { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+  @media (min-width: 761px) { .pub-formes { grid-template-columns: repeat(3, 1fr); } }
+  button.pub-forme { display: block; width: 100%; text-align: left; border: 1px solid var(--filet-2); border-radius: var(--r-bloc); padding: 16px 16px; background: var(--surface); font: inherit; cursor: pointer; box-shadow: 0 2px 10px rgba(16,29,54,.05); transition: border-color .15s ease, transform .15s ease, box-shadow .15s ease; }
+  button.pub-forme:hover { border-color: var(--or); transform: translateY(-2px); box-shadow: 0 16px 32px rgba(16,29,54,.1); }
+  button.pub-forme[aria-expanded="true"] { border-color: var(--or); box-shadow: 0 16px 32px rgba(16,29,54,.1); }
+  button.pub-forme:focus-visible { outline: 2px solid var(--or); outline-offset: 2px; }
+  .pub-forme b { display: block; font: 700 19px var(--serif); color: var(--texte); margin-bottom: 5px; }
+  .pub-forme p { font-size: 13.5px; color: var(--texte-2); margin: 0 0 9px; line-height: 1.45; }
+  .pub-forme span.plus { font-size: 13px; font-weight: 600; color: var(--or-clair); }
+  button.pub-forme[aria-expanded="true"] span.plus::after { content: " \2212"; }
+  button.pub-forme[aria-expanded="false"] span.plus::after { content: " +"; }
+
+  .pub-forme-detail { margin-top: 12px; background: var(--surface); border: 1px solid var(--or); border-radius: var(--r-panneau); overflow: hidden; scroll-margin-top: 16px; box-shadow: 0 16px 32px rgba(16,29,54,.1); }
+  .pub-forme-detail:focus { outline: none; }
+  .pub-forme-detail-tete { background: var(--encre); padding: 14px 20px; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 16px; }
+  .pub-forme-detail-tete h3 { font: 700 21px/1.15 var(--serif); color: #fff; margin: 0; }
+  .pub-forme-detail-tete span { color: #c9cfdb; font-size: 13px; }
+  .pub-forme-detail-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 0; }
+  .pub-forme-detail-col { padding: 18px 20px 20px; border-left: 1px solid var(--filet); }
+  .pub-forme-detail-col:first-child { border-left: none; }
+  .pub-forme-detail-col h4 { font: 600 12px var(--sans); letter-spacing: .03em; color: var(--or-clair); margin: 0 0 8px; }
+  .pub-forme-detail-col ul { margin: 0; padding: 0 0 0 16px; color: var(--texte); font-size: 13.5px; line-height: 1.5; }
+  .pub-forme-detail-col li { margin-bottom: 6px; }
+  .pub-forme-detail-col li::marker { color: var(--or); }
+  .pub-forme-detail-note { border-top: 1px solid var(--filet); padding: 10px 20px; color: var(--texte-3); font-size: 12px; margin: 0; }
+  @media (max-width: 760px) { .pub-forme-detail-col { border-left: none; border-top: 1px solid var(--filet); } .pub-forme-detail-col:first-child { border-top: none; } }
+  .res-appel { background: var(--encre); padding: 40px 24px 44px; text-align: center; }
+  .res-appel h2 { font: 700 26px/1.16 var(--serif); color: #fff; margin: 0 0 8px; }
+  .res-appel p { color: #c9cfdb; font-size: 14px; margin: 0 0 18px; }
+  @media (max-width: 860px) {
+    .res-corps { grid-template-columns: 1fr; gap: 20px; }
+    .res-themes { position: static; flex-direction: row; flex-wrap: wrap; }
+    .res-themes a { background: var(--surface); border: 1px solid var(--filet-2); padding: 8px 12px; }
+      .res-bandeau h1 { font-size: 29px; }
+    .sch-flux { flex-direction: column; }
+    .sch-flux li { flex: none; flex-direction: column; align-items: stretch; }
+    .sch-flux .fleche { transform: rotate(90deg); align-self: center; }
+  }
+</style>
+<link rel="canonical" href="https://formalysconseil.fr/ressources.html">
+</head>
+<body class="pub">
+
+<a class="lien-evitement" href="#contenu-public">Aller au contenu principal</a>
+
+<header class="pub-entete" id="entete">
+<nav class="pub-nav" aria-label="Navigation principale">
+  <a class="marque" href="/decouvrir.html"><img src="/assets/logo-sombre-92.webp" alt="FORMALYS CONSEIL" width="46" height="46"><div><b>FORMALYS</b><small>CONSEIL</small></div></a>
+  <div class="pub-nav-liens">
+    <a href="/decouvrir.html">Accueil</a>
+    <a href="/services.html">Nos services</a>
+    <a href="/decouvrir.html#fonctionnement">Comment ça marche</a>
+    <a href="/decouvrir.html#faq">FAQ</a>
+    <a href="/ressources.html" class="actif" aria-current="page">Ressources</a>
+    <a href="/qui-sommes-nous.html">À propos</a>
+  </div>
+  <div class="pub-nav-boutons">
+    <a class="btn second" href="/connexion.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Accéder au portail</a>
+    <a class="btn" href="/souscrire.html">Souscrire<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a>
+  </div>
+</nav>
+</header>
+
+<main id="contenu-public">
+  <section class="res-bandeau">
+    <div class="res-bandeau-int">
+      <p class="res-oeillet">Ressources</p>
+      <h1>Le droit des affaires, expliqué simplement.</h1>
+      <p>Pour chaque notion : une définition en quelques lignes, le fondement juridique, et un schéma pour retenir l'essentiel.</p>
+      <label class="lien-evitement" for="recherche">Rechercher une notion</label>
+      <input class="res-recherche" id="recherche" type="search" placeholder="Rechercher une notion : agrément, BSPCE, dilution…" autocomplete="off">
+    </div>
+  </section>
+
+  <div class="res-onglets" role="tablist" aria-label="Rubriques">
+    <button type="button" role="tab" id="onglet-notions" aria-controls="panneau-notions" aria-selected="true">Notions juridiques</button>
+    <button type="button" role="tab" id="onglet-formes" aria-controls="formes" aria-selected="false">Formes juridiques</button>
+  </div>
+
+  <div class="res-corps" id="panneau-notions" role="tabpanel" aria-labelledby="onglet-notions">
+    <nav class="res-themes" id="themes" aria-label="Thèmes"></nav>
+    <div>
+      <div id="fiches"></div>
+      <p class="res-vide" id="vide" hidden>Aucune fiche ne correspond à cette recherche. Essayez un autre mot, ou effacez la recherche pour tout revoir.</p>
+      <p class="res-avis">Ces fiches donnent une information générale. Fondements juridiques vérifiés le 15 novembre 2026. Elles ne remplacent pas un conseil adapté à votre situation : les textes évoluent et chaque société a ses particularités.</p>
+    </div>
+  </div>
+
+<section class="res-formes" id="formes" hidden>
+    <h2>Quelle forme juridique pour votre société ?</h2>
+    <p class="res-formes-intro">Responsabilité, capital minimum, fiscalité, régime social du dirigeant — comparez les six formes les plus courantes avant de créer ou de transformer votre société.</p>
+
+    <div class="pub-formes">
+      <button type="button" class="pub-forme" data-forme="SAS" aria-expanded="false" aria-controls="forme-detail"><b>SAS</b><p>Gouvernance souple, idéale pour accueillir des investisseurs.</p><span class="plus">Voir le détail</span></button>
+      <button type="button" class="pub-forme" data-forme="SASU" aria-expanded="false" aria-controls="forme-detail"><b>SASU</b><p>La SAS à associé unique — même souplesse, pilotage solo.</p><span class="plus">Voir le détail</span></button>
+      <button type="button" class="pub-forme" data-forme="SARL" aria-expanded="false" aria-controls="forme-detail"><b>SARL</b><p>Un cadre éprouvé, encadré, pour les sociétés familiales.</p><span class="plus">Voir le détail</span></button>
+      <button type="button" class="pub-forme" data-forme="EURL" aria-expanded="false" aria-controls="forme-detail"><b>EURL</b><p>La SARL à associé unique — régime social à arbitrer.</p><span class="plus">Voir le détail</span></button>
+      <button type="button" class="pub-forme" data-forme="SCI" aria-expanded="false" aria-controls="forme-detail"><b>SCI</b><p>Pensée pour détenir et gérer un patrimoine immobilier.</p><span class="plus">Voir le détail</span></button>
+      <button type="button" class="pub-forme" data-forme="SA" aria-expanded="false" aria-controls="forme-detail"><b>SA</b><p>Gouvernance structurée, adaptée aux grandes opérations.</p><span class="plus">Voir le détail</span></button>
+    </div>
+    <div class="pub-forme-detail" id="forme-detail" hidden tabindex="-1"></div>
+  </section>
+
+  <section class="res-appel">
+    <h2>Une formalité à réaliser ?</h2>
+    <p>Nous préparons le dossier et le déposons pour vous au guichet unique.</p>
+    <a class="btn grand" href="/decouvrir.html#contact">Nous contacter</a>
+  </section>
+</main>
+
+<footer class="pub-footer">
+  <div class="pub-footer-int">
+    <div class="pub-footer-marque">
+      <a class="marque" href="/decouvrir.html"><img src="/assets/logo-sombre-92.webp" alt="FORMALYS CONSEIL" width="36" height="36" loading="lazy"><div><b>FORMALYS</b><small>CONSEIL</small></div></a>
+      <p>SAS au capital de 1 000 € — SIREN 104 941 323 — RCS Paris<br>173 rue de Courcelles, 75017 Paris</p>
+    </div>
+    <div class="pub-footer-cols">
+      <div class="pub-footer-col">
+        <span class="titre">FORMALYS</span>
+        <a href="/services.html">Nos services</a>
+        <a href="/souscrire.html">Souscrire en ligne</a>
+        <a href="/decouvrir.html#fonctionnement">Comment ça marche</a>
+        <a href="/ressources.html#formes">Formes juridiques</a>
+        <a href="/ressources.html">Ressources</a>
+        <a href="/qui-sommes-nous.html">À propos</a>
+        <a href="/partenaires.html">Cabinets et partenaires</a>
+      </div>
+      <div class="pub-footer-col">
+        <span class="titre">LÉGAL</span>
+        <a href="/mentions-legales.html">Mentions légales</a>
+        <a href="/confidentialite.html">Confidentialité</a>
+        <a href="/cgu.html">CGU</a>
+      </div>
+      <div class="pub-footer-col">
+        <span class="titre">CONTACT</span>
+        <a href="mailto:contact@formalysconseil.fr">contact@formalysconseil.fr</a>
+        <a href="/decouvrir.html#contact">Nous contacter</a>
+        <a href="/decouvrir.html?besoin=partenaire#contact">Devenir partenaire</a>
+        <a href="/connexion.html">Accéder au portail client</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script src="/assets/commun.js?v=20261114-v24"></script>
+<script>
+const flux = (...e) => ({ k: 'flux', e });
+const cols = (...c) => ({ k: 'cols', c: c.map(([t, ...l]) => ({ t, l })) });
+const calc = (...l) => ({ k: 'calc', l });
+const frise = (...p) => ({ k: 'frise', p });
+const LIB = 'Aucun article dédié : la clause repose sur la liberté contractuelle et la force obligatoire du contrat (C. civ., art. 1102 et 1103).';
+
+const THEMES = [
+{ id: 'notions', t: 'Les notions', intro: 'Les mots du droit des sociétés que l\'on retrouve dans tous les statuts et tous les procès-verbaux.', f: [
+  { t: 'La personnalité morale',
+    d: 'Aptitude d\'un groupement à être titulaire de droits et d\'obligations, distinctement des personnes qui le composent. Une société qui en est dotée possède son propre patrimoine, un nom, un siège, et peut contracter ou agir en justice. Elle l\'acquiert à compter de son immatriculation au registre du commerce et des sociétés.',
+    f: ['C. civ., art. 1842', 'C. com., art. L. 210-6'],
+    s: flux('Signature des statuts', 'Immatriculation au RCS', 'Naissance de la personne morale', 'Patrimoine, nom et siège propres') },
+  { t: 'L\'objet social et l\'intérêt social',
+    d: 'L\'objet social est l\'activité que la société se propose d\'exercer, telle que définie par ses statuts. L\'intérêt social est l\'intérêt propre de la société, distinct de celui de ses associés : c\'est la boussole des dirigeants. Depuis la loi PACTE, la société est gérée dans son intérêt social, en prenant en considération les enjeux sociaux et environnementaux de son activité.',
+    f: ['C. civ., art. 1833 et 1835', 'C. com., art. L. 210-2'],
+    s: cols(['Objet social', 'Ce que la société fait', 'Fixé par les statuts', 'Se modifie par décision collective'], ['Intérêt social', 'Ce pour quoi le dirigeant doit agir', 'Non défini par les statuts', 'Apprécié par le juge en cas de litige']) },
+  { t: 'L\'affectio societatis',
+    d: 'Volonté des associés de collaborer ensemble, sur un pied d\'égalité, à la réussite du projet commun. La notion n\'est pas écrite dans la loi : elle a été dégagée par la jurisprudence à partir de la définition du contrat de société. Son absence permet notamment de requalifier une société fictive.',
+    f: ['C. civ., art. 1832 (définition du contrat de société)', 'Notion d\'origine jurisprudentielle'],
+    s: flux('Des apports', 'Le partage des bénéfices et des pertes', 'La volonté de s\'associer', 'Un contrat de société') },
+  { t: 'La responsabilité limitée aux apports',
+    d: 'Règle selon laquelle l\'associé ne supporte les pertes de la société qu\'à hauteur de ce qu\'il a apporté. Ses biens personnels sont en principe à l\'abri des créanciers de la société. Elle s\'applique dans les SARL, SAS et SA, mais pas dans les sociétés civiles ni dans les sociétés en nom collectif.',
+    f: ['C. com., art. L. 223-1 (SARL), L. 227-1 (SAS), L. 225-1 (SA)', 'À l\'inverse : C. civ., art. 1857 (société civile) ; C. com., art. L. 221-1 (SNC)'],
+    s: cols(['Responsabilité limitée', 'SARL, EURL, SAS, SASU, SA', 'Perte maximale : le montant de l\'apport', 'Limites : caution personnelle, faute de gestion'], ['Responsabilité illimitée', 'Société civile, SNC', 'Les associés répondent des dettes sociales', 'Sur leur patrimoine personnel']) },
+  { t: 'Capital social et capitaux propres',
+    d: 'Le capital social est la somme des apports des associés, inscrite dans les statuts : il ne change que par une décision formelle. Les capitaux propres mesurent la richesse nette de la société à la clôture : capital, primes, réserves et résultats accumulés. Ils évoluent donc chaque année avec les bénéfices et les pertes.',
+    f: ['C. com., art. L. 210-2 (mention du capital dans les statuts)', 'C. com., art. L. 223-42 et L. 225-248 (capitaux propres inférieurs à la moitié du capital)'],
+    s: calc(['Capital social', 'apports des associés'], ['+ Primes d\'émission', 'surprix payé par les investisseurs'], ['+ Réserves', 'bénéfices passés non distribués'], ['± Résultat de l\'exercice', 'bénéfice ou perte'], ['= Capitaux propres', 'richesse nette de la société']) },
+  { t: 'Le compte courant d\'associé',
+    d: 'Somme qu\'un associé prête à sa société, en plus de son apport en capital. C\'est une dette de la société : elle doit la rembourser, à tout moment sauf convention contraire, et peut la rémunérer par des intérêts. L\'inverse est interdit : un dirigeant ou associé personne physique ne peut pas se faire prêter de l\'argent par la société.',
+    f: ['C. mon. fin., art. L. 312-2 (exception au monopole bancaire)', 'C. com., art. L. 223-21 (SARL), L. 225-43 (SA), L. 227-12 (SAS) : interdiction du compte courant débiteur'],
+    s: cols(['Apport en capital', 'Donne des titres et des droits de vote', 'Non remboursable', 'Rémunéré par les dividendes'], ['Compte courant d\'associé', 'Ne donne aucun titre', 'Remboursable', 'Rémunéré par des intérêts']) },
+  { t: 'L\'abus de majorité et l\'abus de minorité',
+    d: 'Il y a abus de majorité lorsqu\'une décision est prise contrairement à l\'intérêt social, dans l\'unique dessein de favoriser les majoritaires au détriment des minoritaires. L\'abus de minorité est le blocage, par un minoritaire, d\'une opération essentielle pour la société, dans le seul but de favoriser ses propres intérêts.',
+    f: ['Notions construites par la jurisprudence', 'C. civ., art. 1833 et 1240', 'C. civ., art. 1844-10 et suivants (nullité des décisions sociales, régime réformé par l\'ordonnance du 12 mars 2025)'],
+    s: cols(['Abus de majorité', 'Décision contraire à l\'intérêt social', 'Prise pour avantager les majoritaires', 'Sanction : nullité de la décision, dommages et intérêts'], ['Abus de minorité', 'Blocage d\'une opération essentielle', 'Dans un intérêt purement personnel', 'Sanction : mandataire désigné pour voter, dommages et intérêts']) },
+  { t: 'Les conventions réglementées',
+    d: 'Contrats conclus entre la société et l\'un de ses dirigeants ou associés importants, directement ou par personne interposée. Parce qu\'ils créent un risque de conflit d\'intérêts, la loi les soumet à une procédure de contrôle par les associés. Les opérations courantes conclues à des conditions normales y échappent.',
+    f: ['C. com., art. L. 227-10 (SAS)', 'C. com., art. L. 223-19 (SARL)', 'C. com., art. L. 225-38 à L. 225-43 (SA)'],
+    s: cols(['Conventions libres', 'Opérations courantes', 'Conditions normales', 'Aucune procédure'], ['Conventions réglementées', 'Société et dirigeant ou associé', 'Rapport présenté aux associés', 'Vote des associés'], ['Conventions interdites', 'Emprunt auprès de la société', 'Découvert en compte courant', 'Caution par la société']) },
+  { t: 'L\'abus de biens sociaux',
+    d: 'Délit commis par le dirigeant qui, de mauvaise foi, fait des biens ou du crédit de la société un usage qu\'il sait contraire à l\'intérêt de celle-ci, à des fins personnelles ou pour favoriser une autre entreprise dans laquelle il est intéressé. Il est puni de cinq ans d\'emprisonnement et de 375 000 euros d\'amende.',
+    f: ['C. com., art. L. 241-3, 4° (SARL)', 'C. com., art. L. 242-6, 3° (SA)', 'C. com., art. L. 244-1 (SAS)'],
+    s: flux('Usage des biens ou du crédit de la société', 'Contraire à l\'intérêt social', 'Dans un intérêt personnel', 'De mauvaise foi', 'Délit constitué') },
+  { t: 'Le droit préférentiel de souscription',
+    d: 'Droit reconnu à chaque actionnaire de souscrire en priorité aux actions nouvelles émises lors d\'une augmentation de capital en numéraire, proportionnellement à sa participation. Il lui permet de ne pas être dilué. L\'assemblée peut le supprimer, notamment pour réserver l\'augmentation à un investisseur.',
+    f: ['C. com., art. L. 225-132', 'C. com., art. L. 225-135 (suppression) et L. 225-138 (émission réservée)'],
+    s: flux('Augmentation de capital en numéraire', 'Priorité aux actionnaires existants', 'Souscription, renonciation ou suppression par l\'assemblée', 'Entrée éventuelle d\'un nouvel investisseur') },
+  { t: 'Le bénéficiaire effectif',
+    d: 'Personne physique qui contrôle en dernier lieu la société : celle qui détient, directement ou indirectement, plus de 25 % du capital ou des droits de vote, ou qui exerce un pouvoir de contrôle par tout autre moyen. À défaut, c\'est le représentant légal. Toute société doit déclarer ses bénéficiaires effectifs au registre.',
+    f: ['C. mon. fin., art. L. 561-2-2 et R. 561-1', 'C. mon. fin., art. L. 561-45-1 et suivants (obligation de déclaration)'],
+    s: flux('Plus de 25 % du capital ou des droits de vote ?', 'Sinon : contrôle par un autre moyen ?', 'Sinon : le représentant légal', 'Déclaration au registre') },
+  { t: 'Le mandataire social',
+    d: 'Personne chargée par la loi ou les statuts de diriger et de représenter la société : président de SAS, gérant de SARL, directeur général de SA. Il n\'est pas salarié au titre de son mandat : il est nommé et révoqué par les associés, sans les protections du droit du travail. Sa nomination est publiée et figure sur l\'extrait Kbis.',
+    f: ['C. com., art. L. 227-6 (président de SAS)', 'C. com., art. L. 223-18 (gérant de SARL)', 'C. com., art. L. 225-51-1 et L. 225-56 (SA)'],
+    s: cols(['Mandataire social', 'Nommé par les associés', 'Révocable selon la loi et les statuts', 'Représente la société', 'Pas de contrat de travail au titre du mandat'], ['Salarié', 'Recruté par contrat de travail', 'Licenciement encadré', 'Lien de subordination', 'Protégé par le Code du travail']) },
+  { t: 'La société',
+    d: 'Acte, contractuel ou parfois unilatéral, par lequel une ou plusieurs personnes affectent des biens ou leur industrie à une entreprise commune, en vue de partager le bénéfice ou de profiter de l\'économie qui pourra en résulter. Les associés s\'engagent à contribuer aux pertes. Une société peut être instituée par une seule personne dans les cas prévus par la loi : SASU, EURL, société civile ou société par actions simplifiée unipersonnelle.',
+    f: ['C. civ., art. 1832 (définition)', 'C. civ., art. 1844-5 (réunion de toutes les parts en une seule main)'],
+    s: cols(['Société pluripersonnelle', 'Au moins deux associés', 'Contrat de société'], ['Société unipersonnelle', 'Un seul associé', 'Acte de volonté unilatéral', 'SASU, EURL, SCI unipersonnelle']) },
+  { t: 'La société commerciale',
+    d: 'Société qui revêt l\'une des formes que la loi déclare commerciales — société en nom collectif, SARL, société par actions (SA, SAS) — quel que soit son objet : c\'est la commercialité par la forme. Une société peut aussi être commerciale par son objet, lorsqu\'elle exerce une activité d\'achat pour revendre ou une autre activité listée par le Code de commerce. Elle relève des juridictions et registres du commerce.',
+    f: ['C. com., art. L. 210-1 (commercialité par la forme)', 'C. com., art. L. 110-1 (actes de commerce, commercialité par l\'objet)'],
+    s: cols(['Commerciale par la forme', 'SNC, SARL, SA, SAS', 'Commerciale quel que soit l\'objet'], ['Commerciale par l\'objet', 'Achat pour revendre, actes de commerce', 'La forme ne suffit pas à l\'écarter']) },
+  { t: 'La société civile',
+    d: 'Société dont l\'objet n\'est pas commercial : exploitation agricole, gestion d\'un patrimoine immobilier (SCI), exercice libéral, activité civile en général. Elle relève du droit civil plutôt que du droit commercial : immatriculée au registre du commerce et des sociétés malgré tout, mais pas de tribunal de commerce en cas de litige, et une responsabilité des associés qui n\'est jamais limitée aux apports.',
+    f: ['C. civ., art. 1845 et suivants (dispositions communes aux sociétés civiles)', 'C. civ., art. 1857 (responsabilité des associés)'],
+    s: cols(['Société civile', 'Objet non commercial', 'C. civ., art. 1845 et s.', 'Tribunal judiciaire', 'Responsabilité illimitée, non solidaire'], ['Société commerciale', 'Objet ou forme commerciale', 'C. com.', 'Tribunal de commerce', 'Responsabilité selon la forme']) },
+  { t: 'La responsabilité illimitée et la solidarité',
+    d: 'Dans les sociétés où la responsabilité des associés n\'est pas limitée aux apports, deux régimes coexistent. Dans la société civile, chaque associé ne répond des dettes sociales qu\'à proportion de sa part dans le capital : le créancier doit diviser ses poursuites entre eux. Dans la société en nom collectif, les associés sont en plus solidaires : chacun peut être poursuivi pour la totalité de la dette, à charge pour lui de se retourner ensuite contre les autres.',
+    f: ['C. civ., art. 1857 (société civile, responsabilité à proportion des parts)', 'C. com., art. L. 221-1 (SNC, responsabilité solidaire)', 'C. civ., art. 1313 et suivants (régime général de la solidarité passive)'],
+    s: cols(['Responsabilité conjointe', 'Société civile', 'Chacun répond à proportion de sa part', 'Poursuites divisées entre les associés'], ['Responsabilité solidaire', 'Société en nom collectif', 'Chacun répond de la totalité de la dette', 'Le créancier choisit qui poursuivre', 'Recours de l\'associé qui a payé']) },
+] },
+
+{ id: 'levees', t: 'Les levées de fonds', intro: 'Comment une société fait entrer de l\'argent : en capital, en titres donnant accès au capital, ou en dette.', f: [
+  { t: 'Les étapes d\'une levée de fonds',
+    d: 'Opération par laquelle une société fait entrer des investisseurs à son capital en échange d\'argent frais. Elle se déroule en plusieurs temps : un accord de principe sur les conditions, des vérifications, la négociation des contrats, puis la réalisation juridique par une augmentation de capital.',
+    f: ['Pratique contractuelle pour la lettre d\'intention et le pacte', 'C. com., art. L. 225-127 et suivants pour l\'augmentation de capital'],
+    s: flux('Lettre d\'intention', 'Audit de la société', 'Pacte d\'associés', 'Assemblée et souscription', 'Versement des fonds', 'Formalités au registre') },
+  { t: 'La valorisation pre-money et post-money',
+    d: 'La valorisation pre-money est la valeur de la société juste avant l\'entrée des investisseurs. La valorisation post-money est sa valeur juste après : on y ajoute le montant levé. C\'est le rapport entre le montant investi et la valorisation post-money qui donne la part du capital remise aux investisseurs.',
+    f: ['Aucun texte : notions de pratique financière, librement négociées entre la société et les investisseurs'],
+    s: calc(['Valorisation pre-money', '4 000 000 €'], ['+ Montant levé', '1 000 000 €'], ['= Valorisation post-money', '5 000 000 €'], ['Part des investisseurs', '1 000 000 ÷ 5 000 000 = 20 %']) },
+  { t: 'La valeur nominale',
+    d: 'Valeur de chaque action ou part sociale telle qu\'elle résulte des statuts : c\'est le capital social divisé par le nombre de titres. Elle est librement fixée et n\'a pas de lien avec la valeur réelle de la société. Elle sert de base juridique à l\'émission de nouveaux titres.',
+    f: ['C. com., art. L. 228-8', 'C. com., art. L. 210-2'],
+    s: calc(['Capital social', '10 000 €'], ['÷ Nombre d\'actions', '10 000'], ['= Valeur nominale', '1 € par action']) },
+  { t: 'La prime d\'émission',
+    d: 'Supplément de prix payé par celui qui souscrit des actions nouvelles, au-delà de leur valeur nominale. Elle compense l\'écart entre le nominal et la valeur réelle de la société, et préserve ainsi les anciens associés. Elle est inscrite dans les capitaux propres, sans augmenter le capital social.',
+    f: ['C. com., art. L. 225-128'],
+    s: calc(['Valeur nominale', '1 €'], ['+ Prime d\'émission', '9 €'], ['= Prix de souscription', '10 € par action'], ['Pour 100 000 actions émises', 'capital + 100 000 € ; prime + 900 000 €']) },
+  { t: 'Les types d\'augmentation de capital',
+    d: 'L\'augmentation de capital est l\'opération par laquelle la société accroît son capital social, en émettant de nouveaux titres ou en élevant le nominal des titres existants. Elle se distingue selon ce qui est apporté en contrepartie : de l\'argent, un bien, une créance ou des réserves.',
+    f: ['C. com., art. L. 225-127 à L. 225-129', 'C. com., art. L. 225-130 (réserves), L. 225-146 (créances), L. 225-147 (apports en nature)', 'C. com., art. L. 223-32 (SARL)'],
+    s: cols(['En numéraire', 'Apport d\'argent frais', 'Fonds déposés et attestés'], ['En nature', 'Apport d\'un bien', 'Évalué par un commissaire aux apports'], ['Par compensation de créances', 'Une dette de la société est convertie en capital'], ['Par incorporation de réserves', 'Aucun apport nouveau', 'Les réserves deviennent du capital']) },
+  { t: 'L\'augmentation de capital en numéraire, étape par étape',
+    d: 'Procédure à suivre lorsque des souscripteurs apportent de l\'argent en échange de titres nouveaux. Le capital existant doit d\'abord être intégralement libéré. À la souscription, au moins un quart du nominal et la totalité de la prime doivent être versés.',
+    f: ['C. com., art. L. 225-129 (compétence de l\'assemblée)', 'C. com., art. L. 225-131, L. 225-143, L. 225-144 et L. 225-146'],
+    s: flux('Décision des associés', 'Bulletins de souscription', 'Dépôt des fonds', 'Certificat du dépositaire', 'Mise à jour des statuts', 'Annonce légale et dépôt au guichet unique') },
+  { t: 'La dilution',
+    d: 'Réduction du pourcentage de capital détenu par un associé lorsque la société émet de nouveaux titres auxquels il ne souscrit pas. Il conserve le même nombre d\'actions, mais elles représentent une part plus petite d\'un ensemble plus grand. La dilution n\'est pas une perte de valeur si la société est mieux valorisée.',
+    f: ['Aucun texte dédié : conséquence mécanique de l\'augmentation de capital', 'Protection légale : droit préférentiel de souscription (C. com., art. L. 225-132)'],
+    s: calc(['Avant : 1 000 actions sur 10 000', '10 %'], ['Émission de 2 500 actions nouvelles', 'total : 12 500'], ['Après : 1 000 actions sur 12 500', '8 %']) },
+  { t: 'La division du nominal (split)',
+    d: 'Opération qui consiste à diviser la valeur nominale des actions pour en multiplier le nombre, sans toucher au capital social. Chaque associé garde exactement la même part du capital. Elle sert à obtenir un prix par action plus maniable avant une levée ou une attribution de bons.',
+    f: ['Modification des statuts : C. com., art. L. 225-96 (SA) et L. 227-9 (SAS)', 'C. com., art. L. 228-8'],
+    s: calc(['Avant : 1 000 actions de 10 €', 'capital 10 000 €'], ['Division du nominal par 10', '1 action devient 10 actions'], ['Après : 10 000 actions de 1 €', 'capital 10 000 €']) },
+  { t: 'Les dividendes',
+    d: 'Part du bénéfice que la société distribue à ses associés. Ils ne peuvent être versés qu\'après l\'approbation des comptes annuels et la constatation d\'un bénéfice distribuable, une fois la réserve légale dotée. Le paiement doit intervenir dans les neuf mois de la clôture de l\'exercice.',
+    f: ['C. com., art. L. 232-10 (réserve légale)', 'C. com., art. L. 232-11 et L. 232-12 (bénéfice distribuable, dividendes fictifs)', 'C. com., art. L. 232-13 (délai de paiement)'],
+    s: flux('Clôture de l\'exercice', 'Approbation des comptes', 'Dotation de la réserve légale', 'Décision de distribution', 'Paiement dans les neuf mois') },
+  { t: 'Les BSPCE',
+    d: 'Bons de souscription de parts de créateur d\'entreprise : ils donnent à leur titulaire le droit de souscrire plus tard des actions de la société à un prix fixé le jour de l\'attribution. Réservés aux jeunes sociétés par actions qui remplissent les conditions légales, ils servent à associer salariés, dirigeants et membres des organes de la société à la création de valeur.',
+    f: ['CGI, art. 163 bis G, dans sa rédaction issue de la loi de finances pour 2026 (bons attribués depuis le 1er janvier 2026)', 'C. com., art. L. 228-91 et L. 228-92'],
+    s: flux('Attribution du bon', 'Acquisition progressive des droits', 'Exercice au prix fixé au départ', 'Détention d\'actions', 'Cession avec plus-value') },
+  { t: 'Les BSA',
+    d: 'Bons de souscription d\'actions : valeurs mobilières qui donnent le droit, et non l\'obligation, de souscrire des actions à un prix et pendant une période déterminés à l\'avance. À la différence des BSPCE, ils peuvent être attribués à toute personne, y compris un investisseur ou un conseil, et sont en principe payants.',
+    f: ['C. com., art. L. 228-91 et suivants'],
+    s: cols(['BSA', 'Ouverts à tout bénéficiaire', 'Souscrits moyennant un prix', 'Toute société par actions'], ['BSPCE', 'Salariés, dirigeants, membres des organes', 'Attribués gratuitement', 'Sociétés éligibles uniquement', 'Régime fiscal spécifique']) },
+  { t: 'Le BSA AIR',
+    d: 'Accord d\'investissement rapide : l\'investisseur verse les fonds immédiatement, sans que la valorisation de la société soit fixée. Son bon se convertira en actions lors de la prochaine levée de fonds, au prix de celle-ci diminué d\'une décote, et souvent dans la limite d\'une valorisation plafond.',
+    f: ['Instrument issu de la pratique, émis sur le fondement des articles L. 228-91 et suivants du Code de commerce'],
+    s: flux('Versement des fonds aujourd\'hui', 'Valorisation non fixée', 'Levée de fonds suivante', 'Conversion avec décote ou plafond', 'Actions') },
+  { t: 'Les obligations convertibles',
+    d: 'Titres de créance émis par la société : l\'investisseur lui prête de l\'argent, rémunéré par un intérêt, avec la faculté de convertir sa créance en actions selon des conditions fixées à l\'émission. À l\'échéance, il choisit donc entre être remboursé ou devenir associé.',
+    f: ['C. com., art. L. 228-91 et suivants', 'C. com., art. L. 228-38 et suivants (régime général des obligations)'],
+    s: flux('Prêt à la société', 'Intérêts versés', 'Échéance ou événement prévu', 'Remboursement ou conversion en actions') },
+  { t: 'La dette',
+    d: 'Financement que la société devra rembourser, avec intérêts, sans céder de capital : emprunt bancaire, obligations, compte courant d\'associé, prêt d\'honneur. Le prêteur ne devient pas associé et ne vote pas. La dette ne dilue personne, mais elle pèse sur la trésorerie.',
+    f: ['C. civ., art. 1892 et suivants (prêt)', 'C. com., art. L. 228-38 et suivants (obligations)', 'C. mon. fin., art. L. 312-2 (compte courant d\'associé)'],
+    s: cols(['Financement en capital', 'L\'investisseur devient associé', 'Pas de remboursement', 'Dilution des fondateurs', 'Rémunéré par la plus-value'], ['Financement en dette', 'Le prêteur reste un créancier', 'Remboursement à l\'échéance', 'Aucune dilution', 'Rémunéré par les intérêts']) },
+  { t: 'Les actions de préférence',
+    d: 'Actions assorties de droits particuliers, différents de ceux des actions ordinaires : dividende prioritaire, droit de vote renforcé ou supprimé, droit d\'information, priorité en cas de cession de la société. Elles sont la traduction, dans les statuts, des avantages négociés par les investisseurs.',
+    f: ['C. com., art. L. 228-11 et suivants'],
+    s: cols(['Actions ordinaires', 'Une action, une voix', 'Dividende proportionnel', 'Droits prévus par la loi'], ['Actions de préférence', 'Droits financiers particuliers', 'Droits politiques particuliers', 'Définis par les statuts']) },
+  { t: 'Les types de levée de fonds (bridge, séries A, B, C…)',
+    d: 'Les levées de fonds se succèdent par tours, dont le nom indique le stade de maturité de la société plutôt qu\'une qualification juridique précise. L\'amorçage (seed) réunit les tout premiers financements, souvent auprès des fondateurs, de leurs proches ou de business angels. Un bridge est un financement relais, plus rapide à mettre en place, destiné à faire patienter la société jusqu\'au tour suivant. Les séries A, B, C, etc. désignent les tours menés par des investisseurs professionnels, de montants et de valorisations en principe croissants.',
+    f: ['Aucun texte : vocabulaire de la pratique du capital-investissement', 'Chaque tour reste juridiquement une augmentation de capital ou une émission de titres de créance (C. com., art. L. 225-127 et suivants ; L. 228-91 et suivants)'],
+    s: frise(['Amorçage (seed)', 'fondateurs, proches, business angels'], ['Bridge', 'financement relais avant le tour suivant'], ['Série A', 'premier tour mené par des investisseurs professionnels'], ['Séries B, C…', 'tours suivants, montants et valorisation croissants']) },
+  { t: 'La term sheet (lettre d\'intention)',
+    d: 'Document par lequel un investisseur formalise les conditions auxquelles il envisage d\'investir : montant, valorisation, calendrier, principales clauses du futur pacte d\'associés. Elle n\'engage en principe pas à investir, à l\'exception des clauses qui le prévoient expressément — exclusivité, confidentialité — et sert de base à la négociation, puis aux audits.',
+    f: ['Aucun texte dédié : acte de pratique contractuelle', 'C. civ., art. 1112 (rupture des négociations) et 1102, 1103 (liberté et force obligatoire des clauses expressément engageantes)'],
+    s: flux('Négociation des grandes lignes', 'Signature de la term sheet', 'Audits (due diligence)', 'Rédaction des actes définitifs', 'Pacte d\'associés et augmentation de capital') },
+  { t: 'Le bulletin de souscription',
+    d: 'Acte par lequel une personne déclare souscrire à des actions ou parts nouvelles émises lors d\'une augmentation de capital, et s\'engage à en verser le prix. Il mentionne le nombre de titres souscrits, leur prix et la somme versée ; il doit être accompagné du versement des fonds correspondants, faute de quoi la souscription est nulle.',
+    f: ['C. com., art. L. 225-143 (société par actions)', 'C. com., art. R. 223-5 (SARL, par renvoi aux règles de la société par actions)'],
+    s: flux('Décision d\'augmentation de capital', 'Signature du bulletin de souscription', 'Versement des fonds souscrits', 'Certificat du dépositaire', 'Réalisation de l\'augmentation de capital') },
+] },
+
+{ id: 'pactes', t: 'Les pactes d\'associés', intro: 'Les clauses qui organisent les relations entre associés : qui peut entrer, qui peut sortir, à quel prix, et qui décide.', f: [
+  { t: 'Le pacte d\'associés',
+    d: 'Contrat conclu entre tout ou partie des associés, en complément des statuts, pour organiser leurs relations : gouvernance, transfert des titres, sortie. Il est confidentiel et ne lie que ses signataires, alors que les statuts sont publics et s\'imposent à tous les associés.',
+    f: ['C. civ., art. 1101, 1103 et 1104', 'C. civ., art. 1210 à 1212 (durée des engagements)'],
+    s: cols(['Statuts', 'Publics, déposés au registre', 'S\'imposent à tous les associés', 'Modifiés à la majorité prévue', 'Violation : nullité possible'], ['Pacte d\'associés', 'Confidentiel', 'Ne lie que les signataires', 'Modifié à l\'unanimité des signataires', 'Violation : dommages et intérêts, exécution forcée']) },
+  { t: 'La clause d\'agrément',
+    d: 'Clause qui soumet la cession de titres à l\'accord préalable de la société ou des associés. Elle permet de contrôler l\'entrée de nouveaux associés. En cas de refus, le cédant ne reste pas prisonnier : ses titres doivent être rachetés, par les associés, un tiers ou la société.',
+    f: ['C. com., art. L. 227-14 (SAS)', 'C. com., art. L. 228-23 et L. 228-24 (SA)', 'C. com., art. L. 223-14 (SARL)'],
+    s: flux('Projet de cession notifié', 'Décision de la société', 'Accord : cession libre', 'Refus : rachat des titres') },
+  { t: 'La clause de préemption',
+    d: 'Clause qui oblige l\'associé souhaitant vendre ses titres à les proposer d\'abord aux autres associés, aux conditions offertes par l\'acquéreur pressenti. Elle évite l\'arrivée d\'un tiers et permet aux associés en place de se renforcer. À défaut d\'exercice, la cession au tiers redevient possible.',
+    f: ['C. civ., art. 1123 (pacte de préférence)', 'C. com., art. L. 227-15 (nullité des cessions contraires aux statuts de SAS)'],
+    s: flux('Offre d\'un tiers', 'Notification aux associés', 'Délai d\'exercice', 'Rachat par les associés', 'À défaut : cession au tiers') },
+  { t: 'La clause d\'inaliénabilité',
+    d: 'Clause qui interdit à un associé de céder ses titres pendant une durée déterminée. Elle garantit la stabilité de l\'actionnariat et l\'engagement des fondateurs après une levée de fonds. Dans les statuts d\'une SAS, sa durée ne peut pas dépasser dix ans.',
+    f: ['C. com., art. L. 227-13 (SAS, dix ans au plus)', 'C. com., art. L. 227-19 (clause adoptée à l\'unanimité des associés)', 'C. civ., art. 900-1 (par analogie : intérêt sérieux et légitime, durée limitée)'],
+    s: frise(['Signature', 'début du blocage'], ['Période d\'inaliénabilité', 'aucune cession possible'], ['Terme', 'dix ans au plus dans les statuts de SAS'], ['Après', 'cession libre, sous réserve des autres clauses']) },
+  { t: 'La clause d\'exclusion',
+    d: 'Clause qui permet de contraindre un associé à céder ses titres lorsque survient un événement défini à l\'avance : manquement grave, changement de contrôle, perte d\'une qualité. Elle doit préciser les motifs, l\'organe qui décide, la procédure et le mode de fixation du prix.',
+    f: ['C. com., art. L. 227-16 (SAS)', 'C. com., art. L. 227-19 (clause adoptée par décision collective, sans unanimité obligatoire depuis 2019)', 'C. civ., art. 1843-4 (prix fixé par expert en cas de désaccord)'],
+    s: flux('Événement prévu par la clause', 'Associé entendu', 'Décision d\'exclusion', 'Rachat forcé des titres', 'Paiement du prix') },
+  { t: 'La clause de sortie conjointe (tag-along)',
+    d: 'Clause qui permet aux minoritaires de vendre leurs titres en même temps que le majoritaire, au même acquéreur et aux mêmes conditions. Elle les protège contre le risque de rester seuls face à un nouvel actionnaire de contrôle qu\'ils n\'ont pas choisi.',
+    f: [LIB],
+    s: flux('Le majoritaire trouve un acquéreur', 'Information des minoritaires', 'Ils choisissent de suivre', 'Cession de tous aux mêmes conditions') },
+  { t: 'La clause d\'entraînement (drag-along)',
+    d: 'Clause qui permet aux associés majoritaires, lorsqu\'ils reçoivent une offre portant sur la totalité du capital, d\'obliger les minoritaires à vendre leurs titres aux mêmes conditions. Elle garantit à l\'acquéreur de pouvoir acheter 100 % de la société.',
+    f: [LIB, 'Mise en œuvre par une promesse unilatérale de vente (C. civ., art. 1124)'],
+    s: flux('Offre sur 100 % du capital', 'Acceptation par la majorité prévue', 'Les minoritaires sont tenus de vendre', 'Cession de tous aux mêmes conditions') },
+  { t: 'Les clauses de good leaver et bad leaver',
+    d: 'Clauses qui organisent le rachat des titres d\'un fondateur ou d\'un dirigeant lorsqu\'il quitte la société. Le prix dépend des circonstances du départ : sans décote s\'il part dans des conditions jugées légitimes, avec une décote s\'il part trop tôt ou pour faute.',
+    f: ['C. civ., art. 1124 (promesse unilatérale de vente)', 'C. civ., art. 1844-1 (prohibition des clauses léonines)', 'C. civ., art. 1591 (prix déterminé ou déterminable)'],
+    s: cols(['Good leaver', 'Décès, invalidité, révocation sans faute', 'Départ après la période convenue', 'Rachat à la valeur de marché'], ['Bad leaver', 'Démission anticipée', 'Faute grave ou lourde', 'Rachat avec décote']) },
+  { t: 'La clause de non-concurrence',
+    d: 'Clause par laquelle un associé s\'interdit d\'exercer une activité concurrente de celle de la société. Pour être valable, elle doit être limitée dans le temps et dans l\'espace, et proportionnée aux intérêts légitimes à protéger. Si l\'associé est aussi salarié, une contrepartie financière est exigée.',
+    f: ['Conditions de validité fixées par la jurisprudence, dont la contrepartie financière pour l\'associé salarié', 'C. civ., art. 1102 et 1103'],
+    s: flux('Limitée dans le temps', 'Limitée dans l\'espace', 'Proportionnée à l\'intérêt protégé', 'Contrepartie si l\'associé est salarié', 'Clause valable') },
+  { t: 'La clause anti-dilution (ratchet)',
+    d: 'Clause qui protège un investisseur si la société lève ensuite des fonds à une valorisation inférieure à celle de son entrée. Il reçoit alors des actions supplémentaires, à un prix symbolique, pour ramener son prix de revient au niveau du nouveau tour, en tout ou partie.',
+    f: [LIB, 'Mise en œuvre par des BSA ou des actions de préférence (C. com., art. L. 228-91 et L. 228-11)'],
+    s: flux('Entrée à 10 € par action', 'Nouveau tour à 5 € par action', 'Déclenchement de la clause', 'Actions supplémentaires pour l\'investisseur', 'Prix de revient abaissé') },
+  { t: 'La liquidation préférentielle',
+    d: 'Clause qui organise la répartition du prix en cas de vente ou de liquidation de la société. Les investisseurs récupèrent en priorité tout ou partie de leur mise, avant que le solde ne soit partagé entre tous les associés. Elle protège l\'investisseur si la société est vendue moins cher que prévu.',
+    f: [LIB, 'Limite : C. civ., art. 1844-1 (prohibition des clauses léonines)', 'Traduction statutaire possible par des actions de préférence (C. com., art. L. 228-11)'],
+    s: calc(['Prix de vente de la société', '3 000 000 €'], ['Priorité des investisseurs (mise récupérée)', '1 000 000 €'], ['Solde partagé entre tous au prorata', '2 000 000 €']) },
+  { t: 'La clause d\'impasse (buy or sell)',
+    d: 'Clause destinée à résoudre un blocage entre associés. L\'un propose à l\'autre de lui racheter ses titres à un prix donné ; celui qui reçoit l\'offre doit soit l\'accepter, soit racheter lui-même les titres de l\'offrant au même prix. Le mécanisme incite à proposer un prix juste.',
+    f: [LIB, 'Promesses croisées : C. civ., art. 1124'],
+    s: flux('Blocage persistant', 'A propose un prix à B', 'B vend à ce prix', 'ou B rachète A au même prix', 'Un seul associé reste') },
+  { t: 'Les clauses de gouvernance',
+    d: 'Clauses qui répartissent le pouvoir entre associés au-delà de ce que prévoient les statuts : composition d\'un comité ou d\'un conseil, liste des décisions importantes soumises à l\'accord préalable des investisseurs, engagements de vote. Elles donnent un droit de regard aux minoritaires sans leur confier la gestion.',
+    f: ['C. com., art. L. 227-5 (liberté statutaire dans la SAS)', 'Validité des conventions de vote admise par la jurisprudence, sous réserve de l\'intérêt social'],
+    s: cols(['Gestion courante', 'Décidée par le dirigeant', 'Aucun accord préalable'], ['Décisions importantes', 'Budget, emprunts, recrutements clés', 'Accord préalable du comité'], ['Décisions structurantes', 'Cession, fusion, levée de fonds', 'Majorité renforcée des associés']) },
+  { t: 'Le droit d\'information renforcé',
+    d: 'Clause par laquelle la société s\'engage à transmettre aux investisseurs, à échéances régulières, des informations plus complètes que celles prévues par la loi : comptes intermédiaires, budget, indicateurs d\'activité. Elle est souvent complétée par un droit d\'audit.',
+    f: [LIB, 'Socle légal : C. com., art. L. 225-115 et suivants (SA) ; statuts pour la SAS'],
+    s: frise(['Chaque mois', 'indicateurs d\'activité et trésorerie'], ['Chaque trimestre', 'comptes intermédiaires'], ['Chaque année', 'budget et comptes annuels'], ['À tout moment', 'événement significatif']) },
+  { t: 'La durée et la sanction du pacte',
+    d: 'Un pacte doit être conclu pour une durée déterminée : à défaut, chaque signataire peut y mettre fin à tout moment, moyennant un préavis raisonnable. En cas de violation, la partie lésée peut demander des dommages et intérêts et, lorsque c\'est possible, l\'exécution forcée de l\'engagement.',
+    f: ['C. civ., art. 1210 à 1212 (durée)', 'C. civ., art. 1217, 1221 et 1231-1 (sanctions de l\'inexécution)'],
+    s: cols(['Durée déterminée', 'Le pacte s\'impose jusqu\'au terme', 'Pas de sortie unilatérale'], ['Durée indéterminée', 'Résiliable à tout moment', 'Préavis raisonnable'], ['En cas de violation', 'Dommages et intérêts', 'Exécution forcée', 'Clause pénale si prévue']) },
+] },
+
+{ id: 'bourse', t: 'Le droit boursier', intro: 'Quelques notions pour comprendre les règles propres aux sociétés dont les titres sont cotés.', f: [
+  { t: 'L\'Autorité des marchés financiers (AMF)',
+    d: 'Autorité publique indépendante chargée de veiller à la protection de l\'épargne investie en produits financiers, à l\'information des investisseurs et au bon fonctionnement des marchés. Elle édicte des règles, contrôle les acteurs et peut prononcer des sanctions.',
+    f: ['C. mon. fin., art. L. 621-1 et suivants'],
+    s: cols(['Réglementer', 'Règlement général', 'Doctrine et recommandations'], ['Autoriser et contrôler', 'Approbation des prospectus', 'Surveillance des marchés'], ['Sanctionner', 'Enquêtes', 'Commission des sanctions']) },
+  { t: 'Marché réglementé et marché de croissance',
+    d: 'Un marché réglementé est un système de négociation de titres soumis aux exigences les plus strictes, comme Euronext Paris. Les systèmes multilatéraux de négociation, comme Euronext Growth, obéissent à des règles allégées, pensées pour les entreprises de taille plus modeste.',
+    f: ['C. mon. fin., art. L. 421-1 (marché réglementé)', 'C. mon. fin., art. L. 424-1 (système multilatéral de négociation)'],
+    s: cols(['Marché réglementé', 'Euronext Paris', 'Obligations d\'information les plus complètes', 'Grandes capitalisations'], ['Système multilatéral de négociation', 'Euronext Growth', 'Obligations allégées', 'Petites et moyennes capitalisations']) },
+  { t: 'L\'offre au public de titres',
+    d: 'Communication adressée à des personnes, sous quelque forme que ce soit, présentant une information suffisante sur des titres pour leur permettre de décider d\'y souscrire. Elle impose en principe la publication d\'un prospectus approuvé par l\'AMF, sauf dans les cas de dispense prévus par les textes.',
+    f: ['Règlement (UE) 2017/1129, dit « Prospectus », art. 1er à 3, modifié par le règlement (UE) 2024/2809, dit « Listing Act »', 'C. mon. fin., art. L. 411-1, L. 411-2 et L. 412-1'],
+    s: cols(['Avec prospectus', 'Offre ouverte à tous', 'Document approuvé par l\'AMF'], ['Sans prospectus', 'Investisseurs qualifiés', 'Cercle restreint d\'investisseurs', 'Offre inférieure à 12 millions d\'euros sur douze mois']) },
+  { t: 'L\'introduction en bourse',
+    d: 'Opération par laquelle une société fait admettre ses titres à la négociation sur un marché, pour la première fois. Elle lui donne accès à un large public d\'investisseurs, en contrepartie d\'obligations de transparence permanentes. Elle suppose en principe un prospectus approuvé par l\'AMF.',
+    f: ['Règlement (UE) 2017/1129', 'C. mon. fin., art. L. 412-1', 'Règles du marché concerné'],
+    s: flux('Préparation et audit', 'Rédaction du prospectus', 'Approbation de l\'AMF', 'Placement des titres', 'Première cotation') },
+  { t: 'L\'information privilégiée',
+    d: 'Information précise, non publique, qui concerne une société cotée et qui, si elle était connue, serait susceptible d\'influencer de façon sensible le cours de ses titres. La société doit la publier dès que possible ; depuis juin 2026, les étapes intermédiaires d\'un processus en plusieurs étapes n\'ont plus à l\'être. Celui qui la détient ne peut ni l\'utiliser pour acheter ou vendre, ni la communiquer.',
+    f: ['Règlement (UE) n° 596/2014, dit « Abus de marché », art. 7, 14 et 17, modifié par le règlement (UE) 2024/2809', 'C. mon. fin., art. L. 465-1 (délit d\'initié)'],
+    s: flux('Information précise', 'Non publique', 'Influence sensible sur le cours', 'Interdiction d\'en faire usage', 'Publication dès que possible') },
+  { t: 'Les franchissements de seuils',
+    d: 'Obligation, pour toute personne qui vient à détenir plus d\'une certaine fraction du capital ou des droits de vote d\'une société cotée, d\'en informer la société et l\'AMF dans les quatre jours de bourse. Elle assure la transparence de l\'actionnariat. À défaut, les actions qui dépassent le seuil sont privées de droit de vote.',
+    f: ['C. com., art. L. 233-7', 'C. com., art. L. 233-14 (sanction)'],
+    s: frise(['5 %', ''], ['10 %', ''], ['15 %', ''], ['20 %', ''], ['25 %', ''], ['30 %', ''], ['1/3', ''], ['50 %', ''], ['2/3', ''], ['90 %', ''], ['95 %', '']) },
+  { t: 'L\'action de concert',
+    d: 'Situation de personnes qui ont conclu un accord en vue d\'acquérir, de céder ou d\'exercer des droits de vote pour mettre en œuvre une politique commune vis-à-vis de la société, ou pour en obtenir le contrôle. Leurs participations sont additionnées pour le calcul des seuils.',
+    f: ['C. com., art. L. 233-10'],
+    s: flux('Un accord entre actionnaires', 'Une politique commune ou une prise de contrôle', 'Participations additionnées', 'Obligations déclenchées ensemble') },
+  { t: 'L\'offre publique obligatoire',
+    d: 'Obligation, pour celui qui vient à détenir plus de 30 % du capital ou des droits de vote d\'une société cotée, de proposer à tous les autres actionnaires de racheter leurs titres. Elle garantit aux minoritaires une possibilité de sortie lorsque le contrôle change de mains.',
+    f: ['C. mon. fin., art. L. 433-3', 'Règlement général de l\'AMF, art. 234-2', 'C. mon. fin., art. L. 433-4 (retrait obligatoire)'],
+    s: flux('Franchissement du seuil de 30 %', 'Dépôt d\'un projet d\'offre', 'Examen par l\'AMF', 'Offre ouverte à tous les actionnaires', 'Au-delà de 90 % : retrait obligatoire possible') },
+  { t: 'Le délit d\'initié',
+    d: 'Délit commis par celui qui, détenant une information privilégiée, l\'utilise en acquérant ou en cédant, pour son compte ou pour celui d\'autrui, les titres auxquels elle se rapporte, ou qui la communique à un tiers en dehors du cadre normal de son travail ou de sa fonction. Il est puni de cinq ans d\'emprisonnement et de 100 millions d\'euros d\'amende, ce montant pouvant être porté au décuple de l\'avantage retiré ; l\'AMF peut en parallèle prononcer une sanction administrative pour les mêmes faits.',
+    f: ['C. mon. fin., art. L. 465-1 (délit pénal)', 'Règlement (UE) n° 596/2014, art. 8 et 14 (interdiction, sanction administrative par l\'AMF)'],
+    s: flux('Détention d\'une information privilégiée', 'Utilisation : achat ou vente de titres', 'ou communication à un tiers hors du cadre normal', 'Délit constitué') },
+  { t: 'Le document d\'enregistrement universel (DEU)',
+    d: 'Document par lequel une société cotée, ou candidate à la cotation, décrit chaque année son organisation, son activité, sa situation financière, ses résultats et ses perspectives — sans mention du prix ni du nombre des titres offerts. Une fois déposé, et approuvé par l\'AMF pour certains émetteurs, il peut être complété d\'une simple note relative aux titres et d\'un résumé pour constituer un prospectus complet, ce qui accélère les opérations ultérieures.',
+    f: ['Règlement (UE) 2017/1129, dit « Prospectus », art. 9, modifié par le règlement (UE) 2024/2809', 'Règlement délégué (UE) 2019/980, annexes 1 et 2'],
+    s: flux('Dépôt annuel auprès de l\'AMF', 'Approbation ou simple dépôt selon l\'émetteur', 'Besoin d\'une opération sur titres', 'Note relative aux titres et résumé', 'Prospectus complet en quelques jours') },
+] },
+];
+
+
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const slug = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  const schema = (s) => {
+    if (s.k === 'flux') return '<ol class="sch-flux">' + s.e.map((e, i) => `<li><span class="boite">${esc(e)}</span>${i < s.e.length - 1 ? '<span class="fleche" aria-hidden="true">→</span>' : ''}</li>`).join('') + '</ol>';
+    if (s.k === 'cols') return '<div class="sch-cols">' + s.c.map((c) => `<div class="sch-col"><b>${esc(c.t)}</b><ul>${c.l.map((l) => `<li>${esc(l)}</li>`).join('')}</ul></div>`).join('') + '</div>';
+    if (s.k === 'calc') return '<table class="sch-calc"><tbody>' + s.l.map(([a, b]) => `<tr><td>${esc(a)}</td><td>${esc(b)}</td></tr>`).join('') + '</tbody></table>';
+    return '<ol class="sch-frise">' + s.p.map(([a, b]) => `<li><b>${esc(a)}</b>${esc(b)}</li>`).join('') + '</ol>';
+  };
+  document.getElementById('themes').innerHTML = THEMES.map((t) => `<a href="#${t.id}">${esc(t.t)} <span>${t.f.length}</span></a>`).join('');
+  document.getElementById('fiches').innerHTML = THEMES.map((t) => `<section class="res-theme" id="${t.id}"><h2>${esc(t.t)}</h2><p>${esc(t.intro)}</p>` + t.f.map((f) => `<details class="rfiche" id="${slug(f.t)}" data-texte="${esc((f.t + ' ' + f.d).toLowerCase())}"><summary>${esc(f.t)}</summary><div class="rfiche-corps"><p class="rfiche-etq">Définition</p><p class="rfiche-def">${esc(f.d)}</p><p class="rfiche-etq">Fondement juridique</p><ul class="rfiche-fond">${f.f.map((x) => `<li>${esc(x)}</li>`).join('')}</ul><p class="rfiche-etq">En schéma</p><div class="sch">${schema(f.s)}</div></div></details>`).join('') + '</section>').join('');
+
+  const ouvrirCible = () => { const el = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1))); if (el && el.tagName === 'DETAILS') { el.open = true; el.scrollIntoView(); } };
+  ouvrirCible(); window.addEventListener('hashchange', ouvrirCible);
+  if (!location.hash) document.querySelector('.rfiche').open = true;
+
+  const sansAccent = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const champ = document.getElementById('recherche');
+  const filtrer = () => {
+    const q = sansAccent(champ.value.trim()); let n = 0;
+    document.querySelectorAll('.res-theme').forEach((th) => {
+      let vus = 0;
+      th.querySelectorAll('.rfiche').forEach((f) => { const ok = !q || sansAccent(f.dataset.texte).includes(q); f.hidden = !ok; if (ok) vus++; });
+      th.hidden = !vus; n += vus;
+    });
+    document.getElementById('vide').hidden = n > 0;
+  };
+  champ.addEventListener('input', filtrer); filtrer();
+
+  /* Onglets : notions / formes juridiques */
+  const pNotions = document.getElementById('panneau-notions'), pFormes = document.getElementById('formes');
+  const bNotions = document.getElementById('onglet-notions'), bFormes = document.getElementById('onglet-formes');
+  const zoneRecherche = champ_zone();
+  function champ_zone() { return document.getElementById('recherche').parentElement; }
+  const afficher = (formes) => {
+    pNotions.hidden = formes; pFormes.hidden = !formes;
+    bNotions.setAttribute('aria-selected', String(!formes)); bFormes.setAttribute('aria-selected', String(formes));
+    document.getElementById('recherche').hidden = formes;
+    document.querySelector('label[for="recherche"]').hidden = formes;
+  };
+  bNotions.addEventListener('click', () => { history.replaceState(null, '', location.pathname); afficher(false); });
+  bFormes.addEventListener('click', () => { history.replaceState(null, '', '#formes'); afficher(true); });
+  const selonHash = () => { if (location.hash === '#formes') afficher(true); };
+  selonHash(); window.addEventListener('hashchange', () => { selonHash(); });
+
+  const FORMES = {
+    SAS: { nom: 'Société par actions simplifiée', c: ['Au moins deux associés, personnes physiques ou morales', 'Capital librement fixé par les statuts, divisé en actions', 'Responsabilité limitée aux apports', 'Un président obligatoire, les autres organes sont libres', 'Président assimilé salarié s\'il est rémunéré', 'Impôt sur les sociétés, option temporaire pour l\'impôt sur le revenu sous conditions'], a: ['Grande liberté dans la rédaction des statuts', 'Adaptée à l\'entrée d\'investisseurs : actions de préférence, BSA, BSPCE', 'Cession d\'actions simple et peu taxée', 'Dividendes non soumis aux cotisations sociales', 'Protection sociale du régime général pour le président'], i: ['Statuts à rédiger avec soin : la loi encadre peu', 'Charges sociales élevées sur la rémunération du président', 'Pas d\'assurance chômage au titre du mandat', 'Ne peut pas être cotée sur un marché réglementé'] },
+    SASU: { nom: 'Société par actions simplifiée unipersonnelle', c: ['Un seul associé, personne physique ou morale', 'Capital librement fixé, divisé en actions', 'Responsabilité limitée aux apports', 'Un président, qui peut être l\'associé unique', 'Président assimilé salarié s\'il est rémunéré', 'Impôt sur les sociétés, option temporaire pour l\'impôt sur le revenu sous conditions'], a: ['Fonctionnement allégé : décisions de l\'associé unique consignées dans un registre', 'Devient une SAS sans transformation dès l\'arrivée d\'un associé', 'Dividendes non soumis aux cotisations sociales', 'Patrimoine personnel séparé de celui de la société'], i: ['Charges sociales élevées sur la rémunération du président', 'Aucune protection sociale sans rémunération', 'Pas d\'assurance chômage au titre du mandat', 'Comptabilité complète et comptes annuels à établir'] },
+    SARL: { nom: 'Société à responsabilité limitée', c: ['De deux à cent associés', 'Capital librement fixé, divisé en parts sociales', 'Responsabilité limitée aux apports', 'Un ou plusieurs gérants, obligatoirement personnes physiques', 'Gérant majoritaire : travailleur non salarié ; minoritaire ou égalitaire : assimilé salarié', 'Impôt sur les sociétés, option pour l\'impôt sur le revenu notamment pour la SARL de famille'], a: ['Cadre légal détaillé et sécurisant', 'Cotisations sociales plus faibles pour le gérant majoritaire', 'Entrée de tiers contrôlée par l\'agrément légal', 'Statut de conjoint collaborateur possible'], i: ['Peu de liberté dans l\'organisation', 'Cession de parts plus lourde et plus taxée que celle d\'actions', 'Dividendes du gérant majoritaire en partie soumis aux cotisations sociales', 'Peu adaptée aux investisseurs : ni BSPCE, ni actions de préférence'] },
+    EURL: { nom: 'Entreprise unipersonnelle à responsabilité limitée', c: ['Un seul associé, personne physique ou morale', 'Capital librement fixé, divisé en parts sociales', 'Responsabilité limitée aux apports', 'Un gérant, obligatoirement personne physique', 'Gérant associé unique : travailleur non salarié', 'Impôt sur le revenu si l\'associé est une personne physique, avec option pour l\'impôt sur les sociétés'], a: ['Cotisations sociales plus faibles que dans une SASU', 'Choix entre impôt sur le revenu et impôt sur les sociétés', 'Cadre légal simple et balisé', 'Devient une SARL dès l\'arrivée d\'un associé'], i: ['Protection sociale moins étendue que celle du régime général', 'À l\'impôt sur les sociétés, dividendes en partie soumis aux cotisations sociales', 'Peu attractive pour un investisseur', 'Plus de formalités qu\'une entreprise individuelle'] },
+    SCI: { nom: 'Société civile immobilière', c: ['Au moins deux associés', 'Objet civil : détenir et gérer des biens immobiliers', 'Aucun capital minimum', 'Associés tenus des dettes sans limite, à proportion de leurs parts', 'Un ou plusieurs gérants', 'Impôt sur le revenu au niveau des associés, option possible pour l\'impôt sur les sociétés'], a: ['Facilite la transmission progressive du patrimoine', 'Évite les blocages de l\'indivision', 'Statuts très libres : pouvoirs du gérant, entrée des associés', 'Sépare l\'immobilier de l\'activité professionnelle'], i: ['Responsabilité indéfinie des associés', 'Activité commerciale interdite, dont l\'achat pour revendre', 'Comptabilité et assemblée annuelle à tenir', 'Cession de parts plus taxée qu\'une cession d\'actions'] },
+    SA: { nom: 'Société anonyme', c: ['Au moins deux actionnaires, sept si la société est cotée', 'Capital minimum de 37 000 euros', 'Responsabilité limitée aux apports', 'Conseil d\'administration et directeur général, ou directoire et conseil de surveillance', 'Commissaire aux comptes selon les seuils légaux', 'Impôt sur les sociétés'], a: ['Peut être cotée et faire appel au public', 'Gouvernance qui sépare direction et contrôle', 'Image solide auprès des banques et partenaires', 'Actions librement cessibles en principe'], i: ['Fonctionnement lourd et coûteux', 'Capital minimum à réunir', 'Règles impératives, peu de liberté statutaire', 'Inadaptée aux petites structures'] },
+  };
+  const detail = document.getElementById('forme-detail');
+  const liste = (t, l) => `<div class="pub-forme-detail-col"><h4>${t}</h4><ul>${l.map((x) => `<li>${x}</li>`).join('')}</ul></div>`;
+  document.querySelectorAll('button.pub-forme').forEach((b) => b.addEventListener('click', () => {
+    const ouvert = b.getAttribute('aria-expanded') === 'true';
+    document.querySelectorAll('button.pub-forme').forEach((x) => x.setAttribute('aria-expanded', 'false'));
+    if (ouvert) { detail.hidden = true; return; }
+    const f = FORMES[b.dataset.forme];
+    b.setAttribute('aria-expanded', 'true');
+    detail.innerHTML = `<div class="pub-forme-detail-tete"><h3>${b.dataset.forme}</h3><span>${f.nom}</span></div><div class="pub-forme-detail-cols">${liste('Caractéristiques', f.c)}${liste('Avantages', f.a)}${liste('Inconvénients', f.i)}</div><p class="pub-forme-detail-note">Information générale : le bon choix dépend de votre projet, de vos associés et de votre situation personnelle.</p>`;
+    detail.hidden = false;
+    detail.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }));
+</script>
+<script src="/assets/entete.js" defer></script>
+<script src="/assets/menu-mobile.js" defer></script>
+</body>
+</html>

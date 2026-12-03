@@ -17,7 +17,7 @@ import { lister, airtableConfigure, TABLES } from './lib/airtable.js';
 import { smtpConfigure } from './lib/smtp.js';
 import { rneConfigure } from './lib/siren.js';
 import { webhookConfigure } from './lib/webhook.js';
-import { gerer, json, secretSession } from './lib/auth.js';
+import { gerer, json, secretSession, exigerSession } from './lib/auth.js';
 
 export default gerer(async (request) => {
   const url = new URL(request.url);
@@ -32,7 +32,7 @@ export default gerer(async (request) => {
   };
 
   let airtableJoignable = null;
-  if (url.searchParams.get('profond') && verifications.airtable) {
+  if (url.searchParams.get('profond') && verifications.airtable && (await exigerSession(request, ['admin']).then(() => true, () => false))) {
     try {
       await lister(TABLES.utilisateurs(), { formule: 'TRUE()', maxRecords: 1 });
       airtableJoignable = true;
@@ -44,6 +44,10 @@ export default gerer(async (request) => {
   // Obligatoires au fonctionnement minimal (connexion + base) : sans elles,
   // le portail n'est pas utilisable, même si les e-mails ou l'INPI manquent.
   const ok = verifications.session && verifications.airtable && airtableJoignable !== false;
+  // Sans session administrateur : seulement « ok », jamais le détail de la configuration.
+  let admin = false;
+  try { admin = (await exigerSession(request, ['admin'])).role === 'admin'; } catch (e) { admin = false; }
+  if (!admin) return json({ ok });
 
   return json({
     ok,

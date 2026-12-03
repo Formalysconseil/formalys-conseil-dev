@@ -205,6 +205,23 @@ async function changerMotDePasse(request) {
   return ouvrirSession(u, versionMotDePasse(hash));
 }
 
+/* POST /api/profil { prenom, nom, fonction } — l'administrateur renseigne son
+   nom d'affichage. L'identifiant de connexion ne change jamais. */
+async function modifierProfil(request) {
+  const u = await exigerSession(request, ['admin']);
+  const c = await lireCorps(request);
+  const net = (v, max) => String(v == null ? '' : v).replace(/\s+/g, ' ').trim().slice(0, max);
+  const prenom = net(c.prenom, 60), nom = net(c.nom, 60), fonction = net(c.fonction, 80);
+  if (!prenom) throw new ErreurHttp(400, 'prenom', 'Indiquez votre prénom.');
+  if (u.id === ID_ADMIN_ENV) {
+    await (await magasin('profils')).setJSON('admin-env', { prenom, nom, fonction });
+  } else {
+    await modifier(TABLES.utilisateurs(), u.id, { 'Prénom': prenom, 'Nom': nom, 'Fonction': fonction });
+  }
+  journaliser('profil-modifie', { acteur: u.identifiant || u.id, cible: u.id, details: [prenom, nom].filter(Boolean).join(' ') });
+  return json({ utilisateur: utilisateurPublic({ ...u, prenom, nom, fonction }) });
+}
+
 /* Mot de passe oublié : lien valable 1 heure, à usage unique (il porte la
    « version » du mot de passe actuel, qui change dès qu'on s'en sert). La
    réponse est toujours la même, que le compte existe ou non. */
@@ -228,6 +245,20 @@ async function motDePasseOublie(request) {
     await pause(300);
   }
   return json(REPONSE_OUBLI);
+}
+
+/* Accueil du client qui clique sur « Créer mon espace » : renvoie de quoi
+   personnaliser la page (prénom, société, identifiant) SANS rien ouvrir —
+   uniquement si le lien est valide. Aucune donnée au-delà de ces 4 champs. */
+async function bienvenue(request) {
+  verifierConfiguration();
+  const jeton = new URL(request.url).searchParams.get('jeton') || '';
+  const charge = await lireJeton(jeton, secretSession());
+  if (!charge || charge.t !== 'reinit') return json({ valide: false });
+  const rec = await obtenir(TABLES.utilisateurs(), charge.u);
+  const u = rec ? versUtilisateur(rec) : null;
+  if (!u || !u.actif || charge.v !== versionMotDePasse(u._hash)) return json({ valide: false });
+  return json({ valide: true, prenom: u.prenom || '', societe: u.clientNom || '', identifiant: u.identifiant || '', email: u.email || '' });
 }
 
 async function reinitialiser(request) {
@@ -293,14 +324,16 @@ export default gerer(async (request) => {
     return json({ utilisateur: utilisateurPublic(await exigerSession(request)) });
   }
   if (chemin === '/api/mes-donnees' && request.method === 'GET') return exporterMesDonnees(request);
+  if (chemin === '/api/bienvenue' && request.method === 'GET') return bienvenue(request);
   if (request.method !== 'POST') throw new ErreurHttp(405, 'methode', `Méthode ${request.method} non prise en charge.`);
   if (chemin === '/api/connexion') return connexion(request);
   if (chemin === '/api/2fa') return deuxFa(request);
   if (chemin === '/api/mot-de-passe') return changerMotDePasse(request);
+  if (chemin === '/api/profil') return modifierProfil(request);
   if (chemin === '/api/mot-de-passe-oublie') return motDePasseOublie(request);
   if (chemin === '/api/mot-de-passe-reinitialiser') return reinitialiser(request);
   if (chemin === '/api/droits-rgpd') return demanderDroitRgpd(request);
   throw new ErreurHttp(404, 'route', 'Route inconnue.');
 });
 
-export const config = { path: ['/api/connexion', '/api/deconnexion', '/api/moi', '/api/2fa', '/api/mot-de-passe', '/api/mot-de-passe-oublie', '/api/mot-de-passe-reinitialiser', '/api/mes-donnees', '/api/droits-rgpd'] };
+export const config = { path: ['/api/connexion', '/api/deconnexion', '/api/moi', '/api/profil', '/api/2fa', '/api/mot-de-passe', '/api/mot-de-passe-oublie', '/api/mot-de-passe-reinitialiser', '/api/bienvenue', '/api/mes-donnees', '/api/droits-rgpd'] };

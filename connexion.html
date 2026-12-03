@@ -2,6 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
+<meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#111d33">
 <title>Connexion — FORMALYS CONSEIL</title>
@@ -15,13 +16,14 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="FORMALYS">
-<link rel="stylesheet" href="/assets/app.css?v=20261114-v24">
+<link rel="stylesheet" href="/assets/app.css?v=20261124-v28">
 </head>
 <body>
 <div class="connexion">
   <div class="connexion-vitrine">
     <div class="halo" aria-hidden="true"></div>
-    <div class="marque" id="marque"><div><b>FORMALYS</b><small>Formalités juridiques et administratives</small></div></div>
+    <a href="/decouvrir.html" style="display:inline-flex; align-items:center; gap:6px; font-size:13px; color:#c9cfdb; text-decoration:none; margin-bottom:16px;">← Retour à l'accueil</a>
+    <div class="marque" id="marque"><div><b>FORMALYS</b><small>CONSEIL</small></div></div>
     <div class="accroche">
       <h1>Vos formalités, déposées en trois minutes et suivies jusqu'au Kbis.</h1>
       <p>Un accès personnel pour chaque collaborateur : vous choisissez la formalité, indiquez le SIREN et joignez les pièces. Nos juristes vous confirment la réception par e-mail et vous tiennent informé à chaque étape.</p>
@@ -46,6 +48,7 @@
       <p class="erreur" id="err" role="alert" hidden></p>
       <button class="btn grand" type="submit" id="go">Se connecter</button>
       <p class="aide"><button class="btn-lien" type="button" id="vers-oubli">Mot de passe oublié ?</button><br>Pas encore d'accès ? Votre interlocuteur FORMALYS CONSEIL vous l'ouvre et vous l'envoie par e-mail.</p>
+      <p class="aide"><a class="btn second" href="/demo" style="width:100%;justify-content:center">Essayer la démo (sans compte)</a></p>
     </form>
     <form id="f-oubli" novalidate hidden>
       <h2>Mot de passe oublié</h2>
@@ -59,13 +62,20 @@
       <p class="aide"><button class="btn-lien" type="button" data-retour>Retour à la connexion</button></p>
     </form>
     <form id="f-reinit" novalidate hidden>
-      <h2>Nouveau mot de passe</h2>
-      <p class="chapo">Choisissez un mot de passe d'au moins 10 caractères.</p>
-      <label class="champ"><span>Nouveau mot de passe</span><input type="password" id="r-mdp" autocomplete="new-password" minlength="10"></label>
+      <h2 id="r-titre">Nouveau mot de passe</h2>
+      <p class="chapo" id="r-chapo">Choisissez un mot de passe d'au moins 10 caractères.</p>
+      <div class="resultat" id="r-recap" hidden></div>
+      <label class="champ"><span>Mot de passe</span><input type="password" id="r-mdp" autocomplete="new-password" minlength="10"></label>
+      <ul class="regles" id="r-regles" hidden>
+        <li id="r-regle-long">10 caractères minimum</li>
+        <li id="r-regle-egal">Les deux saisies sont identiques</li>
+      </ul>
       <label class="champ"><span>Confirmez-le</span><input type="password" id="r-mdp2" autocomplete="new-password"></label>
+      <label class="coche-mdp"><input type="checkbox" id="r-voir"> Afficher les mots de passe</label>
       <p class="erreur" id="r-err" role="alert" hidden></p>
       <button class="btn grand" type="submit" id="r-go">Enregistrer et me connecter</button>
-      <p class="aide"><button class="btn-lien" type="button" data-retour>Retour à la connexion</button></p>
+      <p class="aide" id="r-suite" hidden>Une fois votre espace créé, vous pourrez déposer votre première formalité tout de suite.</p>
+      <p class="aide" id="r-retour"><button class="btn-lien" type="button" data-retour>Retour à la connexion</button></p>
     </form>
     <form id="f-2fa" novalidate hidden>
       <h2>Double authentification</h2>
@@ -96,6 +106,33 @@
   document.querySelectorAll('[data-retour-2fa]').forEach((b) => b.addEventListener('click', () => montrer('connexion')));
   const jetonReinit = new URLSearchParams(location.search).get('reinit');
   if (jetonReinit) montrer('reinit');
+  const modeCreation = !!(jetonReinit && new URLSearchParams(location.search).get('creation'));
+  const mdp = document.getElementById('r-mdp'), mdp2 = document.getElementById('r-mdp2');
+  function majRegles() {
+    document.getElementById('r-regles').hidden = !mdp.value;
+    document.getElementById('r-regle-long').className = mdp.value.length >= 10 ? 'ok' : '';
+    document.getElementById('r-regle-egal').className = mdp2.value && mdp.value === mdp2.value ? 'ok' : '';
+  }
+  mdp.addEventListener('input', majRegles); mdp2.addEventListener('input', majRegles);
+  document.getElementById('r-voir').addEventListener('change', (e) => { mdp.type = mdp2.type = e.target.checked ? 'text' : 'password'; });
+  if (modeCreation) {
+    document.getElementById('r-titre').textContent = 'Créez votre espace';
+    document.getElementById('r-chapo').textContent = 'Votre convention est conclue. Dernière étape : choisissez un mot de passe pour accéder à votre espace.';
+    document.getElementById('r-go').textContent = 'Créer mon espace';
+    document.getElementById('r-suite').hidden = false;
+    document.getElementById('r-retour').hidden = true;
+    F.api('/api/bienvenue?jeton=' + encodeURIComponent(jetonReinit)).then((r) => {
+      if (!r.valide) {
+        document.getElementById('r-chapo').textContent = 'Ce lien n\'est plus valable : votre espace est peut-être déjà créé. Connectez-vous, ou demandez un nouveau lien depuis « Mot de passe oublié ».';
+        document.getElementById('r-go').hidden = true; document.getElementById('r-retour').hidden = false; return;
+      }
+      if (r.prenom) document.getElementById('r-titre').textContent = 'Bienvenue ' + r.prenom;
+      if (r.societe) document.getElementById('r-chapo').textContent = 'Créez l\'espace de ' + r.societe + '. Votre convention est conclue : il ne reste qu\'à choisir un mot de passe.';
+      const rc = document.getElementById('r-recap');
+      rc.textContent = 'Votre identifiant de connexion : ' + (r.identifiant || r.email) + (r.email && r.identifiant ? ' (ou ' + r.email + ')' : '');
+      rc.hidden = false;
+    }).catch(() => {});
+  }
 
   vues.oubli.addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -116,7 +153,7 @@
     const b = document.getElementById('r-go'); b.disabled = true;
     try {
       const { utilisateur } = await F.api('/api/mot-de-passe-reinitialiser', { methode: 'POST', corps: { jeton: jetonReinit, nouveau: n } });
-      location.href = utilisateur.role === 'admin' ? '/admin.html' : '/';
+      location.href = utilisateur.role === 'admin' ? '/admin.html' : (modeCreation ? '/?bienvenue=1' : '/');
     } catch (ex) { er.textContent = ex.message; er.hidden = false; b.disabled = false; }
   });
 

@@ -43,7 +43,7 @@ const crlf = (s) => String(s || '').replace(/\r\n/g, '\n').replace(/\n/g, '\r\n'
 /* inlineImages : [{ cid, contentType, base64 }] — images incorporées dans le message (Content-ID),
    référencées dans le HTML via src="cid:<cid>". Évite le blocage par défaut des images distantes
    (Outlook, etc.) puisque l'image fait partie du message, sans requête externe. */
-function construireMessage({ to, cc, subject, text, html, replyTo, inlineImages }) {
+export function construireMessage({ to, cc, subject, text, html, replyTo, inlineImages, attachments }) {
   const c = cfg();
   const domaine = (c.user || 'formalys.local').split('@')[1] || 'formalys.local';
   const frontiereAlt = 'FORMALYS-ALT-' + Date.now().toString(36) + Math.random().toString(36).slice(2);
@@ -91,13 +91,35 @@ function construireMessage({ to, cc, subject, text, html, replyTo, inlineImages 
   return entetes + '\r\n\r\n' + corps + '\r\n';
 }
 
-function envoyerSMTP({ to, cc, subject, text, html, replyTo, inlineImages }) {
+/* attachments : [{ filename, contentType, base64 }] — pièces jointes (ex. contrat en PDF).
+   Le message existant devient la première partie d'un multipart/mixed. */
+export function avecPiecesJointes(brut, attachments) {
+  if (!attachments || !attachments.length) return brut;
+  const separation = brut.indexOf('\r\n\r\n');
+  const entetes = brut.slice(0, separation).split('\r\n');
+  const corps = brut.slice(separation + 4);
+  const fr = 'FORMALYS-MIX-' + Date.now().toString(36) + Math.random().toString(36).slice(2);
+  const typeCorps = entetes.find((l) => /^Content-Type:/i.test(l));
+  const autres = entetes.filter((l) => l !== typeCorps && !/^MIME-Version:/i.test(l));
+  const pj = attachments.map((a) => [
+    `--${fr}`,
+    `Content-Type: ${sansSautDeLigne(a.contentType || 'application/octet-stream')}; name="${encoderEntete(a.filename)}"`,
+    'Content-Transfer-Encoding: base64',
+    `Content-Disposition: attachment; filename="${encoderEntete(a.filename)}"`,
+    '', decouper(a.base64)
+  ].join('\r\n')).join('\r\n');
+  return [...autres, 'MIME-Version: 1.0', `Content-Type: multipart/mixed; boundary="${fr}"`].join('\r\n') +
+    '\r\n\r\n' + `--${fr}\r\n${typeCorps}\r\n\r\n${corps}\r\n${pj}\r\n--${fr}--\r\n`;
+}
+
+function envoyerSMTP({ to, cc, bcc, subject, text, html, replyTo, inlineImages, attachments }) {
   const c = cfg();
   return new Promise((resolve, reject) => {
     let termine = false;
     let tampon = '';
     let etape = 'connexion';
-    const destinataires = [to].concat(cc || []).filter(Boolean);
+    // Copie cachée : destinataire de l'enveloppe SMTP uniquement, jamais dans les en-têtes du message.
+    const destinataires = [to].concat(cc || [], bcc || []).filter(Boolean);
     let iRcpt = 0;
     const socket = connect({ host: c.host, port: c.port, servername: c.host });
     const finir = (err) => {
@@ -128,7 +150,7 @@ function envoyerSMTP({ to, cc, subject, text, html, replyTo, inlineImages }) {
             if (code !== '250' && code !== '251') throw new Error('Destinataire refusé : ' + derniere);
             if (iRcpt < destinataires.length) { ecrire(`RCPT TO:<${destinataires[iRcpt++]}>`); } else { ecrire('DATA'); etape = 'data'; }
             break;
-          case 'data': if (code !== '354') throw new Error('DATA : ' + derniere); ecrire(pointsDoubles(construireMessage({ to, cc, subject, text, html, replyTo, inlineImages })) + '\r\n.'); etape = 'envoi'; break;
+          case 'data': if (code !== '354') throw new Error('DATA : ' + derniere); ecrire(pointsDoubles(avecPiecesJointes(construireMessage({ to, cc, subject, text, html, replyTo, inlineImages }), attachments)) + '\r\n.'); etape = 'envoi'; break;
           case 'envoi': if (code !== '250') throw new Error('Envoi refusé : ' + derniere); ecrire('QUIT'); etape = 'fin'; break;
           case 'fin': finir(null); break;
         }
@@ -140,8 +162,21 @@ function envoyerSMTP({ to, cc, subject, text, html, replyTo, inlineImages }) {
 
 /* Point d'entrée unique : ne lève jamais d'exception (un mail raté ne doit
    pas faire échouer le dépôt d'un dossier), renvoie un compte rendu. */
+/* Copie cachée de contrôle : chaque mail automatique du portail en part en copie
+   cachée, pour s'assurer que tous les envois partent bien. Surchargeable par
+   FORMALYS_COPIE_CACHEE (vide ou « non » = désactivée). */
+const COPIE_CACHEE_DEFAUT = 'bondotandu.dylan@gmail.com';
+export function copieCachee(message) {
+  const v = process.env.FORMALYS_COPIE_CACHEE;
+  const adresse = (v === undefined ? COPIE_CACHEE_DEFAUT : v).trim();
+  if (!adresse || /^(non|off|0)$/i.test(adresse)) return [];
+  const deja = [message.to].concat(message.cc || []).map((a) => String(a || '').toLowerCase());
+  return deja.some((a) => a.includes(adresse.toLowerCase())) ? [] : [adresse];
+}
+
 export async function envoyerMail(message) {
   if (!message || !message.to) return { envoye: false, raison: 'destinataire manquant' };
+  message = { ...message, bcc: copieCachee(message).concat(message.bcc || []) };
   if (process.env.MAIL_MODE === 'journal') {
     (globalThis.__mailsEnvoyes = globalThis.__mailsEnvoyes || []).push(message);
     return { envoye: true, journal: true };

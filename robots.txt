@@ -1,2 +1,20 @@
 User-agent: *
-Disallow: /
+Allow: /$
+Allow: /decouvrir.html
+Allow: /services.html
+Allow: /partenaires.html
+Allow: /souscrire.html
+Allow: /ressources.html
+Allow: /qui-sommes-nous.html
+Allow: /cgu.html
+Allow: /confidentialite.html
+Allow: /mentions-legales.html
+Allow: /assets/
+Disallow: /api/
+Disallow: /admin.html
+Disallow: /index.html
+Disallow: /connexion.html
+Disallow: /aide.html
+Disallow: /demo
+
+Sitemap: https://formalysconseil.fr/sitemap.xml

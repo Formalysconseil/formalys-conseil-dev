@@ -2,7 +2,7 @@
 import { test, assertEqual, assert, resumer } from './helpers.mjs';
 import { FORMALITES, ETAPES, formaliteParCode } from '../netlify/functions/lib/catalogue.js';
 
-const GRILLE = { '01': 155.40, '01b': 120, '02': 82.20, '03': 144, '03b': 117, '03c': 144, '04': 120, '05': 180, '06': 117, '07': 130, '08': 35, '09': 45 };
+const GRILLE = { '01': 155.40, '01b': 120, '02': 82.20, '03': 150, '03b': 130, '03c': 130, '04': 120, '05': 150, '06': 150, '07': 130, '08': 35, '09': 45 };
 
 await test('Honoraires HT identiques à la grille tarifaire (exercice 2026)', () => {
   for (const [code, prix] of Object.entries(GRILLE)) assertEqual(formaliteParCode(code).honoraires, prix, code);

@@ -2,11 +2,12 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
+<meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#16253f">
 <title>Pilotage — FORMALYS CONSEIL</title>
-<link rel="preload" href="/assets/polices/geist-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/assets/polices/cormorant-garamond-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/polices/source-sans-3-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/polices/source-serif-4-600-700.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
 <link rel="icon" type="image/png" sizes="64x64" href="/favicon.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -15,7 +16,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="FORMALYS">
-<link rel="stylesheet" href="/assets/app.css?v=20261114-v24">
+<link rel="stylesheet" href="/assets/app.css?v=20261124-v28">
+<link rel="stylesheet" href="/assets/client.css?v=11">
 </head>
 <body>
 <a class="lien-evitement" href="#contenu-principal">Aller au contenu principal</a>
@@ -168,29 +170,31 @@
         <div class="tete-page">
           <div><h1>Comptes et accès</h1><p>Un accès par salarié. Il reçoit son identifiant et un mot de passe provisoire par e-mail.</p></div>
         </div>
-        <div class="grille g-2-1">
-          <div class="panneau-c plat">
+        <div class="panneau-c plat">
             <div class="outils-liste"><b style="font-size:15.5px">Accès ouverts</b><span class="spacer"></span><select id="c-filtre" aria-label="Filtrer par société"><option value="">Toutes les sociétés</option></select></div>
             <div class="defile"><table class="tableau" id="t-comptes"><thead><tr>
-              <th>Personne</th><th>Identifiant</th><th>Société</th><th>Rôle</th><th>Dernière connexion</th><th></th>
+              <th>Personne</th><th>Identifiant</th><th>Société</th><th>Rôle</th><th>Dernière connexion</th><th><span class="sr">Actions</span></th>
             </tr></thead><tbody></tbody></table></div>
-          </div>
-          <form class="panneau-c" id="form-compte" novalidate style="align-self:start">
-            <div class="entete"><div><h2>Ouvrir un accès</h2><p>L'identifiant est créé sous la forme prenom.nom</p></div></div>
-            <label class="champ"><span>Prénom</span><input type="text" id="c-prenom" autocomplete="off"></label>
-            <label class="champ"><span>Nom</span><input type="text" id="c-nom" autocomplete="off"></label>
-            <label class="champ"><span>E-mail professionnel</span><input type="email" id="c-email" autocomplete="off"></label>
-            <label class="champ"><span>Société cliente</span><select id="c-client"></select></label>
-            <label class="champ"><span>Rôle</span><select id="c-role">
-              <option value="salarie">Salarié, voit ses dossiers</option>
-              <option value="referent">Référent, voit ceux de sa société</option>
-              <option value="admin">Équipe FORMALYS</option>
-            </select></label>
+        </div>
+        <details class="panneau-c" id="ouvrir-acces" open style="margin-top:16px">
+          <summary style="cursor:pointer;font-weight:600">Ouvrir un accès <span class="sec" style="font-weight:400">· l'identifiant est créé sous la forme prenom.nom</span></summary>
+          <form id="form-compte" novalidate style="margin-top:14px">
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px 16px;align-items:end">
+              <label class="champ"><span>Prénom</span><input type="text" id="c-prenom" autocomplete="off"></label>
+              <label class="champ"><span>Nom</span><input type="text" id="c-nom" autocomplete="off"></label>
+              <label class="champ"><span>E-mail professionnel</span><input type="email" id="c-email" autocomplete="off"></label>
+              <label class="champ"><span>Société cliente</span><select id="c-client"></select></label>
+              <label class="champ"><span>Rôle</span><select id="c-role">
+                <option value="salarie">Salarié, voit ses dossiers</option>
+                <option value="referent">Référent, voit ceux de sa société</option>
+                <option value="admin">Équipe FORMALYS</option>
+              </select></label>
+              <button class="btn" type="submit">Créer l'accès et l'envoyer</button>
+            </div>
             <p class="erreur" id="c-err" role="alert" hidden></p>
             <div class="resultat" id="c-ok" hidden></div>
-            <button class="btn" type="submit" style="width:100%">Créer l'accès et l'envoyer par e-mail</button>
           </form>
-        </div>
+        </details>
       </section>
 
       <!-- ─── Journal des accès ─── -->
@@ -210,22 +214,25 @@
         <div class="tete-page">
           <div><h1>Sociétés clientes</h1><p>Les entreprises sous accord-cadre dont les salariés déposent leurs formalités sur le portail.</p></div>
         </div>
-        <div class="grille g-2-1">
-          <div class="panneau-c plat">
-            <div class="defile"><table class="tableau" id="t-clients"><thead><tr>
-              <th>Société</th><th>Conditions</th><th>Facturation</th><th class="droite">Comptes actifs</th><th class="droite">Dossiers en cours</th><th></th>
-            </tr></thead><tbody></tbody></table></div>
-          </div>
-          <form class="panneau-c" id="form-client" novalidate style="align-self:start">
-            <div class="entete"><div><h2>Ajouter une société</h2><p>Ses salariés pourront ensuite recevoir un accès</p></div></div>
-            <label class="champ"><span>Nom</span><input type="text" id="s-nom" placeholder="ex. Nexity" autocomplete="off"></label>
-            <label class="champ"><span>SIREN (facultatif)</span><input type="text" id="s-siren" inputmode="numeric" autocomplete="off"></label>
-            <label class="champ"><span>Conditions de règlement</span><select id="s-conditions"></select></label>
-            <label class="champ"><span>E-mail de facturation</span><input type="email" id="s-email" autocomplete="off"></label>
-            <p class="erreur" id="s-err" role="alert" hidden></p>
-            <button class="btn" type="submit" style="width:100%">Ajouter la société</button>
-          </form>
+        <div class="panneau-c plat">
+          <div class="defile"><table class="tableau" id="t-clients"><thead><tr>
+            <th>Société</th><th>E-mail de facturation</th><th>Mode de facturation</th><th>Remise (%)</th><th class="droite">Comptes actifs</th><th class="droite">Dossiers en cours</th><th><span class="sr">Actions</span></th>
+          </tr></thead><tbody></tbody></table></div>
         </div>
+        <p class="sec" style="margin:14px 2px 0">Les sociétés qui souscrivent en ligne sont ajoutées automatiquement, avec leur premier accès. Le formulaire ci-dessous sert uniquement aux sociétés sous accord-cadre, créées à la main.</p>
+        <details class="panneau-c" id="ajout-societe" style="margin-top:12px">
+          <summary style="cursor:pointer;font-weight:600">Ajouter une société sous accord-cadre</summary>
+          <form id="form-client" novalidate style="margin-top:14px">
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px 16px;align-items:end">
+              <label class="champ"><span>Nom</span><input type="text" id="s-nom" placeholder="ex. Nexity" autocomplete="off"></label>
+              <label class="champ"><span>SIREN (facultatif)</span><input type="text" id="s-siren" inputmode="numeric" autocomplete="off"></label>
+              <label class="champ"><span>E-mail de facturation</span><input type="email" id="s-email" autocomplete="off"></label>
+              <label class="champ"><span>Mode de facturation</span><select id="s-mode"></select></label>
+              <button class="btn" type="submit">Ajouter la société</button>
+            </div>
+            <p class="erreur" id="s-err" role="alert" hidden></p>
+          </form>
+        </details>
       </section>
     </main>
   </div>
@@ -236,7 +243,7 @@
 'use strict';
 const { esc, api } = F;
 let catalogue, moi;
-let dossiers = [], comptes = [], clients = [], conditions = [];
+let dossiers = [], comptes = [], clients = [], conditions = [], modesFacturation = [];
 let filtre = 'atraiter';
 
 F.coque();
@@ -253,10 +260,104 @@ const GROUPES = {
 const VUES = ['tableau', 'dossiers', 'facturation', 'comptes', 'clients', 'journal'];
 const montrerVue = F.vues(VUES, { surChange: (v) => { if (v === 'tableau') afficherTableau(); if (v === 'facturation') afficherFacturation(); if (v === 'journal') chargerJournal(); } });
 
+const aUnNom = () => moi.prenom && !/^admin/i.test(moi.prenom);
+const nomAffiche = () => (aUnNom() ? moi.prenom : 'Équipe FORMALYS');
+function rendreMoi() {
+  const el = document.getElementById('moi');
+  const complet = aUnNom() ? `${moi.prenom}${moi.nom ? ' ' + moi.nom : ''}` : 'Administrateur';
+  const ini = ((moi.prenom || 'A')[0] + (moi.nom || 'F')[0]).toUpperCase();
+  el.innerHTML = `<span class="avatar" aria-hidden="true">${esc(ini)}</span><div><b>${esc(complet)}</b><small>${esc(moi.fonction || 'FORMALYS CONSEIL')}</small></div>
+    <button type="button" class="moi-fleche" id="moi-fleche" aria-label="Mon profil" aria-haspopup="dialog" aria-expanded="false" aria-controls="profil-pop"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+    <form class="profil-pop" id="profil-pop" role="dialog" aria-label="Mon profil" hidden novalidate>
+      <h2>Mon profil</h2>
+      <p class="sec">Ces informations s'affichent dans votre espace. Votre identifiant de connexion (${esc(moi.identifiant || '')}) ne change pas.</p>
+      <label class="champ"><span>Prénom</span><input type="text" id="pf-prenom" autocomplete="given-name" maxlength="60" value="${esc(aUnNom() ? moi.prenom : '')}"></label>
+      <label class="champ"><span>Nom</span><input type="text" id="pf-nom" autocomplete="family-name" maxlength="60" value="${esc(moi.nom && aUnNom() ? moi.nom : '')}"></label>
+      <label class="champ"><span>Fonction</span><input type="text" id="pf-fonction" maxlength="80" placeholder="ex. Directeur juridique" value="${esc(moi.fonction || '')}"></label>
+      <p class="erreur" id="pf-err" role="alert" hidden></p>
+      <div class="profil-actions"><button class="btn second petit" type="button" id="pf-annuler">Annuler</button><button class="btn petit" type="submit">Enregistrer</button></div>
+      <div class="pf-2fa" id="bloc-2fa"></div>
+    </form>`;
+  rendre2fa(el.querySelector('#bloc-2fa'));
+}
+
+/* Double authentification de l'administrateur (même flux que l'espace client). */
+function rendre2fa(zone) {
+  if (!zone) return;
+  const erreur = (n, m) => { n.textContent = m; n.hidden = false; };
+  if (moi.deuxFaActif) {
+    zone.innerHTML = `<h3>Double authentification</h3>
+      <p class="sec"><b>Activée.</b> Un code est demandé à chaque connexion.</p>
+      <label class="champ"><span>Mot de passe actuel</span><input type="password" id="f2-mdp" autocomplete="current-password"></label>
+      <p class="erreur" id="f2-err" role="alert" hidden></p>
+      <button class="btn second petit" type="button" id="f2-desactiver">Désactiver</button>`;
+    zone.querySelector('#f2-desactiver').addEventListener('click', async () => {
+      const err = zone.querySelector('#f2-err'); err.hidden = true;
+      const motDePasse = zone.querySelector('#f2-mdp').value;
+      if (!motDePasse) return erreur(err, 'Indiquez votre mot de passe.');
+      try {
+        await api('/api/2fa', { methode: 'POST', corps: { action: 'desactiver', motDePasse } });
+        moi.deuxFaActif = false; rendre2fa(zone); F.toast('Double authentification désactivée.');
+      } catch (ex) { erreur(err, ex.message); }
+    });
+    return;
+  }
+  zone.innerHTML = `<h3>Double authentification</h3>
+    <p class="sec">Protégez votre accès avec une application d'authentification (Google Authenticator, Authy, 1Password…).</p>
+    <button class="btn second petit" type="button" id="f2-activer">Activer</button><div id="f2-zone"></div>`;
+  zone.querySelector('#f2-activer').addEventListener('click', async () => {
+    const z = zone.querySelector('#f2-zone');
+    try {
+      const { secretLisible } = await api('/api/2fa', { methode: 'POST', corps: { action: 'activer' } });
+      z.innerHTML = `<p class="sec">Dans votre application, ajoutez un compte avec cette clé :</p>
+        <p><code>${esc(secretLisible)}</code></p>
+        <label class="champ"><span>Code à 6 chiffres</span><input type="text" id="f2-code" inputmode="numeric" maxlength="6" placeholder="123456"></label>
+        <p class="erreur" id="f2-err2" role="alert" hidden></p>
+        <button class="btn petit" type="button" id="f2-confirmer">Confirmer</button>`;
+      z.querySelector('#f2-confirmer').addEventListener('click', async () => {
+        const e2 = z.querySelector('#f2-err2'); e2.hidden = true;
+        try {
+          const { codesSecours } = await api('/api/2fa', { methode: 'POST', corps: { action: 'confirmer', code: z.querySelector('#f2-code').value.trim() } });
+          moi.deuxFaActif = true;
+          z.innerHTML = `<p class="sec"><b>Activée.</b> Notez ces codes de secours hors de votre ordinateur : chacun sert une seule fois si vous perdez votre téléphone. Ils ne seront plus affichés.</p>
+            <p class="codes-secours">${codesSecours.map(esc).join(' · ')}</p>
+            <button class="btn petit" type="button" id="f2-termine">C'est noté</button>`;
+          z.querySelector('#f2-termine').addEventListener('click', () => rendre2fa(zone));
+        } catch (ex) { erreur(e2, ex.message); }
+      });
+    } catch (ex) { F.toast(ex.message, true); }
+  });
+}
+(() => {
+  const zone = document.getElementById('moi');
+  const pop = () => document.getElementById('profil-pop');
+  const fleche = () => document.getElementById('moi-fleche');
+  const fermer = () => { if (!pop()) return; pop().hidden = true; fleche().setAttribute('aria-expanded', 'false'); };
+  const ouvrir = () => { pop().hidden = false; fleche().setAttribute('aria-expanded', 'true'); document.getElementById('pf-prenom').focus(); };
+  zone.addEventListener('click', (e) => {
+    if (e.target.closest('#moi-fleche')) { pop().hidden ? ouvrir() : fermer(); return; }
+    if (e.target.closest('#pf-annuler')) { fermer(); fleche().focus(); }
+  });
+  document.addEventListener('click', (e) => { if (pop() && !pop().hidden && !zone.contains(e.target)) fermer(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && pop() && !pop().hidden) { fermer(); fleche().focus(); } });
+  zone.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const err = document.getElementById('pf-err'); err.hidden = true;
+    try {
+      ({ utilisateur: moi } = await api('/api/profil', { methode: 'POST', corps: {
+        prenom: document.getElementById('pf-prenom').value, nom: document.getElementById('pf-nom').value, fonction: document.getElementById('pf-fonction').value
+      } }));
+      rendreMoi();
+      document.getElementById('titre-tableau').textContent = nomAffiche();
+      F.toast('Profil enregistré.');
+    } catch (ex) { err.textContent = ex.message; err.hidden = false; }
+  });
+})();
+
 async function demarrer() {
   try {
     [{ utilisateur: moi }, catalogue] = await Promise.all([api('/api/moi'), api('/api/catalogue')]);
-    document.getElementById('moi').innerHTML = `<span class="avatar">${esc((moi.prenom[0] || '') + (moi.nom[0] || ''))}</span><div><b>${esc(moi.prenom)}${/^admin/i.test(moi.prenom) ? '' : ' ' + esc(moi.nom)}</b><small>FORMALYS CONSEIL</small></div>`;
+    rendreMoi();
     await Promise.all([chargerDossiers(), chargerClients(), chargerComptes()]);
     afficherClients();
     afficherTableau();
@@ -325,6 +426,12 @@ async function chargerDossiers() {
   const r = await api('/api/dossiers');
   ({ dossiers } = r);
   if (r.limite) F.toast('Plus de 3000 dossiers : liste tronquée. Filtrez par société pour tout voir.', true);
+  if (r.alerte && !window.__alerteVolume) {
+    window.__alerteVolume = true;
+    F.toast(r.alerte === 'critique'
+      ? `${r.volume} dossiers : l'affichage va devenir lent (risque d'erreur vers 2 500). Faites optimiser la lecture des données.`
+      : `${r.volume} dossiers : prévoyez l'optimisation de la lecture des données (cache / index).`, r.alerte === 'critique');
+  }
   afficherDossiers();
 }
 function afficherDossiers() {
@@ -448,7 +555,7 @@ function afficherTableau() {
   const jeudiVide = new Date(maintenantVide); jeudiVide.setDate(jeudiVide.getDate() + 3 - ((jeudiVide.getDay() + 6) % 7));
   const semVide = 1 + Math.round(((jeudiVide - new Date(jeudiVide.getFullYear(), 0, 4)) / JOUR - 3 + ((new Date(jeudiVide.getFullYear(), 0, 4).getDay() + 6) % 7)) / 7);
   document.getElementById('semaine-bandeau').textContent = `Semaine ${semVide}`;
-  document.getElementById('titre-tableau').textContent = moi.prenom && !/^admin/i.test(moi.prenom) ? moi.prenom : 'Équipe FORMALYS';
+  document.getElementById('titre-tableau').textContent = nomAffiche();
   document.getElementById('tableau-vide').hidden = actifs.length > 0;
   document.getElementById('tableau-contenu').hidden = actifs.length === 0;
   if (!actifs.length) {
@@ -484,7 +591,7 @@ function afficherTableau() {
     tk('fait', 'coche', validesMois, 'Validés ce mois', evolV == null ? `délai moyen ${delai == null ? '—' : delai.toFixed(1).replace('.', ',') + ' j'}` : `vs ${nomMois(precedent).toLowerCase()} à date`, tend(evolV), 'valide'),
     tk('', 'euro', euros0(caMois), 'Honoraires du mois', evol == null ? `mois précédent : ${euros0(caPrec)}` : `vs ${nomMois(precedent).toLowerCase()} à date`, tend(evol))
   ].join('');
-  document.getElementById('titre-tableau').textContent = moi.prenom && !/^admin/i.test(moi.prenom) ? moi.prenom : 'Équipe FORMALYS';
+  document.getElementById('titre-tableau').textContent = nomAffiche();
   const nbSoc = new Set(enCours.map((d) => d.clientId)).size;
   document.getElementById('resume-tableau').innerHTML = aTraiter.length
     ? `Voici l'activité du cabinet aujourd'hui : <strong>${aTraiter.length} dossier${aTraiter.length > 1 ? 's' : ''} à traiter</strong> et ${enCours.length} en cours pour ${nbSoc} société${nbSoc > 1 ? 's' : ''} cliente${nbSoc > 1 ? 's' : ''}.`
@@ -585,21 +692,60 @@ function ouvrirDossier(id, onglet) {
         <div class="bloc"><h3>${esc(d.formalite)}</h3>
         ${d.statut === 'brouillon' ? '<div class="message-formalys" style="margin:0">Dépôt non finalisé par le client : aucun e-mail de confirmation n\'est parti.</div>' : F.etapes(d, catalogue)}</div>
         <div class="bloc"><h3>Faire avancer le dossier</h3>
+          ${(() => {
+            const suite = catalogue.etapes.filter((e) => e.rang > 0 && e.id !== 'attente');
+            const cour = catalogue.etapes.find((e) => e.id === d.statut);
+            if (!cour || cour.rang < 1) return '';
+            const prochaine = !cour.termine ? suite.find((e) => e.rang > cour.rang) : null;
+            const rangCour = cour.id === 'attente' ? 2 : cour.rang;
+            const frise = suite.map((e, i) => `${i ? `<span class="fr-li ${e.rang <= rangCour ? 'f' : ''}"></span>` : ''}<span class="fr-pt ${e.rang < rangCour || cour.termine ? 'f' : e.rang === rangCour ? 'n' : ''}"></span>`).join('');
+            const noms = suite.map((e) => `<span class="${e.rang === rangCour ? 'actif' : ''}">${esc(e.libelle.replace(/^Déposé au guichet unique \(INPI\)$/, 'Déposé INPI').replace(/^En cours d'instruction au greffe$/, 'Greffe').replace(/^Vérification des pièces$/, 'Vérification').replace(/^Formalité validée$/, 'Validé').replace(/^Dossier reçu$/, 'Reçu'))}</span>`).join('');
+            const carte = prochaine ? `<div class="fr-suite"><div><small>Prochaine étape</small><strong>${esc(prochaine.libelle)}</strong></div><button type="button" class="fr-go" data-avance="${prochaine.id}">${prochaine.id === 'valide' ? 'Préparer la validation' : 'Passer à cette étape'} →</button></div>
+              <div class="fr-sous">${d.statut !== 'attente' && d.statut !== 'valide' ? '<a href="#" data-avance="attente">Demander des pièces</a>' : ''}<a href="#" id="fr-note">Ajouter une note</a><label class="fr-sw"><span>Prévenir le client</span><input type="checkbox" id="fr-notif" ${catalogue.courrielActif ? 'checked' : 'disabled'}><i></i></label></div>` : '<p class="sec" style="margin:0 0 12px">Dossier terminé.</p>';
+            return `<div class="fr-frise">${frise}</div><div class="fr-noms">${noms}</div>${carte}`;
+          })()}
           <div class="grille-form">
             <label class="champ"><span>Étape</span><select id="m-statut">${options}</select></label>
             <label class="champ"><span>N° de dossier INPI</span><input type="text" id="m-inpi" value="${esc(d.numeroInpi)}" autocomplete="off"></label>
+            ${d.provisionEstimee ? `<label class="case" style="align-self:end"><input type="checkbox" id="m-provision" ${d.provisionRecueLe ? 'checked' : ''}> Provision reçue (${d.provisionEstimee} € TTC estimés)${d.provisionRecueLe ? ` — le ${esc(F.date(d.provisionRecueLe))}` : ''}</label>` : ''}
             <label class="champ"><span>Assigné à</span><select id="m-assigne">
               <option value="">Non assigné</option>
               ${comptes.filter((u) => u.role === 'admin' && u.actif).map((u) => `<option value="${esc(u.id)}" data-nom="${esc(u.prenom + ' ' + u.nom)}" ${u.id === d.assigneId ? 'selected' : ''}>${esc(u.prenom)} ${esc(u.nom)}${u.id === moi.id ? ' (moi)' : ''}</option>`).join('')}
             </select></label>
           </div>
-          <label class="champ"><span>Message au client</span><textarea id="m-message" placeholder="ex. Merci de nous transmettre la déclaration de non-condamnation du nouveau président.">${esc(d.messageClient)}</textarea><em>Visible dans son espace et repris dans l'e-mail.</em></label>
+          <label class="champ"><span>Message au client</span><textarea id="m-message" placeholder="ex. Merci de nous transmettre la déclaration de non-condamnation du nouveau président.">${esc(d.messageClient)}</textarea><em>Visible dans son espace et repris dans l'e-mail. Un message type est proposé à chaque changement d'étape : modifiez-le librement.</em>
+            <span class="ia-redac"><select id="ia-mode" style="width:auto"><option value="demande-pieces">Demande de pièces</option><option value="resume-client">Point d'avancement</option><option value="reponse">Répondre à un message du client</option><option value="rejet">Analyser un rejet (greffe / INPI)</option></select> <button type="button" class="btn second petit" id="ia-rediger">✦ Rédiger avec l'IA</button></span>
+            <textarea id="ia-source" hidden placeholder="Collez ici le message du client ou le texte du rejet…" style="margin-top:8px;min-height:90px"></textarea></label>
           <label class="champ" style="margin-bottom:0"><span>Note interne</span><textarea id="m-note" placeholder="Jamais visible par le client" style="min-height:64px">${esc(d.noteInterne)}</textarea></label>
+        </div>
+        <div class="bloc" id="check-valid" hidden>
+          <h3>Avant de valider : deux étapes obligatoires</h3>
+          <p class="sec" style="margin:-4px 0 12px">À l'enregistrement, le client reçoit l'e-mail de validation avec son Kbis, puis sa facture avec votre IBAN.</p>
+          <div id="ck-frais" style="margin-bottom:16px">
+            <p style="margin:0 0 8px"><b>1. Frais officiels réels</b> <span class="ck-etat"></span></p>
+            <div class="grille-form">
+              <label class="champ" style="margin-bottom:0"><span>Frais de greffe (€)</span><input type="text" id="v-greffe" inputmode="decimal" autocomplete="off" value="${d.fraisGreffe == null ? '' : d.fraisGreffe}"></label>
+              <label class="champ" style="margin-bottom:0"><span>Annonce légale (€)</span><input type="text" id="v-annonce" inputmode="decimal" autocomplete="off" value="${d.fraisAnnonce == null ? '' : d.fraisAnnonce}"></label>
+              <label class="champ" style="margin-bottom:0"><span>Autres frais (€)</span><input type="text" id="v-autres" inputmode="decimal" autocomplete="off" value="${d.autresFrais == null ? '' : d.autresFrais}"></label>
+            </div>
+            <p class="sec" style="margin:6px 0 0">Montants réels payés pour le client, refacturés sans marge. Saisissez 0 s'il n'y en a pas.</p>
+          </div>
+          <div id="ck-doc" style="margin-bottom:12px">
+            <p style="margin:0 0 8px"><b>2. Kbis ou document définitif</b> <span class="ck-etat"></span></p>
+            <div id="ck-docs-liste">${d.documentsFinaux.length ? F.fichiers(d.documentsFinaux) : ''}</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px">
+              <select id="v-type" style="width:auto">${catalogue.typesFinaux.map((t) => `<option>${esc(t)}</option>`).join('')}</select>
+              <input type="file" id="v-fichier" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx,.odt" style="max-width:100%">
+              <button class="btn second petit" type="button" id="v-envoyer">Mettre en ligne</button>
+            </div>
+          </div>
+          <div class="ck-pret" id="ck-resume" hidden><span class="ck-ico" aria-hidden="true">✓</span><div><strong></strong><span></span></div></div>
         </div>
       </section>
       <section data-section="pieces" hidden>
+        ${d.pieces.length ? `<div class="bloc syn-bloc" id="synthese-ia">${syntheseHtml(d)}</div>` : ''}
         <div class="bloc"><h3>Pièces du client</h3>
-        ${d.pieces.length ? `<p class="sec" style="margin:-4px 0 10px">Contrôlez chaque pièce : le client voit les pièces à refaire et leur motif.</p><div id="controle-pieces">${blocsPieces(d)}</div>` : '<p class="chapo">Aucune pièce.</p>'}</div>
+        ${d.pieces.length ? `<div class="ia-barre"><p class="sec" style="margin:0">Contrôlez chaque pièce : le client voit les pièces à refaire et leur motif.</p><button type="button" class="btn second petit" id="ia-analyser" title="Claude lit chaque pièce et propose un verdict que vous confirmez d'un clic">✦ Analyser avec l'IA</button></div><div id="controle-pieces">${blocsPieces(d)}</div>` : '<p class="chapo">Aucune pièce.</p>'}</div>
         <div class="bloc"><h3>Documents définitifs pour le client</h3>
         ${d.documentsFinaux.length ? `<div style="margin-bottom:12px">${F.fichiers(d.documentsFinaux)}</div>` : '<p class="sec" style="margin:-4px 0 12px">Kbis, récépissé ou extrait : le client les télécharge depuis son espace.</p>'}
         <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
@@ -619,9 +765,12 @@ function ouvrirDossier(id, onglet) {
         </div>
         <div class="bloc"><h3>Facture</h3>
           <div class="grille-form">
-            <label class="champ" style="margin-bottom:0"><span>N° de facture</span><input type="text" id="m-facture" value="${esc(d.numeroFacture)}" autocomplete="off"></label>
+            <label class="champ" style="margin-bottom:0"><span>N° de facture</span><input type="text" id="m-facture" value="${esc(d.numeroFacture)}" autocomplete="off" readonly placeholder="Attribué automatiquement à l'émission"></label>
             <label class="champ" style="margin-bottom:0"><span>Facturé le</span><input type="date" id="m-facture-le" value="${esc(d.factureLe)}"></label>
           </div>
+          <p class="sec" style="margin:10px 0 0"><button type="button" class="btn petit" id="m-facturer">${d.numeroFacture && d.factureLe ? 'Renvoyer la facture au client' : 'Émettre et envoyer la facture'}</button> <span class="sec">Les frais saisis ci-dessus sont pris en compte. La facture part aussi automatiquement quand vous passez le dossier à « Formalité validée ».</span></p>
+          ${d.numeroFacture ? `<label class="case" style="margin-top:10px"><input type="checkbox" id="m-payee" ${d.facturePayeeLe ? 'checked' : ''}> Facture réglée par le client${d.facturePayeeLe ? ' (le ' + F.date(d.facturePayeeLe) + ')' : ''}</label>` : ''}
+          <p class="sec" style="margin:10px 0 0">${d.numeroFacture && d.factureLe ? `<a class="btn second petit" href="/api/facture?dossier=${encodeURIComponent(d.id)}" target="_blank" rel="noopener">Ouvrir la facture (PDF)</a>` : 'Saisissez le n° et la date de facture, enregistrez, puis la facture PDF (honoraires + débours) s\'ouvre ici.'}</p>
         </div>
       </section>
       <section data-section="infos" hidden>
@@ -641,7 +790,7 @@ function ouvrirDossier(id, onglet) {
       </section>
     </form>
     <div class="panneau-pied">
-      <label class="case"><input type="checkbox" id="m-notifier" form="form-maj" checked> Prévenir ${esc(d.deposantPrenom || 'le client')} par e-mail si l'étape ou le message change</label>
+      <label class="case"><input type="checkbox" id="m-notifier" form="form-maj" ${catalogue.courrielActif ? 'checked' : 'disabled'}> Prévenir ${esc(d.deposantPrenom || 'le client')} par e-mail si l'étape ou le message change${catalogue.courrielActif ? '' : ' <small style="display:block;color:var(--danger,#b3261e)">Envoi d\'e-mails non configuré : le client ne recevra rien (il voit le suivi dans son espace).</small>'}</label>
       <button class="btn" type="submit" form="form-maj">Enregistrer</button>
     </div>
     </div>`, { onFermer: () => history.replaceState(null, '', location.pathname) });
@@ -659,11 +808,37 @@ function ouvrirDossier(id, onglet) {
   const zoneControle = $('#controle-pieces');
   if (zoneControle) zoneControle.addEventListener('click', async (e) => {
     const b = e.target.closest('[data-ctrl]'); if (!b) return;
+    if (b.dataset.ctrl === 'ia-tout' || b.dataset.ctrl === 'envoyer-demande') {
+      b.disabled = true;
+      try {
+        const courant = dossiers.find((x) => x.id === d.id) || d;
+        let rep;
+        if (b.dataset.ctrl === 'ia-tout') {
+          const lot = courant.pieces.filter((p) => p.suggestionIA && !(p.controle && p.controle.etat) && p.suggestionIA.verdict !== 'doute')
+            .map((p) => ({ pieceId: p.id, etat: p.suggestionIA.verdict === 'conforme' ? 'ok' : 'ko', motif: p.suggestionIA.motif }));
+          rep = await api('/api/dossiers?id=' + d.id, { methode: 'PATCH', corps: { action: 'controle-lot', pieces: lot } });
+          F.toast('Suggestions appliquées.');
+        } else {
+          rep = await api('/api/dossiers?id=' + d.id, { methode: 'PATCH', corps: { action: 'mettre-a-jour', statut: 'attente', notifier: true } });
+          F.toast(rep.mail && rep.mail.envoye ? `Demande envoyée à ${courant.deposantEmail || 'le client'}.` : 'Dossier passé en attente client. Attention : l\'e-mail n\'a pas pu partir' + (rep.mail && rep.mail.raison ? ' (' + rep.mail.raison + ')' : '') + '.', !(rep.mail && rep.mail.envoye));
+          const sel = document.getElementById('m-statut'); if (sel) sel.value = 'attente';
+        }
+        remplacer(rep.dossier);
+        zoneControle.innerHTML = blocsPieces(rep.dossier);
+      } catch (ex) { F.toast(ex.message, true); b.disabled = false; }
+      return;
+    }
     const ligne = b.closest('[data-piece]');
     const pieceId = ligne.dataset.piece;
     if (b.dataset.ctrl === 'ko-ouvrir') { ligne.querySelector('.motif').hidden = false; ligne.querySelector('.motif input').focus(); return; }
-    const etat = b.dataset.ctrl === 'ok' ? 'ok' : b.dataset.ctrl === 'ko' ? 'ko' : null;
-    const motif = etat === 'ko' ? ligne.querySelector('.motif input').value.trim() : '';
+    let etat = b.dataset.ctrl === 'ok' ? 'ok' : b.dataset.ctrl === 'ko' ? 'ko' : null;
+    let motif = etat === 'ko' ? ligne.querySelector('.motif input').value.trim() : '';
+    if (b.dataset.ctrl === 'ia-appliquer') {
+      const sug = ((dossiers.find((x) => x.id === d.id) || d).pieces.find((p) => p.id === pieceId) || {}).suggestionIA;
+      if (!sug) return;
+      if (sug.verdict === 'doute') { const zone = ligne.querySelector('.motif'); zone.hidden = false; zone.querySelector('input').value = sug.motif; zone.querySelector('input').focus(); return; }
+      etat = sug.verdict === 'conforme' ? 'ok' : 'ko'; motif = etat === 'ko' ? sug.motif : '';
+    }
     if (etat === 'ko' && !motif) { F.toast('Indiquez le motif (ex. « PV non signé »).', true); return; }
     b.disabled = true;
     try {
@@ -673,12 +848,144 @@ function ouvrirDossier(id, onglet) {
       if (dossier.piecesARefaire.length && $('#m-statut').value !== 'attente') F.toast('Pensez à passer le dossier en « Pièces complémentaires demandées » : le client recevra la liste par e-mail.');
     } catch (ex) { F.toast(ex.message, true); b.disabled = false; }
   });
+  const iaMode = $('#ia-mode'), iaSrc = $('#ia-source'), iaBtn = $('#ia-rediger');
+  if (iaBtn) {
+    iaMode.addEventListener('change', () => { iaSrc.hidden = !['reponse', 'rejet'].includes(iaMode.value); });
+    iaBtn.addEventListener('click', async (e) => {
+      e.preventDefault(); iaBtn.disabled = true; iaBtn.textContent = '✦ Rédaction…';
+      try {
+        const { texte } = await api('/api/dossiers?id=' + d.id, { methode: 'PATCH', corps: { action: 'rediger', mode: iaMode.value, texte: iaSrc.value } });
+        const champ = $('#m-message');
+        if (iaMode.value === 'rejet') { const m = texte.split(/Message au client\s*:?/i); champ.value = (m[1] || texte).trim(); iaSrc.value = (m[0] || '').replace(/^\W*Analyse\W*/i, '').trim(); iaSrc.hidden = false; }
+        else champ.value = texte;
+        champ.focus(); F.toast('Brouillon prêt : relisez avant d\'envoyer.');
+      } catch (ex) { F.toast(ex.message, true); }
+      iaBtn.disabled = false; iaBtn.textContent = '✦ Rédiger avec l\'IA';
+    });
+  }
+  const zoneSyn = $('#synthese-ia');
+  const brancherSyn = () => {
+    const b = $('#syn-lancer'); if (!b) return;
+    b.addEventListener('click', async () => {
+      b.disabled = true; b.textContent = '✦ Analyse en cours…';
+      try {
+        const avant = (d.syntheseIA && d.syntheseIA.date) || '';
+        await api('/api/dossiers?id=' + d.id, { methode: 'PATCH', corps: { action: 'analyser-dossier' } });
+        for (let i = 0; i < 40; i++) {
+          await new Promise((r) => setTimeout(r, 3000));
+          const { dossier } = await api('/api/dossiers?id=' + d.id);
+          if (dossier.syntheseIA && dossier.syntheseIA.date !== avant) { d.syntheseIA = dossier.syntheseIA; remplacer(dossier); break; }
+        }
+      } catch (ex) { F.toast(ex.message, true); }
+      zoneSyn.innerHTML = syntheseHtml(d); brancherSyn();
+    });
+  };
+  if (zoneSyn) brancherSyn();
+  const boutonIA = $('#ia-analyser');
+  if (boutonIA) boutonIA.addEventListener('click', async () => {
+    const cible = ((dossiers.find((x) => x.id === d.id) || d).pieces || []).filter((p) => !(p.controle && p.controle.etat) && !p.suggestionIA);
+    if (!cible.length) { F.toast('Toutes les pièces ont déjà été contrôlées ou analysées.'); return; }
+    boutonIA.disabled = true;
+    try {
+      for (let i = 0; i < cible.length; i++) {
+        boutonIA.textContent = `✦ Analyse ${i + 1} / ${cible.length}…`;
+        const { dossier } = await api('/api/dossiers?id=' + d.id, { methode: 'PATCH', corps: { action: 'analyser-piece', pieceId: cible[i].id } });
+        remplacer(dossier);
+        zoneControle.innerHTML = blocsPieces(dossier);
+      }
+      F.toast('Analyse terminée : confirmez chaque suggestion d\'un clic.');
+    } catch (ex) { F.toast(ex.message, true); }
+    boutonIA.disabled = false; boutonIA.textContent = '✦ Analyser avec l\'IA';
+  });
   zoneControle && zoneControle.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.matches('.motif input')) { e.preventDefault(); e.target.closest('[data-piece]').querySelector('[data-ctrl="ko"]').click(); } });
+  // Message type par étape : proposé tant que l'admin n'a pas écrit son propre texte.
+  const modeleDe = (id) => ((catalogue.modelesMessages || {})[id] || '').replace('{inpi}', $('#m-inpi').value.trim() ? ` (n° ${$('#m-inpi').value.trim()})` : '');
+  let dernierModele = '';
+  // Checklist de validation : frais réels + Kbis obligatoires avant d'enregistrer « Formalité validée ».
+  const blocValid = $('#check-valid'), boutonEnregistrer = document.querySelector('button[type=submit][form=form-maj]');
+  const libelleEnregistrer = boutonEnregistrer ? boutonEnregistrer.textContent : 'Enregistrer';
+  const marquer = (sel, ok) => { const s = document.querySelector(sel + ' .ck-etat'); s.textContent = ok ? '✓ fait' : 'à faire'; s.style.color = ok ? '#2e7d4f' : '#b3261e'; s.style.fontWeight = '600'; };
+  function majChecklist() {
+    const actuel = dossiers.find((x) => x.id === d.id) || d;
+    const visible = $('#m-statut').value === 'valide' && actuel.statut !== 'valide' && !actuel.numeroFacture;
+    blocValid.hidden = !visible;
+    if (!visible) { if (boutonEnregistrer) { boutonEnregistrer.disabled = false; boutonEnregistrer.textContent = libelleEnregistrer; } return; }
+    const montants = ['#m-greffe', '#m-annonce', '#m-autres'].map((s) => $(s).value.trim());
+    const fraisOk = !actuel.fraisAttendus || montants.some((v) => v !== '');
+    const docOk = actuel.documentsFinaux.length > 0;
+    marquer('#ck-frais', fraisOk); marquer('#ck-doc', docOk);
+    const frais = montants.reduce((t, v) => t + (Number(v.replace(',', '.')) || 0), 0);
+    const ttc = Math.round(((actuel.honoraires || 0) * 1.2 + frais - (actuel.acompteHonoraires || 0)) * 100) / 100;
+    const pret = $('#ck-resume'); pret.hidden = !(fraisOk && docOk);
+    if (fraisOk && docOk) {
+      const nb = actuel.documentsFinaux.length;
+      pret.querySelector('strong').textContent = `Prêt : ${nb} document${nb > 1 ? 's' : ''} + facture de ${ttc.toLocaleString('fr-FR', { minimumFractionDigits: 2 })} € TTC`;
+      pret.querySelector('span:not(.ck-ico)').textContent = actuel.deposantEmail || '';
+    }
+    if (boutonEnregistrer) { boutonEnregistrer.disabled = !(fraisOk && docOk); boutonEnregistrer.textContent = fraisOk && docOk ? 'Valider et envoyer e-mail + facture' : 'Complétez les 2 étapes ci-dessus'; }
+  }
+  [['#v-greffe', '#m-greffe'], ['#v-annonce', '#m-annonce'], ['#v-autres', '#m-autres']].forEach(([a, b]) => {
+    $(a).addEventListener('input', () => { $(b).value = $(a).value; majChecklist(); });
+    $(b).addEventListener('input', () => { $(a).value = $(b).value; majChecklist(); });
+  });
+  $('#m-statut').addEventListener('change', majChecklist);
+  $('#v-fichier').addEventListener('change', () => { if ($('#v-fichier').files[0]) $('#v-envoyer').click(); });
+  $('#v-envoyer').addEventListener('click', async (e) => {
+    const bouton = e.currentTarget, f = $('#v-fichier').files[0];
+    if (!f) { F.toast('Choisissez le fichier (Kbis…).', true); return; }
+    if (f.size > catalogue.tailleMaxFinal) { F.toast('Fichier trop volumineux (4 Mo maximum).', true); return; }
+    bouton.disabled = true;
+    try {
+      const frais = { fraisGreffe: $('#m-greffe').value.trim(), fraisAnnonce: $('#m-annonce').value.trim(), autresFrais: $('#m-autres').value.trim() };
+      if (Object.values(frais).some((v) => v !== '')) await api('/api/dossiers?id=' + d.id, { methode: 'PATCH', corps: { action: 'mettre-a-jour', ...frais, notifier: false } });
+      const { dossier } = await api('/api/pieces', { methode: 'POST', corps: { dossierId: d.id, cible: 'final', type: $('#v-type').value, filename: f.name, contentType: f.type || 'application/octet-stream', contentBase64: await F.fichierEnBase64(f) } });
+      remplacer(dossier);
+      fermer(); ouvrirDossier(d.id, 'suivi');
+      const s = document.getElementById('m-statut'); s.value = 'valide'; s.dispatchEvent(new Event('change'));
+      F.toast('Document mis en ligne. Il sera envoyé au client avec l\'e-mail de validation.');
+    } catch (ex) { F.toast(ex.message, true); bouton.disabled = false; }
+  });
+  majChecklist();
+  let reouvrir = false;
+  el.querySelectorAll('[data-avance]').forEach((bt) => bt.addEventListener('click', (ev) => {
+    ev.preventDefault();
+    const s = $('#m-statut'); s.value = bt.dataset.avance; s.dispatchEvent(new Event('change'));
+    if (s.value === 'valide') { blocValid.scrollIntoView({ behavior: 'smooth', block: 'center' }); F.toast('Renseignez les frais et le Kbis pour valider.'); return; }
+    reouvrir = true; $('#form-maj').requestSubmit(boutonEnregistrer);
+  }));
+  const sw = $('#fr-notif');
+  if (sw) { sw.addEventListener('change', () => { $('#m-notifier').checked = sw.checked; }); $('#m-notifier').addEventListener('change', () => { sw.checked = $('#m-notifier').checked; }); sw.checked = $('#m-notifier').checked; }
+  const lienNote = $('#fr-note');
+  if (lienNote) lienNote.addEventListener('click', (ev) => { ev.preventDefault(); $('#m-note').scrollIntoView({ behavior: 'smooth', block: 'center' }); $('#m-note').focus(); });
   $('#m-statut').addEventListener('change', () => {
     const actuel = dossiers.find((x) => x.id === d.id) || d;
-    if ($('#m-statut').value === 'attente' && !$('#m-message').value.trim() && actuel.piecesARefaire.length) {
-      $('#m-message').value = 'Merci de nous transmettre à nouveau : ' + actuel.piecesARefaire.map((p) => `${p.type || p.nom} (${p.controle.motif})`).join(' ; ') + '.';
+    const champ = $('#m-message');
+    const libre = !champ.value.trim() || champ.value === dernierModele || champ.value === actuel.messageClient;
+    if (!libre) return;
+    let texte = modeleDe($('#m-statut').value);
+    if ($('#m-statut').value === 'attente' && actuel.piecesARefaire.length) {
+      texte = 'Merci de nous transmettre à nouveau : ' + actuel.piecesARefaire.map((p) => `${p.type || p.nom} (${p.controle.motif})`).join(' ; ') + '.';
     }
+    champ.value = dernierModele = texte;
+  });
+
+  const libelleFacture = (f) => ({
+    envoyee: `Facture ${f.numero} envoyée au client.`,
+    deja: `Facture ${f.numero} déjà émise.`,
+    'frais-manquants': 'Facture non envoyée : renseignez d\'abord les frais officiels réels (greffe, annonce légale), enregistrez, puis cliquez sur « Émettre et envoyer la facture ».',
+    'honoraires-absents': 'Facture non envoyée : ce dossier n\'a pas d\'honoraires (sur devis).',
+    'mail-non-envoye': `Facture ${f.numero} émise, mais l'e-mail n'a pas pu partir : renvoyez-la ou contactez le client.`,
+    erreur: 'La facture n\'a pas pu être émise : réessayez ou contactez le support.'
+  }[f.etat] || '');
+  const bFacturer = $('#m-facturer');
+  if (bFacturer) bFacturer.addEventListener('click', async () => {
+    bFacturer.disabled = true;
+    try {
+      const { dossier, facture } = await api('/api/dossiers?id=' + d.id, { methode: 'PATCH', corps: { action: 'facturer', renvoyer: !!(d.numeroFacture && d.factureLe), fraisGreffe: $('#m-greffe').value.trim(), fraisAnnonce: $('#m-annonce').value.trim(), autresFrais: $('#m-autres').value.trim() } });
+      remplacer(dossier); fermer();
+      if (!document.getElementById('vue-facturation').hidden) afficherFacturation();
+      F.toast(libelleFacture(facture), facture.etat !== 'envoyee' && facture.etat !== 'deja');
+    } catch (ex) { F.toast(ex.message, true); bFacturer.disabled = false; }
   });
 
   $('#form-maj').addEventListener('submit', async (e) => {
@@ -686,19 +993,24 @@ function ouvrirDossier(id, onglet) {
     const b = e.submitter; b.disabled = true;
     try {
       const assigneOpt = $('#m-assigne').selectedOptions[0];
-      const { dossier, mail } = await api('/api/dossiers?id=' + d.id, { methode: 'PATCH', corps: {
+      const { dossier, mail, facture } = await api('/api/dossiers?id=' + d.id, { methode: 'PATCH', corps: {
         action: 'mettre-a-jour', statut: $('#m-statut').value, messageClient: $('#m-message').value,
         noteInterne: $('#m-note').value, numeroInpi: $('#m-inpi').value.trim(), notifier: $('#m-notifier').checked,
         fraisGreffe: $('#m-greffe').value.trim(), fraisAnnonce: $('#m-annonce').value.trim(), autresFrais: $('#m-autres').value.trim(),
         numeroFacture: $('#m-facture').value.trim(), factureLe: $('#m-facture-le').value,
+        ...($('#m-provision') ? { provisionRecue: $('#m-provision').checked } : {}),
+        ...($('#m-payee') ? { facturePayee: $('#m-payee').checked } : {}),
         assigneId: $('#m-assigne').value, assigneNom: $('#m-assigne').value ? assigneOpt.dataset.nom : ''
       } });
       remplacer(dossier);
       fermer();
+      if (reouvrir && dossier.statut !== 'valide') ouvrirDossier(d.id, 'suivi');
+      const alerteProvision = ['depose', 'greffe'].includes(dossier.statut) && dossier.provisionEstimee && !dossier.provisionRecueLe ? ' Attention : la provision pour frais officiels n\'est pas marquée reçue.' : '';
       if (!document.getElementById('vue-facturation').hidden) afficherFacturation();
       if (!document.getElementById('vue-tableau').hidden) afficherTableau();
-      F.toast(mail && mail.envoye ? `Enregistré. ${d.deposantPrenom || 'Le client'} a été prévenu par e-mail.` : 'Enregistré.' + (mail && mail.raison && mail.raison !== 'aucune notification demandée' ? ` E-mail non envoyé : ${mail.raison}.` : ''));
-    } catch (ex) { F.toast(ex.message, true); b.disabled = false; }
+      F.toast(mail && mail.envoye ? `Enregistré. E-mail envoyé à ${d.deposantEmail || d.deposantPrenom || 'le client'}.` : 'Enregistré.' + (mail && mail.raison === 'aucune notification demandée' ? ' Aucun e-mail envoyé (rien à notifier).' : mail && mail.raison ? ` Attention : e-mail NON envoyé (${mail.raison}).` : ''), !!(mail && !mail.envoye && mail.raison && mail.raison !== 'aucune notification demandée') + alerteProvision);
+      if (facture) setTimeout(() => F.toast(libelleFacture(facture), facture.etat !== 'envoyee' && facture.etat !== 'deja'), 2200);
+    } catch (ex) { F.toast(ex.message, true); b.disabled = false; reouvrir = false; }
   });
 
   $('#fin-envoyer').addEventListener('click', async (e) => {
@@ -733,13 +1045,42 @@ function ouvrirDossier(id, onglet) {
   });
 }
 
+function bandeauxPieces(d) {
+  const attente = d.pieces.filter((p) => p.suggestionIA && !(p.controle && p.controle.etat) && p.suggestionIA.verdict !== 'doute');
+  const refaire = d.piecesARefaire.length;
+  const ok = d.pieces.length && d.pieces.every((p) => p.controle && p.controle.etat === 'ok');
+  return (attente.length ? `<div class="pieces-action ia"><span><b>${attente.length} suggestion${attente.length > 1 ? 's' : ''} de l'IA</b> à appliquer (${attente.filter((p) => p.suggestionIA.verdict === 'conforme').length} conforme${attente.filter((p) => p.suggestionIA.verdict === 'conforme').length > 1 ? 's' : ''}, ${attente.filter((p) => p.suggestionIA.verdict === 'a_refaire').length} à refaire)</span><button type="button" class="btn petit" data-ctrl="ia-tout">Tout appliquer</button></div>` : '')
+    + (refaire && d.statut !== 'attente' ? `<div class="pieces-action ko"><span><b>${refaire} pièce${refaire > 1 ? 's' : ''} à refaire.</b> Le client recevra la liste et les motifs par e-mail.</span><button type="button" class="btn petit" data-ctrl="envoyer-demande">Envoyer la demande au client</button></div>` : '')
+    + (refaire && d.statut === 'attente' ? '<div class="pieces-action"><span><b>Demande envoyée.</b> En attente des nouvelles pièces du client.</span></div>' : '')
+    + (ok && !refaire ? '<div class="pieces-action ok"><span><b>Toutes les pièces sont conformes.</b> Vous pouvez faire avancer le dossier (onglet Suivi).</span></div>' : '');
+}
+function syntheseHtml(d) {
+  const s = d.syntheseIA;
+  const bouton = (t) => `<button type="button" class="btn second petit" id="syn-lancer">${t}</button>`;
+  const tete = (t) => `<div class="ia-barre"><h3 style="margin:0">Synthèse IA</h3>${bouton(t)}</div>`;
+  if (!s) return tete('✦ Analyser le dossier') + '<p class="sec">Claude lit toutes les pièces ensemble : résumé, incohérences, éléments manquants et données à reporter au guichet unique.</p>';
+  if (s.erreur) return tete('✦ Relancer') + `<p class="sec">${esc(s.erreur)}</p>`;
+  const perimee = d.pieces.some((p) => !(s.pieces || []).includes(p.id));
+  const li = (a, f) => a && a.length ? `<ul class="syn-liste">${a.map(f).join('')}</ul>` : '';
+  const lib = { societe: 'Société', personne: 'Personne', acte: 'Acte' };
+  const donnees = Object.entries(s.donnees || {}).map(([k, o]) => `<div><strong>${lib[k] || esc(k)}</strong><dl>${Object.entries(o).map(([c, v]) => `<dt>${esc(c.replace(/_/g, ' '))}</dt><dd>${esc(v)}</dd>`).join('')}</dl></div>`).join('');
+  return tete(perimee ? '✦ Mettre à jour' : '✦ Relancer') +
+    (perimee ? '<p class="sec">Des pièces ont changé depuis cette synthèse.</p>' : '') +
+    `<p class="syn-prio syn-${esc(s.priorite)}">Priorité ${esc(s.priorite)}${s.raisonPriorite ? ' — ' + esc(s.raisonPriorite) : ''}</p>` +
+    `<p>${esc(s.resume)}</p><p><strong>Prochaine action :</strong> ${esc(s.prochaineAction)}</p>` +
+    (s.incoherences && s.incoherences.length ? '<h4>À vérifier</h4>' + li(s.incoherences, (i) => `<li class="${i.gravite === 'bloquant' ? 'bloq' : ''}">${i.gravite === 'bloquant' ? '⛔' : '⚠'} ${esc(i.texte)}</li>`) : '') +
+    (s.manquants && s.manquants.length ? '<h4>Manquant</h4>' + li(s.manquants, (m) => `<li>${esc(m)}</li>`) : '') +
+    (donnees ? `<h4>Données lues dans les pièces</h4><div class="syn-donnees">${donnees}</div>` : '') +
+    `<p class="sec" style="margin-top:10px">Suggestion de l'IA, à vérifier avant toute décision.</p>`;
+}
 function blocsPieces(d) {
-  return `<ul class="fichiers controle-liste">${d.pieces.map((p) => {
+  return bandeauxPieces(d) + `<ul class="fichiers controle-liste">${d.pieces.map((p) => {
     const c = p.controle || {};
     return `<li data-piece="${esc(p.id)}" class="${c.etat === 'ok' ? 'ctrl-ok' : c.etat === 'ko' ? 'ctrl-ko' : ''}">
       <span class="ico-f" aria-hidden="true">${esc(F.extension(p.nom))}</span>
       <span class="nom"><b title="${esc(p.nom)}">${esc(p.nom)}</b><small>${esc(p.type)}${p.taille ? ', ' + F.taille(p.taille) : ''}</small>
         ${c.etat === 'ko' ? `<em class="controle ko">À refaire : ${esc(c.motif)}</em>` : c.etat === 'ok' ? '<em class="controle ok">Conforme</em>' : ''}
+        ${p.suggestionIA && !c.etat ? `<em class="ia-sugg ia-${esc(p.suggestionIA.verdict)}"><b>IA : ${{ conforme: 'conforme', a_refaire: 'à refaire', doute: 'doute' }[p.suggestionIA.verdict] || 'doute'}</b> — ${esc(p.suggestionIA.motif)}${(p.suggestionIA.constats || []).length ? `<small>${p.suggestionIA.constats.map(esc).join(' · ')}</small>` : ''}<button type="button" class="btn-lien" data-ctrl="ia-appliquer">${p.suggestionIA.verdict === 'conforme' ? 'Valider' : p.suggestionIA.verdict === 'a_refaire' ? 'Demander à refaire' : 'Revoir'}</button></em>` : ''}
         <span class="motif" hidden><input type="text" placeholder="Motif : PV non signé, page manquante…" maxlength="300"><button class="btn danger petit" type="button" data-ctrl="ko">Demander à refaire</button></span></span>
       <span class="ctrl-boutons">
         <a href="${esc(p.url)}" target="_blank" rel="noopener">Ouvrir</a>
@@ -803,6 +1144,7 @@ const LIBELLES_JOURNAL = {
   'rgpd-export': 'Export de ses données (RGPD)',
   'rgpd-demande': 'Demande RGPD',
   'compte-cree': 'Compte créé',
+  'profil-modifie': 'Profil modifié',
   'compte-desactive': 'Compte désactivé',
   'compte-reactive': 'Compte réactivé',
   'piece-telechargee': 'Pièce téléchargée'
@@ -825,7 +1167,7 @@ async function chargerJournal() {
 }
 
 async function chargerClients() {
-  ({ clients, conditions } = await api('/api/clients'));
+  ({ clients, conditions, modesFacturation } = await api('/api/clients'));
   const opts = clients.filter((c) => c.actif).map((c) => `<option value="${c.id}">${esc(c.nom)}</option>`).join('');
   document.getElementById('c-client').innerHTML = opts ? '<option value="">Choisir la société</option>' + opts : '<option value="">Ajoutez d\'abord une société cliente</option>';
   ['f-client', 'c-filtre', 'fa-client'].forEach((id) => {
@@ -833,21 +1175,44 @@ async function chargerClients() {
     s.innerHTML = '<option value="">Toutes les sociétés</option>' + clients.map((c) => `<option value="${c.id}">${esc(c.nom)}</option>`).join('');
     s.value = v;
   });
-  document.getElementById('s-conditions').innerHTML = conditions.map((c) => `<option>${esc(c)}</option>`).join('');
   document.getElementById('nav-n-clients').textContent = clients.filter((c) => c.actif).length;
+  document.getElementById('s-mode').innerHTML = modesFacturation.map((m) => `<option>${esc(m)}</option>`).join('');
   afficherClients();
 }
 function afficherClients() {
   document.querySelector('#t-clients tbody').innerHTML = clients.map((c) => `<tr>
-    <td data-tri="${esc(c.nom)}"><div class="cellule-soc"><span class="avatar">${esc(F.initiales(c.nom))}</span><div><span class="soc">${esc(c.nom)}</span>${c.siren ? `<div class="sec num">SIREN ${F.siren(c.siren)}</div>` : ''}${c.actif ? '' : '<div class="sec" style="color:var(--rouge)">Désactivée</div>'}</div></div></td>
-    <td>${esc(c.conditions)}</td>
+    <td data-tri="${esc(c.nom)}"><div class="cellule-soc"><span class="avatar">${esc(F.initiales(c.nom))}</span><div><span class="soc">${esc(c.nom)}</span>${c.siren ? `<div class="sec num" style="white-space:nowrap">SIREN ${F.siren(c.siren)}</div>` : ''}${c.actif ? '' : '<div class="sec" style="color:var(--rouge)">Désactivée</div>'}</div></div></td>
     <td>${esc(c.emailFacturation) || '<span class="sec">—</span>'}</td>
+    <td><select class="mode-fact" data-mode-client="${c.id}" aria-label="Mode de facturation de ${esc(c.nom)}">${modesFacturation.map((m) => `<option${m === c.modeFacturation ? ' selected' : ''}>${esc(m)}</option>`).join('')}</select></td>
+    <td><input class="remise-client" type="number" min="0" max="50" step="0.5" inputmode="decimal" value="${c.remisePourcent || 0}" data-remise-client="${c.id}" aria-label="Remise partenaire de ${esc(c.nom)} en pourcentage" style="width:70px"></td>
     <td class="num" style="text-align:right">${comptes.filter((u) => u.clientId === c.id && u.actif).length}</td>
     <td class="num" style="text-align:right">${dossiers.filter((d) => d.clientId === c.id && !['valide', 'annule', 'brouillon'].includes(d.statut)).length}</td>
-    <td style="text-align:right"><button class="btn second petit" type="button" data-basculer-client="${c.id}">${c.actif ? 'Désactiver' : 'Réactiver'}</button></td>
-  </tr>`).join('') || '<tr><td colspan="6" class="vide-ligne">Aucune société cliente. Ajoutez-en une pour ouvrir des accès à ses salariés.</td></tr>';
+    <td style="text-align:right;white-space:nowrap">${c.actif ? `<button class="btn petit" type="button" data-acces-client="${c.id}" aria-label="Ouvrir un accès pour ${esc(c.nom)}">Ouvrir un accès</button> ` : ''}<button class="btn second petit" type="button" data-basculer-client="${c.id}">${c.actif ? 'Désactiver' : 'Réactiver'}</button></td>
+  </tr>`).join('') || '<tr><td colspan="7" class="vide-ligne">Aucune société cliente. Ajoutez-en une pour ouvrir des accès à ses salariés.</td></tr>';
 }
+document.querySelector('#t-clients tbody').addEventListener('change', async (e) => {
+  const idRemise = e.target.dataset.remiseClient;
+  if (idRemise) {
+    const c = clients.find((x) => x.id === idRemise);
+    try { const { client } = await api('/api/clients?id=' + idRemise, { methode: 'PATCH', corps: { remisePourcent: e.target.value } }); c.remisePourcent = client.remisePourcent; e.target.value = client.remisePourcent; F.toast(client.remisePourcent ? `Remise de ${client.remisePourcent} % enregistrée : elle s'applique aux prochains dossiers de ${c.nom}.` : 'Remise retirée.'); }
+    catch (ex) { e.target.value = c.remisePourcent || 0; F.toast(ex.message, true); }
+    return;
+  }
+  const id = e.target.dataset.modeClient;
+  if (!id) return;
+  const c = clients.find((x) => x.id === id);
+  try { await api('/api/clients?id=' + id, { methode: 'PATCH', corps: { modeFacturation: e.target.value } }); c.modeFacturation = e.target.value; F.toast('Mode de facturation enregistré.'); }
+  catch (ex) { e.target.value = c.modeFacturation; F.toast(ex.message, true); }
+});
 document.querySelector('#t-clients tbody').addEventListener('click', async (e) => {
+  const acces = e.target.dataset.accesClient;
+  if (acces) {
+    montrerVue('comptes');
+    document.getElementById('c-client').value = acces;
+    document.getElementById('ouvrir-acces').open = true;
+    document.getElementById('c-prenom').focus();
+    return;
+  }
   const id = e.target.dataset.basculerClient;
   if (!id) return;
   const c = clients.find((x) => x.id === id);
@@ -860,7 +1225,7 @@ document.getElementById('form-client').addEventListener('submit', async (e) => {
   try {
     await api('/api/clients', { methode: 'POST', corps: {
       nom: document.getElementById('s-nom').value, siren: document.getElementById('s-siren').value,
-      conditions: document.getElementById('s-conditions').value, emailFacturation: document.getElementById('s-email').value
+      emailFacturation: document.getElementById('s-email').value, modeFacturation: document.getElementById('s-mode').value
     } });
     e.target.reset();
     await chargerClients();

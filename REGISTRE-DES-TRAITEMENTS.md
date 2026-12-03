@@ -40,9 +40,9 @@ FORMALYS CONSEIL, SAS au capital de 1 000 €, SIREN 104 941 323, RCS Paris.
 | Données traitées | SIREN, dénomination, forme sociale, capital social, identité des mandataires sociaux ; pièces déposées (statuts, PV d'assemblée, pièces d'identité, attestations de domiciliation…), qui peuvent contenir des données de tiers (dirigeants, bénéficiaires effectifs) |
 | Personnes concernées | Dirigeants et mandataires des sociétés clientes, et le cas échéant des tiers mentionnés dans les pièces déposées |
 | Destinataires externes | Greffes des tribunaux de commerce, INPI / Guichet unique, dans la stricte mesure nécessaire à la formalité |
-| Sous-traitants | Airtable (métadonnées du dossier), Netlify Blobs (fichiers des pièces) |
+| Sous-traitants | Airtable (métadonnées du dossier), Netlify Blobs (fichiers des pièces), Anthropic (assistance IA au contrôle des pièces : suggestion d'avis relue par un juriste, aucune décision automatisée) |
 | Durée de conservation | Durée du mandat, puis 5 ans à compter de la clôture du dossier (délais de conservation applicables aux actes juridiques) |
-| Transferts hors UE | Airtable et Netlify : États-Unis, sous clauses contractuelles types |
+| Transferts hors UE | Airtable, Netlify et Anthropic : États-Unis, sous clauses contractuelles types |
 
 ### 2.3 Notifications et relances par e-mail
 

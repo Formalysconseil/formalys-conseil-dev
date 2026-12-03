@@ -63,4 +63,11 @@ await test('Au-delà du plafond (3000) : la liste est bornée et le drapeau "lim
   assertEqual(r.corps.limite, true);
 });
 
+await test('Alerte de volume : aucune sous 500, « attention » dès 500, « critique » dès 1500', async () => {
+  const lire = async (n) => { base.Dossiers.length = 0; for (let i = 0; i < n; i++) base.Dossiers.push(dossierMinimal(i)); return (await appel(dossiers, '/api/dossiers', { cookie: cAdmin })).corps; };
+  assert(!(await lire(499)).alerte, 'pas d\'alerte à 499');
+  const a = await lire(500); assertEqual(a.alerte, 'attention'); assertEqual(a.volume, 500);
+  assertEqual((await lire(1500)).alerte, 'critique');
+});
+
 resumer();

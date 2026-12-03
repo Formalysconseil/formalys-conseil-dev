@@ -2,7 +2,8 @@
  *
  * Toute page exige une session valide (cookie signé par SESSION_SECRET),
  * sinon redirection vers /connexion.html — à l'exception des pages
- * publiques (connexion, mentions légales, CGU, confidentialité, aide) qui
+ * publiques (connexion, mentions légales, CGU, confidentialité, aide, et le
+ * site vitrine : découvrir, qui sommes-nous, ressources, services, souscrire) qui
  * doivent rester consultables sans compte, notamment depuis les liens du
  * pied de page de connexion.html. Le back-office (admin.html) exige en
  * plus le rôle « admin ».
@@ -14,7 +15,7 @@
  */
 import { lireJeton, lireCookie } from '../lib/session.js';
 
-const PUBLIC = [/^\/connexion(\.html)?$/, /^\/mentions-legales(\.html)?$/, /^\/cgu(\.html)?$/, /^\/confidentialite(\.html)?$/, /^\/aide(\.html)?$/, /^\/assets\//, /^\/api\//, /^\/favicon/, /^\/robots\.txt$/];
+const PUBLIC = [/^\/connexion(\.html)?$/, /^\/mentions-legales(\.html)?$/, /^\/cgu(\.html)?$/, /^\/confidentialite(\.html)?$/, /^\/aide(\.html)?$/, /^\/decouvrir(\.html)?$/, /^\/qui-sommes-nous(\.html)?$/, /^\/ressources(\.html)?$/, /^\/services(\.html)?$/, /^\/partenaires(\.html)?$/, /^\/souscrire(\.html)?$/, /^\/paiement-confirme(\.html)?$/, /^\/demo\/?$/, /^\/assets\//, /^\/api\//, /^\/\.netlify\//, /^\/favicon/, /^\/robots\.txt$/];
 
 export default async (request, context) => {
   const url = new URL(request.url);
@@ -26,6 +27,9 @@ export default async (request, context) => {
   if (!secret) return context.next();
 
   const session = await lireJeton(lireCookie(request), secret);
+  // Visiteur non connecté sur la racine : on montre l'accueil du site (page « Découvrir »),
+  // pas la page de connexion. Connecté, « / » reste l'espace client.
+  if ((!session || session.t) && url.pathname === '/') return context.rewrite('/decouvrir.html');
   if (!session || session.t) {
     const suite = url.pathname + url.search;
     return Response.redirect(new URL('/connexion.html?suite=' + encodeURIComponent(suite), url), 302);

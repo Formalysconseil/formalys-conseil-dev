@@ -17,6 +17,7 @@ import { lister, formuleTexte, TABLES } from './lib/airtable.js';
 import { versDossier } from './lib/modele-dossier.js';
 import { FORMALITES, GRILLE_VALIDITE, ETAPES } from './lib/catalogue.js';
 import { magasin } from './lib/stockage.js';
+import { INFOS_VALIDEES } from './lib/assistant-infos.js';
 
 const MODELE_DEFAUT = 'claude-haiku-5-5';
 const MAX_TOKENS = 700;
@@ -67,7 +68,7 @@ function dateFr(iso) {
   return Number.isNaN(d.getTime()) ? '' : d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
 }
 
-async function dossiersVisibles(u) {
+export async function dossiersVisibles(u) {
   let formule;
   if (u.role === 'admin') formule = undefined;
   else if (u.role === 'referent') formule = `{Client ID}=${formuleTexte(u.clientId || '—')}`;
@@ -103,6 +104,8 @@ RÈGLES STRICTES :
 - Réponds en français, de façon concise et professionnelle, sans formules creuses.
 - Rédige en phrases fluides, comme à l'oral avec un client, plutôt qu'en liste à puces systématique. Le gras (**...**) est réservé à un seul élément vraiment saillant par réponse (la référence du dossier, ou rien du tout) — ne mets jamais en gras chaque ligne ou chaque libellé.
 - Quand on te demande où en est un dossier, intègre dans une réponse naturelle : la date à laquelle il a été reçu par les équipes FORMALYS CONSEIL (si connue), le statut actuel, et la prochaine étape du parcours (si elle est fournie) — sans inventer de délai ni de date que tu n'as pas, et sans présenter ces trois informations comme une liste formelle.
+
+${INFOS_VALIDEES}
 
 CATALOGUE DES FORMALITÉS (honoraires FORMALYS CONSEIL, grille valable jusqu'au ${GRILLE_VALIDITE}, hors frais officiels de greffe/annonce légale/INPI) :
 ${CATALOGUE_TEXTE}

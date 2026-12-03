@@ -5,3 +5,17 @@
 # en local pour lancer `npm test`.
 node_modules
 _site
+
+# Fichiers système macOS
+.DS_Store
+
+# Clone local du dépôt GitHub (ne pas l'imbriquer)
+formalys-conseil-dev/
+
+# Dossiers de travail (aperçus, sauvegardes, documents pour le juriste) — pas du code
+_apercu/
+_sauvegardes/
+_pour-juriste/
+
+# Variables d'environnement réelles
+.env

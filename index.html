@@ -2,11 +2,12 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
+<meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#16253f">
 <title>Espace client — FORMALYS CONSEIL</title>
-<link rel="preload" href="/assets/polices/geist-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/assets/polices/cormorant-garamond-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/polices/source-sans-3-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/polices/source-serif-4-600-700.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
 <link rel="icon" type="image/png" sizes="64x64" href="/favicon.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -15,7 +16,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="FORMALYS">
-<link rel="stylesheet" href="/assets/app.css?v=20261114-v24">
+<link rel="stylesheet" href="/assets/app.css?v=20261124-v28">
+<link rel="stylesheet" href="/assets/client.css?v=11">
 </head>
 <body>
 <a class="lien-evitement" href="#contenu-principal">Aller au contenu principal</a>
@@ -159,6 +161,7 @@
     <div class="assistant-messages" id="assistant-messages" aria-live="polite">
       <div class="assistant-msg assistant-msg-bot">Bonjour, je peux répondre à vos questions sur vos dossiers en cours ou sur une formalité à déposer. Pour une question juridique de fond, vos juristes FORMALYS restent le bon interlocuteur.</div>
     </div>
+    <button class="assistant-juriste" type="button" id="assistant-juriste">Parler à un juriste</button>
     <form class="assistant-saisie" id="assistant-form">
       <input type="text" id="assistant-champ" placeholder="Posez votre question…" autocomplete="off" maxlength="2000">
       <button class="icone-btn" type="submit" aria-label="Envoyer"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
@@ -166,7 +169,8 @@
   </div>
 </div>
 
-<script src="/assets/commun.js?v=20261114-v24"></script>
+<script>if (/^\/demo\/?$/.test(location.pathname)) document.write('<script src="/assets/demo.js?v=2"><\/script>');</script>
+<script src="/assets/commun.js?v=20261122-v25"></script>
 <script src="/assets/compression.js?v=20261114-v24"></script>
 <script>
 'use strict';
@@ -214,6 +218,12 @@ async function demarrer() {
   await charger();
   const id = location.hash.slice(1);
   if (id && dossiers.some((d) => d.id === id)) ouvrirDossier(id);
+  /* Arrivée juste après « Créer mon espace » : accueil + dépôt ouvert. */
+  if (new URLSearchParams(location.search).get('bienvenue')) {
+    history.replaceState(null, '', location.pathname + location.hash);
+    F.toast(`Bienvenue ${moi.prenom} : votre espace est créé. Déposez votre première formalité.`);
+    if (!id) ouvrirDepot();
+  }
 }
 
 async function charger() {
@@ -555,8 +565,9 @@ function ouvrirDepot(brouillon) {
     </div>
     <div class="depot-corps">
       <form class="depot-form" id="form-depot" novalidate>
+        <section class="panier" id="d-panier" hidden aria-live="polite"></section>
         <section>
-          <h2><span class="no-etape">1</span>Quelle formalité ?</h2>
+          <h2><span class="no-etape" id="d-no">1</span><span id="d-titre-formalite">Quelle formalité ?</span></h2>
           <select id="d-formalite" aria-label="Formalité"><option value="">Choisir dans la liste</option>${options}</select>
           <p class="tarif" id="d-tarif">Le tarif de l'accord-cadre s'affiche dès que vous choisissez.</p>
         </section>
@@ -584,6 +595,11 @@ function ouvrirDepot(brouillon) {
           <h2><span class="no-etape">4</span>Précisions <span class="facultatif">facultatif</span></h2>
           <textarea id="d-commentaire" aria-label="Précisions pour nos juristes" placeholder="Nom du nouveau dirigeant, date d'effet, urgence…"></textarea>
         </section>
+        <div class="ajout-lot" id="d-ajout"${brouillon ? ' hidden' : ''}>
+          <button class="btn second" type="button" id="d-ajouter">+ Ajouter à ma sélection</button>
+          <button class="btn-lien" type="button" id="d-dupliquer">Ajouter, puis la même formalité pour une autre société</button>
+          <p class="tarif" style="margin:0">Vous avez plusieurs formalités à déposer ? Ajoutez-les ici : une seule validation, un seul e-mail récapitulatif.</p>
+        </div>
       </form>
 
       <aside class="bordereau" aria-label="Bordereau de dépôt">
@@ -597,11 +613,13 @@ function ouvrirDepot(brouillon) {
           <dt>Société</dt><dd id="b-societe" class="vide-b"></dd>
           <dt>Pièces jointes</dt><dd id="b-pieces" class="vide-b"></dd>
         </dl>
-        <div class="total"><span>Honoraires</span><b class="num" id="b-total">—</b></div>
+        <div id="b-liste" class="b-liste" hidden></div>
+        <div class="total"><span id="b-total-lib">Honoraires</span><b class="num" id="b-total">—</b></div>
         <p class="mention">Hors frais officiels (greffe, annonce légale, INPI), avancés par FORMALYS et refacturés sur justificatifs.</p>
         <p class="erreur" id="d-err" role="alert" hidden></p>
         <div id="b-actions">
-          <button class="btn grand" type="submit" form="form-depot" id="d-envoyer">Envoyer le dossier</button>
+          <p class="mention" id="d-convention">Cette commande est régie par la convention-cadre FORMALYS CONSEIL que vous avez acceptée. En validant, vous vous engagez à payer les honoraires indiqués (facture payable par virement).</p>
+          <button class="btn grand" type="submit" form="form-depot" id="d-envoyer">Je valide et je m'engage à payer</button>
           <p class="info">Confirmation envoyée à ${esc(moi.email)}</p>
         </div>
       </aside>
@@ -625,11 +643,13 @@ function ouvrirDepot(brouillon) {
   /* ── Une case par pièce à fournir ── */
   const AUTRE = 'Autre pièce';
   let tuiles = [];
+  let optionnelles = []; // pièces « selon votre cas » : regroupées dans la case « Autre pièce » pour limiter le nombre de cases
   const facultative = (lib) => /\((si |le cas échéant)/i.test(lib);
   function construireTuiles() {
     const f = formalite();
     const anciennes = new Map(tuiles.map((t) => [t.libelle, t.fichiers]));
-    tuiles = f ? f.pieces.filter((x) => !facultative(x)).concat(f.pieces.filter(facultative), [AUTRE]).map((libelle) => ({ libelle, fichiers: anciennes.get(libelle) || [] })) : [];
+    optionnelles = f ? f.pieces.filter(facultative) : [];
+    tuiles = f ? f.pieces.filter((x) => !facultative(x)).concat([AUTRE]).map((libelle) => ({ libelle, fichiers: anciennes.get(libelle) || [] })) : [];
     // Fichiers déposés dans une case qui n'existe plus (changement de formalité) : rangés dans « Autre pièce ».
     const libelles = new Set(tuiles.map((t) => t.libelle));
     anciennes.forEach((fichiers, lib) => { if (!libelles.has(lib) && tuiles.length) tuiles[tuiles.length - 1].fichiers.push(...fichiers); });
@@ -648,7 +668,8 @@ function ouvrirDepot(brouillon) {
         : verrouille ? '' : `<button type="button" class="retirer" data-retirer="${i}:${j}" aria-label="Retirer ${esc(x.file.name)}">×</button>`}</li>`)).join('');
       const option = t.libelle === AUTRE || facultative(t.libelle);
       const m = t.libelle.match(/^(.*?)\s*\(((?:si |le cas échéant).*)\)$/i);
-      const titre = t.libelle === AUTRE ? `${esc(t.libelle)} <small>(facultatif)</small>`
+      const casOptionnels = optionnelles.length ? `<span class="tuile-cas">Selon votre cas : ${optionnelles.map((o) => esc(o.replace(/\s*\((si |le cas échéant)/i, ' — $1').replace(/\)$/, ''))).join(' ; ')}</span>` : '';
+      const titre = t.libelle === AUTRE ? `${esc(t.libelle)} <small>(facultatif)</small>${casOptionnels}`
         : m ? `${esc(m[1])} <small>${esc(m[2].charAt(0).toUpperCase() + m[2].slice(1))}</small>` : esc(t.libelle);
       return `<div class="tuile ${pleine ? 'pleine' : ''} ${option ? 'autre' : ''}" data-i="${i}" tabindex="${verrouille ? -1 : 0}" role="button" aria-label="Ajouter un fichier : ${esc(t.libelle)}">
         <input type="file" multiple hidden accept="${ext}">
@@ -696,17 +717,37 @@ function ouvrirDepot(brouillon) {
   conteneur.addEventListener('dragleave', (e) => { const t = e.target.closest('.tuile'); if (t) t.classList.remove('survol'); });
   conteneur.addEventListener('drop', (e) => { const t = e.target.closest('.tuile'); if (t) { e.preventDefault(); t.classList.remove('survol'); ajouterFichiers(+t.dataset.i, e.dataTransfer.files); } });
 
-  async function envoyerFichiers(id) {
+  /* Ligne de progression sous le bouton : création 0-5 %, pièces 5-92 %, finalisation 92-100 %. */
+  function ligneProgression(bouton) {
+    const el = document.createElement('div');
+    el.className = 'progres'; el.setAttribute('role', 'progressbar'); el.setAttribute('aria-valuemin', '0'); el.setAttribute('aria-valuemax', '100'); el.setAttribute('aria-label', 'Progression de l\'envoi');
+    el.innerHTML = '<div class="progres-piste"><div class="progres-barre"></div></div><p class="progres-texte" aria-live="polite"></p>';
+    bouton.insertAdjacentElement('afterend', el);
+    const barre = el.querySelector('.progres-barre'), texte = el.querySelector('.progres-texte');
+    return {
+      maj(v, libelle) {
+        const pct = Math.max(0, Math.min(100, Math.round(v * 100)));
+        barre.style.width = pct + '%'; el.setAttribute('aria-valuenow', String(pct));
+        texte.textContent = `${libelle} · ${pct} %`;
+      },
+      retirer() { el.remove(); }
+    };
+  }
+  async function envoyerFichiers(id, prog, lot = tuiles) {
     let echecs = 0;
-    for (const t of tuiles) {
+    const aEnvoyer = lot.flatMap((t) => t.fichiers).filter((x) => x.etat !== 'ok');
+    const total = aEnvoyer.reduce((n, x) => n + Math.max(1, x.file.size), 0);
+    let faits = 0, rang = 0;
+    for (const t of lot) {
       for (const x of t.fichiers) {
         if (x.etat === 'ok') continue;
-        x.etat = 'envoi'; rendreTuiles();
+        x.etat = 'envoi'; rendreTuiles(); rang++;
+        const poids = Math.max(1, x.file.size);
         try {
           await F.envoyerPiece({ dossierId: id, type: t.libelle === AUTRE ? 'Autre' : t.libelle, fichier: x.file, morceau: catalogue.tailleMorceau,
-            progression: (v) => { x.pct = Math.round(v * 100); const em = conteneur.querySelector(`[data-envoi="${CSS.escape(x.file.name)}"]`); if (em) em.textContent = `Envoi… ${x.pct} %`; } });
-          x.etat = 'ok';
-        } catch (err) { x.etat = 'ko'; echecs++; F.toast(`« ${x.file.name} » : ${err.message}`, true); }
+            progression: (v) => { x.pct = Math.round(v * 100); if (prog) prog.maj(0.05 + 0.87 * ((faits + v * poids) / total), `Envoi des pièces ${rang} sur ${aEnvoyer.length}`); const em = conteneur.querySelector(`[data-envoi="${CSS.escape(x.file.name)}"]`); if (em) em.textContent = `Envoi… ${x.pct} %`; } });
+          x.etat = 'ok'; faits += poids;
+        } catch (err) { x.etat = 'ko'; echecs++; faits += poids; F.toast(`« ${x.file.name} » : ${err.message}`, true); }
         rendreTuiles();
       }
     }
@@ -714,25 +755,121 @@ function ouvrirDepot(brouillon) {
   }
   const nbFichiers = () => tuiles.reduce((s, t) => s + t.fichiers.length, 0);
 
+  /* ── Sélection de plusieurs formalités (panier) ── */
+  const panier = [];
+  const blocSociete = () => {
+    const f = formalite(); const sirenTxt = $('#d-siren').value.replace(/\D/g, '');
+    if (f && f.creation) return $('#d-denom').value.trim() ? { nom: $('#d-denom').value.trim(), detail: 'à immatriculer' } : null;
+    if (entreprise && entreprise.trouve) return { nom: entreprise.denomination, detail: `${entreprise.formeJuridique ? entreprise.formeJuridique + ' · ' : ''}SIREN ${F.siren(sirenTxt)}` };
+    if (F.sirenValide(sirenTxt)) return { nom: `SIREN ${F.siren(sirenTxt)}`, detail: '' };
+    return null;
+  };
+  const nbLot = () => panier.length + (formalite() ? 1 : 0);
+  const prixLigne = (h) => (h == null ? 'Sur devis' : F.euros(h).replace(' HT', ''));
+  function erreurCourant() {
+    const f = formalite();
+    if (!f) return 'Choisissez la formalité.';
+    const siren = $('#d-siren').value.replace(/\D/g, '');
+    if (!f.creation && !F.sirenValide(siren)) return 'Indiquez un SIREN valide (9 chiffres).';
+    if (f.creation && !$('#d-denom').value.trim()) return 'Indiquez la dénomination sociale de la société à immatriculer.';
+    if (!nbFichiers() && !dejaEnvoyees.length) return 'Joignez au moins une pièce : cliquez sur la case correspondante (PV, statuts…).';
+    return null;
+  }
+  const instantane = () => {
+    const f = formalite(); const s = blocSociete();
+    return { code: f.code, libelle: f.libelle, honoraires: f.honoraires, creation: !!f.creation, siren: $('#d-siren').value, denom: $('#d-denom').value.trim(),
+      entreprise, commentaire: $('#d-commentaire').value.trim(), tuiles, societe: s ? s.nom : '', dossierId: null, reference: '', fini: false };
+  };
+  function viderFormulaire({ garderSociete }) {
+    tuiles = []; optionnelles = [];
+    $('#d-formalite').value = ''; combo.sync();
+    $('#d-formalite').dispatchEvent(new Event('change'));
+    $('#d-commentaire').value = '';
+    if (!garderSociete) {
+      $('#d-siren').value = ''; $('#d-denom').value = ''; entreprise = null;
+      fiche.className = 'fiche-societe attente';
+      fiche.innerHTML = '<p class="fiche-msg">La forme sociale, la dénomination, le capital et les mandataires s\'affichent ici dès que le SIREN est saisi.</p>';
+    }
+    rendreTuiles();
+  }
+  function rendrePanier() {
+    const bloc = $('#d-panier');
+    bloc.hidden = !panier.length;
+    $('#d-titre-formalite').textContent = panier.length ? 'Ajouter une autre formalité ?' : 'Quelle formalité ?';
+    bloc.innerHTML = panier.length ? `<h2><span class="no-etape ok" aria-hidden="true">✓</span>Votre sélection <small>${panier.length} formalité${panier.length > 1 ? 's' : ''}</small></h2>
+      ${panier.map((it, i) => `<div class="ligne-lot ${it.fini ? 'envoye' : ''}"><span class="ok-lot" aria-hidden="true">${it.fini ? '✓' : i + 1}</span>
+        <div class="t"><b>${esc(it.libelle)}</b><small>${esc(it.societe || 'Société à immatriculer')} · ${it.tuiles.reduce((n, t) => n + t.fichiers.length, 0)} pièce${it.tuiles.reduce((n, t) => n + t.fichiers.length, 0) > 1 ? 's' : ''}${it.reference ? ' · réf. ' + esc(it.reference) : ''}</small></div>
+        <span class="p">${esc(prixLigne(it.honoraires))}</span>
+        ${verrouille || it.dossierId ? '' : `<button type="button" class="btn-lien" data-modifier="${i}">Modifier</button><button type="button" class="retirer" data-supprimer="${i}" aria-label="Retirer ${esc(it.libelle)}">×</button>`}</div>`).join('')}` : '';
+    majValidation(); majBordereau();
+  }
+  function ajouterAuPanier({ dupliquer = false } = {}) {
+    const m = erreurCourant();
+    if (m) { const err = $('#d-err'); err.textContent = m; err.hidden = false; return false; }
+    $('#d-err').hidden = true;
+    const it = instantane();
+    panier.push(it);
+    const code = it.code;
+    viderFormulaire({ garderSociete: !dupliquer });
+    if (dupliquer) { $('#d-formalite').value = code; combo.sync(); $('#d-formalite').dispatchEvent(new Event('change')); }
+    rendrePanier();
+    F.toast(`« ${it.libelle} » ajoutée à votre sélection.`);
+    setTimeout(() => (dupliquer ? $('#d-siren') : combo).focus && (dupliquer ? $('#d-siren').focus() : combo.focus()), 60);
+    return true;
+  }
+  $('#d-ajouter').addEventListener('click', () => ajouterAuPanier());
+  $('#d-dupliquer').addEventListener('click', () => ajouterAuPanier({ dupliquer: true }));
+  $('#d-panier').addEventListener('click', (e) => {
+    const s = e.target.closest('[data-supprimer]'); const mo = e.target.closest('[data-modifier]');
+    if (s) { panier.splice(+s.dataset.supprimer, 1); rendrePanier(); return; }
+    if (mo) {
+      if (formalite() && !confirm('Remplacer la formalité en cours de saisie ?')) return;
+      const it = panier.splice(+mo.dataset.modifier, 1)[0];
+      tuiles = it.tuiles;
+      $('#d-formalite').value = it.code; combo.sync(); $('#d-formalite').dispatchEvent(new Event('change'));
+      $('#d-siren').value = it.siren; $('#d-denom').value = it.denom; entreprise = it.entreprise;
+      if (entreprise && entreprise.trouve) afficherFiche(entreprise);
+      $('#d-commentaire').value = it.commentaire;
+      rendrePanier(); rendreTuiles();
+    }
+  });
+
   function majBordereau() {
     const f = formalite();
     const remplir = (id, html) => { const dd = $(id); dd.classList.toggle('vide-b', !html); dd.innerHTML = html || ''; };
+    const multi = panier.length > 0;
+    el.querySelector('.bordereau').classList.toggle('multi', multi);
+    $('#b-liste').hidden = !multi;
+    ['#b-formalite', '#b-societe', '#b-pieces'].forEach((s) => { const dd = $(s); dd.hidden = multi; if (dd.previousElementSibling) dd.previousElementSibling.hidden = multi; });
     remplir('#b-formalite', f ? esc(f.libelle) : '');
-    const sirenTxt = $('#d-siren').value.replace(/\D/g, '');
-    let soc = '';
-    if (f && f.creation) soc = $('#d-denom').value.trim() ? `${esc($('#d-denom').value.trim())}<br><span style="color:var(--muted);font-weight:400">à immatriculer</span>` : '';
-    else if (entreprise && entreprise.trouve) soc = `${esc(entreprise.denomination)}<br><span class="num" style="color:var(--muted);font-weight:400">${esc(entreprise.formeJuridique || '')}${entreprise.formeJuridique ? '<br>' : ''}SIREN ${F.siren(sirenTxt)}</span>`;
-    else if (F.sirenValide(sirenTxt)) soc = `<span class="num">SIREN ${F.siren(sirenTxt)}</span>`;
-    remplir('#b-societe', soc);
+    const s = blocSociete();
+    remplir('#b-societe', s ? `${esc(s.nom)}${s.detail ? `<br><span class="num" style="color:var(--muted);font-weight:400">${esc(s.detail)}</span>` : ''}` : '');
     const lignes = [];
     tuiles.forEach((t) => t.fichiers.forEach((x) => lignes.push(x.file.name)));
     dejaEnvoyees.forEach((p) => lignes.push(p.nom));
     remplir('#b-pieces', lignes.length ? `<ul>${lignes.map((n) => `<li>${esc(n)}</li>`).join('')}</ul>` : '');
-    $('#b-total').textContent = f ? (f.honoraires == null ? 'Sur devis' : F.euros(f.honoraires).replace(' HT', '')) : '—';
+    if (multi) {
+      $('#b-liste').innerHTML = panier.map((it, i) => `<div class="b-ligne"><span><b>${i + 1} · ${esc(it.libelle)}</b><small>${esc(it.societe || 'Société à immatriculer')}${it.reference ? ' · ' + esc(it.reference) : ''}</small></span><span class="num">${esc(prixLigne(it.honoraires))}</span></div>`).join('')
+        + (f ? `<div class="b-ligne en-cours"><span><b>${panier.length + 1} · ${esc(f.libelle)}</b><small>en cours de saisie</small></span><span class="num">${esc(prixLigne(f.honoraires))}</span></div>` : '');
+    }
+    const lot = panier.map((it) => it.honoraires).concat(f ? [f.honoraires] : []);
+    const somme = lot.reduce((t, h) => t + (typeof h === 'number' ? h : 0), 0), devis = lot.filter((h) => h == null).length;
+    $('#b-total-lib').textContent = lot.length > 1 ? `Honoraires (${lot.length} formalités)` : 'Honoraires';
+    $('#b-total').textContent = !lot.length ? '—' : devis === lot.length ? 'Sur devis' : prixLigne(somme) + (devis ? ` + ${devis} sur devis` : '');
   }
 
+  /* Wording de la Commande (convention-cadre, art. 4.3) ; une demande sur devis n'engage pas à payer. */
+  const libelleValidation = () => { const f = formalite(); const n = panier.length + (f ? 1 : 0); return n > 1 ? `Je valide les ${n} formalités et je m'engage à payer` : (f && f.honoraires == null ? 'Envoyer la demande de devis' : 'Je valide et je m\'engage à payer'); };
+  const majValidation = () => {
+    const f = formalite(); const devis = !!(f && f.honoraires == null) && !panier.length;
+    $('#d-envoyer').textContent = libelleValidation();
+    $('#d-convention').textContent = devis
+      ? 'Demande sur devis : nous vous répondons avec un devis, sans engagement de votre part.'
+      : (panier.length + (f ? 1 : 0) > 1 ? 'Ces commandes sont régies par la convention-cadre FORMALYS CONSEIL que vous avez acceptée. En validant, vous vous engagez à payer les honoraires indiqués : une facture par formalité, à sa validation (payable par virement).' : 'Cette commande est régie par la convention-cadre FORMALYS CONSEIL que vous avez acceptée. En validant, vous vous engagez à payer les honoraires indiqués (facture payable par virement).');
+  };
   $('#d-formalite').addEventListener('change', () => {
     const f = formalite();
+    majValidation();
     $('#d-tarif').innerHTML = !f ? 'Le tarif de l\'accord-cadre s\'affiche dès que vous choisissez.'
       : f.honoraires == null ? 'Sur devis : nous vous adressons un devis après étude de la demande.'
       : `<b>${F.euros(f.honoraires)}</b> d'honoraires (accord-cadre), hors frais officiels.`;
@@ -796,12 +933,77 @@ function ouvrirDepot(brouillon) {
     $('#b-no').innerHTML = 'N° <b>' + esc(brouillon.reference) + '</b>';
     majBordereau();
   } else {
-    majBordereau();
+    rendrePanier();
     setTimeout(() => combo.focus(), 80);
+  }
+
+  /* Envoi de la sélection : un dossier par formalité ; au-delà d'une, pas de mail par dossier mais un seul récapitulatif. */
+  async function soumettrePanier() {
+    const err = $('#d-err');
+    const montrer = (m) => { err.textContent = m; err.hidden = false; };
+    err.hidden = true;
+    if (formalite()) { if (!ajouterAuPanier()) return; }
+    else if (!panier.length) return montrer('Choisissez la formalité.');
+    const n = panier.length;
+    const bouton = $('#d-envoyer');
+    bouton.disabled = true; bouton.textContent = 'Envoi en cours…';
+    const prog = ligneProgression(bouton);
+    try {
+      let dernier = null;
+      for (let i = 0; i < n; i++) {
+        const it = panier[i];
+        if (it.fini) continue;
+        const sous = { maj: (v, l) => prog.maj((i + v) / n, n > 1 ? `Formalité ${i + 1} sur ${n} · ${l}` : l) };
+        sous.maj(0.02, 'Création du dossier');
+        if (!it.dossierId) {
+          const { dossier } = await api('/api/dossiers', { methode: 'POST', corps: { codeFormalite: it.code, siren: it.siren.replace(/\D/g, ''), denomination: it.denom, commentaire: it.commentaire } });
+          it.dossierId = dossier.id; it.reference = dossier.reference;
+        }
+        sous.maj(0.05, 'Dossier créé');
+        const echecs = await envoyerFichiers(it.dossierId, sous, it.tuiles);
+        if (echecs) {
+          prog.retirer();
+          montrer(`${pluriel(echecs, 'fichier')} n'${echecs > 1 ? 'ont' : 'a'} pas pu être envoyé${echecs > 1 ? 's' : ''} (formalité ${i + 1} : ${it.libelle}). Retirez-le${echecs > 1 ? 's' : ''} ou réessayez : tout ce qui est déjà envoyé est conservé.`);
+          bouton.disabled = false; bouton.textContent = 'Réessayer l\'envoi';
+          it.tuiles.forEach((t) => t.fichiers.filter((x) => x.etat === 'ko').forEach((x) => { x.etat = ''; }));
+          rendrePanier();
+          return;
+        }
+        sous.maj(0.92, 'Finalisation du dossier');
+        dernier = await api('/api/dossiers?id=' + it.dossierId, { methode: 'PATCH', corps: n > 1 ? { action: 'finaliser', groupe: true } : { action: 'finaliser' } });
+        it.fini = true; it.reference = dernier.dossier.reference;
+      }
+      let mailEnvoye = !!(dernier && dernier.mail && dernier.mail.envoye);
+      if (n > 1) {
+        prog.maj(0.98, 'E-mail récapitulatif');
+        try { const r = await api('/api/dossiers?id=' + panier[0].dossierId, { methode: 'PATCH', corps: { action: 'recap-depot', ids: panier.map((x) => x.dossierId) } }); mailEnvoye = !!(r.mail && r.mail.envoye); if (!mailEnvoye) F.toast('E-mail récapitulatif non envoyé' + (r.mail && r.mail.raison ? ' : ' + r.mail.raison : '') + '. Vos dossiers sont bien enregistrés.', true); }
+        catch (ex) { F.toast('Dossiers enregistrés, mais l\'e-mail récapitulatif n\'a pas pu partir : ' + ex.message, true); }
+      }
+      prog.maj(1, n > 1 ? 'Dossiers envoyés' : 'Dossier envoyé');
+      $('#b-no').innerHTML = n > 1 ? `<b>${n}</b> dossiers` : 'N° <b>' + esc(panier[0].reference) + '</b>';
+      el.querySelectorAll('#form-depot input, #form-depot select, #form-depot textarea, #form-depot button').forEach((x) => { x.disabled = true; });
+      verrouille = true; rendreTuiles(); rendrePanier();
+      $('#d-ajout').hidden = true;
+      el.querySelectorAll('#form-depot > section:not(.panier)').forEach((x) => { x.hidden = true; });
+      $('.bordereau').insertAdjacentHTML('beforeend', `<div class="tampon" aria-hidden="true"><b>ENVOYÉ</b><small>${new Date().toLocaleDateString('fr-FR')}</small></div>`);
+      $('#b-actions').innerHTML = `<div class="suite-envoi" role="status">
+        <p>${n > 1
+          ? (mailEnvoye ? `${n} formalités enregistrées. Un e-mail récapitulatif vient de partir à <strong>${esc(moi.email)}</strong>. <span class="note-spam">Rien reçu ? Vérifiez vos courriers indésirables et ajoutez notre adresse à vos contacts.</span>` : `${n} formalités enregistrées. Elles sont bien reçues et consultables dans votre espace.`)
+          : (mailEnvoye ? `Dossier enregistré. Une confirmation vient de partir à <strong>${esc(moi.email)}</strong>. <span class="note-spam">Rien reçu ? Vérifiez vos courriers indésirables et ajoutez notre adresse à vos contacts.</span>` : 'Dossier enregistré. Il est bien reçu et consultable dans votre espace.')}</p>
+        <button class="btn grand" type="button" data-fermer style="width:100%">Voir mes dossiers</button>
+        <p class="info"><button class="btn-lien" type="button" id="encore">Déposer d'autres formalités</button></p></div>`;
+      $('#encore').addEventListener('click', () => { fermer(); ouvrirDepot(); });
+    } catch (ex) {
+      prog.retirer();
+      montrer(ex.message);
+      bouton.disabled = false; bouton.textContent = libelleValidation();
+      rendrePanier();
+    }
   }
 
   $('#form-depot').addEventListener('submit', async (e) => {
     e.preventDefault();
+    if (!brouillon) return soumettrePanier();
     const err = $('#d-err');
     const montrer = (m) => { err.textContent = m; err.hidden = false; };
     err.hidden = true;
@@ -814,6 +1016,8 @@ function ouvrirDepot(brouillon) {
 
     const bouton = $('#d-envoyer');
     bouton.disabled = true; bouton.textContent = 'Envoi en cours…';
+    const prog = ligneProgression(bouton);
+    prog.maj(0.02, 'Création du dossier');
     try {
       if (!dossierId) {
         const { dossier } = await api('/api/dossiers', { methode: 'POST', corps: {
@@ -822,27 +1026,32 @@ function ouvrirDepot(brouillon) {
         dossierId = dossier.id;
         $('#b-no').innerHTML = 'N° <b>' + esc(dossier.reference) + '</b>';
       }
-      const echecs = await envoyerFichiers(dossierId);
+      prog.maj(0.05, 'Dossier créé');
+      const echecs = await envoyerFichiers(dossierId, prog);
       if (echecs) {
+        prog.retirer();
         montrer(`${pluriel(echecs, 'fichier')} n'${echecs > 1 ? 'ont' : 'a'} pas pu être envoyé${echecs > 1 ? 's' : ''}. Retirez-le${echecs > 1 ? 's' : ''} ou réessayez : les autres pièces sont conservées.`);
         bouton.disabled = false; bouton.textContent = 'Réessayer l\'envoi';
         tuiles.forEach((t) => t.fichiers.filter((x) => x.etat === 'ko').forEach((x) => { x.etat = ''; }));
         rendreTuiles();
         return;
       }
+      prog.maj(0.92, 'Finalisation du dossier');
       const { dossier, mail } = await api('/api/dossiers?id=' + dossierId, { methode: 'PATCH', corps: { action: 'finaliser' } });
+      prog.maj(1, 'Dossier envoyé');
       $('#b-no').innerHTML = 'N° <b>' + esc(dossier.reference) + '</b>';
       el.querySelectorAll('#form-depot input, #form-depot select, #form-depot textarea').forEach((x) => { x.disabled = true; });
       verrouille = true; rendreTuiles();
       $('.bordereau').insertAdjacentHTML('beforeend', `<div class="tampon" aria-hidden="true"><b>ENVOYÉ</b><small>${new Date().toLocaleDateString('fr-FR')}</small></div>`);
       $('#b-actions').innerHTML = `<div class="suite-envoi" role="status">
-        <p>${mail && mail.envoye ? `Dossier enregistré. Une confirmation vient de partir à <strong>${esc(moi.email)}</strong>.` : 'Dossier enregistré. Il est bien reçu et consultable dans votre espace.'}</p>
+        <p>${mail && mail.envoye ? `Dossier enregistré. Une confirmation vient de partir à <strong>${esc(moi.email)}</strong>. <span class="note-spam">Rien reçu ? Vérifiez vos courriers indésirables et ajoutez notre adresse à vos contacts.</span>` : 'Dossier enregistré. Il est bien reçu et consultable dans votre espace.'}</p>
         <button class="btn grand" type="button" data-fermer style="width:100%">Voir mes dossiers</button>
         <p class="info"><button class="btn-lien" type="button" id="encore">Déposer une autre formalité</button></p></div>`;
       $('#encore').addEventListener('click', () => { fermer(); ouvrirDepot(); });
     } catch (ex) {
+      prog.retirer();
       montrer(ex.message);
-      bouton.disabled = false; bouton.textContent = 'Envoyer le dossier';
+      bouton.disabled = false; bouton.textContent = libelleValidation();
     }
   });
 }
@@ -871,6 +1080,12 @@ function ouvrirDossier(id) {
         <label class="champ" style="margin:14px 0 0"><span>Message pour nos juristes (facultatif)</span><textarea id="msg-complement"></textarea></label>
         <button class="btn" type="button" id="btn-ajout" style="margin-top:14px">Transmettre le complément</button>
       </div>`}
+      ${d.provisionDue ? `<div class="bloc bloc-provision">
+        <h3>Provision à régler : ${F.euros(d.provisionEstimee).replace(' HT', ' TTC')}</h3>
+        <p class="chapo">Frais officiels estimés (greffe, annonce légale), avancés pour votre compte sans marge. Nous déposons dès réception du virement ; le réel est refacturé sur justificatifs et tout excédent vous est déduit ou restitué.</p>
+        ${d.virement ? `<dl class="fiche"><dt>Bénéficiaire</dt><dd>${esc(d.virement.beneficiaire)}</dd><dt>IBAN</dt><dd class="num">${esc(d.virement.iban)}</dd>${d.virement.bic ? `<dt>BIC</dt><dd class="num">${esc(d.virement.bic)}</dd>` : ''}<dt>Référence</dt><dd class="num">${esc(d.virement.reference)}</dd></dl>`
+          : '<p class="chapo">Nos coordonnées bancaires vous sont communiquées sur demande à contact@formalysconseil.fr.</p>'}
+      </div>` : ''}
       <div class="bloc">
         <h3>${esc(d.formalite)}</h3>
         ${d.statut === 'annule' ? '<p class="chapo">Dossier annulé.</p>' : F.etapes(d, catalogue)}
@@ -890,7 +1105,7 @@ function ouvrirDossier(id) {
           ${d.mandataires && d.mandataires.length ? `<dt>Mandataires sociaux</dt><dd>${d.mandataires.map(esc).join('<br>')}</dd>` : ''}
           <dt>Honoraires</dt><dd class="num">${F.euros(d.honoraires)}${d.honoraires != null ? ', hors frais officiels' : ''}</dd>
           ${d.fraisTotal ? `<dt>Frais officiels</dt><dd class="num">${[['Greffe', d.fraisGreffe], ['Annonce légale', d.fraisAnnonce], ['Autres', d.autresFrais]].filter(([, v]) => v).map(([l, v]) => `${l} : ${F.euros(v).replace(' HT', '')}`).join('<br>')}</dd>` : ''}
-          ${d.numeroFacture ? `<dt>Facture</dt><dd>N° ${esc(d.numeroFacture)}${d.factureLe ? ' du ' + F.date(d.factureLe) : ''}</dd>` : ''}
+          ${d.numeroFacture ? `<dt>Facture</dt><dd>N° ${esc(d.numeroFacture)}${d.factureLe ? ' du ' + F.date(d.factureLe) : ''}${d.factureLe ? ` · <span class="badge ${d.facturePayeeLe ? 'valide' : 'attente'}">${d.facturePayeeLe ? 'Payée le ' + F.date(d.facturePayeeLe) : 'À payer'}</span><br><a href="/api/facture?dossier=${encodeURIComponent(d.id)}" target="_blank" rel="noopener">Télécharger la facture (PDF)</a>` : ''}</dd>` : ''}
           <dt>Déposé le</dt><dd>${F.dateHeure(d.deposeLe)}${moi.role === 'referent' ? ', par ' + esc(d.deposantNom) : ''}</dd>
           ${d.numeroInpi ? `<dt>N° de dossier INPI</dt><dd class="num">${esc(d.numeroInpi)}</dd>` : ''}
           ${d.commentaire ? `<dt>Vos précisions</dt><dd style="white-space:pre-line">${esc(d.commentaire)}</dd>` : ''}
@@ -1094,6 +1309,19 @@ demarrer();
     liste.scrollTop = liste.scrollHeight;
     return div;
   }
+
+  const boutonJuriste = document.getElementById('assistant-juriste');
+  boutonJuriste.addEventListener('click', async () => {
+    const message = champ.value.trim();
+    if (!message && !historique.length) { ajouterMessage('bot', 'Écrivez votre question dans le champ ci-dessous, puis cliquez à nouveau sur « Parler à un juriste » : elle sera transmise à nos juristes avec vos dossiers récents.'); champ.focus(); return; }
+    boutonJuriste.disabled = true;
+    try {
+      await F.api('/api/assistant-transfert', { methode: 'POST', corps: { message, historique } });
+      champ.value = '';
+      ajouterMessage('bot', 'Votre demande est transmise à nos juristes, avec le contexte de vos dossiers. Vous recevrez une réponse par e-mail.');
+    } catch (ex) { ajouterMessage('bot', ex.message || 'Le transfert a échoué. Écrivez-nous à contact@formalysconseil.fr.'); }
+    finally { boutonJuriste.disabled = false; }
+  });
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault();

@@ -5,6 +5,7 @@
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
   async function api(chemin, { methode = 'GET', corps } = {}) {
+    if (window.FORMALYS_DEMO) return window.FORMALYS_DEMO.api(chemin, { methode, corps }); // mode démonstration (/demo)
     let r;
     try {
       r = await fetch(chemin, {

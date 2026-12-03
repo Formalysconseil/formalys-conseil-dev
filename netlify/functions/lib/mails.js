@@ -26,7 +26,7 @@ function gabarit(titre, blocsHtml, lien) {
   ${lien ? `<p style="margin:26px 0 6px;"><a href="${esc(lien)}" style="display:inline-block;background:#b48642;color:#ffffff;text-decoration:none;padding:12px 22px;border-radius:4px;font-size:14px;font-weight:bold;">Suivre mes dossiers</a></p>` : ''}
 </td></tr>
 <tr><td style="padding:16px 28px;background:#faf8f3;border-top:1px solid #e9e3d7;font-size:11.5px;color:#48566f;font-family:Helvetica,Arial,sans-serif;">
-  FORMALYS CONSEIL — SAS au capital de 1 000 € — 173 rue de Courcelles, 75017 Paris<br>Message automatique, merci de ne pas y répondre directement.
+  <a href="https://formalysconseil.fr" style="color:#48566f;text-decoration:none;">FORMALYS CONSEIL — SAS au capital de 1&nbsp;000&nbsp;€ — 173&nbsp;rue de Courcelles, 75017&nbsp;Paris</a><br><span style="color:#48566f;">Message automatique, merci de ne pas y répondre directement.</span>
 </td></tr></table></td></tr></table></body></html>`;
 }
 
@@ -54,15 +54,43 @@ const ETAPES_SUIVI = [
 const nomSociete = (d) => d.denomination ? `${d.denomination}${d.siren ? ' (SIREN ' + d.siren + ')' : ''}` : (d.siren ? 'SIREN ' + d.siren : '—');
 const listePieces = (d) => (d.pieces || []).map((p) => p.type || p.nom);
 
+/* ── Provision pour frais officiels : instructions de virement ─────────────
+   Affichées dans la confirmation de dépôt et dans les relances, tant que la
+   provision n'est pas reçue. IBAN/BIC : variables FORMALYS_IBAN / FORMALYS_BIC. */
+export const provisionDue = (d) => typeof d.provisionEstimee === 'number' && d.provisionEstimee > 0 && !d.provisionRecueLe;
+function lignesVirement(d) {
+  const l = [['Bénéficiaire', 'FORMALYS CONSEIL']];
+  if (process.env.FORMALYS_IBAN) l.push(['IBAN', process.env.FORMALYS_IBAN]);
+  if (process.env.FORMALYS_BIC) l.push(['BIC', process.env.FORMALYS_BIC]);
+  l.push(['Référence à indiquer', d.reference]);
+  return l;
+}
+function blocProvision(d) {
+  if (!provisionDue(d)) return { texte: [], html: '' };
+  const montant = euros(d.provisionEstimee).replace(' HT', '');
+  const lignes = lignesVirement(d);
+  const sansIban = !process.env.FORMALYS_IBAN;
+  const texte = ['', 'PROVISION POUR FRAIS OFFICIELS',
+    `Pour déposer votre formalité, nous avons besoin d'une provision de ${montant} TTC correspondant aux frais officiels estimés (greffe, annonce légale). Elle est avancée pour votre compte, sans marge : le réel est refacturé sur justificatifs, et tout excédent est déduit de votre facture ou restitué.`,
+    ...lignes.map(([a, b]) => `${a} : ${b}`),
+    ...(sansIban ? ["Nos coordonnées bancaires vous sont communiquées sur simple demande à contact@formalysconseil.fr."] : []), ''];
+  const html = `<h2 style="font-size:15px;margin:18px 0 6px;color:#0f1d35;font-family:Georgia,serif;font-weight:normal;">Provision pour frais officiels</h2>`
+    + para(`Pour déposer votre formalité, nous avons besoin d'une provision de <strong>${esc(montant)} TTC</strong> correspondant aux frais officiels estimés (greffe, annonce légale). Elle est avancée pour votre compte, sans marge : le réel est refacturé sur justificatifs, et tout excédent est déduit de votre facture ou restitué.`)
+    + tableau(lignes.map(([a, b]) => ligne(a, b)))
+    + (sansIban ? para('<span style="color:#48566f;font-size:12.5px;">Nos coordonnées bancaires vous sont communiquées sur simple demande à contact@formalysconseil.fr.</span>') : '');
+  return { texte, html };
+}
+
 export function mailConfirmationDepot(d) {
   const pieces = listePieces(d);
-  const lien = urlSite() ? urlSite() + '/' : '';
+  const lien = urlSite() ? urlSite() + '/connexion.html?suite=%2F' : '';
   const prenom = d.deposantPrenom ? ' ' + d.deposantPrenom : '';
   const texte = [
     `Bonjour${prenom},`,
     '',
     `Nous vous confirmons la bonne réception de votre demande de formalité. Elle est enregistrée sous la référence ${d.reference}.`,
     '',
+    ...(d.honoraires != null ? ['Cette commande est régie par la convention-cadre FORMALYS CONSEIL que vous avez acceptée. Vous vous êtes engagé à payer les honoraires indiqués ci-dessous : la facture vous est adressée et payable par virement à réception.', ''] : []),
     'VOTRE DEMANDE',
     `Formalité : ${d.formalite}`,
     `Société : ${nomSociete(d)}`,
@@ -71,6 +99,7 @@ export function mailConfirmationDepot(d) {
     `Pièces transmises (${pieces.length}) :`,
     ...pieces.map((p) => '  - ' + p),
     '',
+    ...blocProvision(d).texte,
     'LE TRAITEMENT DE VOTRE DOSSIER',
     ...ETAPES_SUIVI.map(([n, t, x]) => `${n}. ${t} : ${x}`),
     '',
@@ -89,6 +118,7 @@ export function mailConfirmationDepot(d) {
   const html = gabarit('Nous avons bien reçu votre formalité', [
     para(`Bonjour${esc(prenom)},`),
     para(`Nous vous confirmons la bonne réception de votre demande de formalité. Elle est enregistrée sous la référence <strong>${esc(d.reference)}</strong>.`),
+    ...(d.honoraires != null ? [para('Cette commande est régie par la <strong>convention-cadre FORMALYS CONSEIL</strong> que vous avez acceptée. Vous vous êtes engagé à payer les honoraires indiqués ci-dessous : la facture vous est adressée et payable par virement à réception.')] : []),
     tableau([
       ligne('Formalité', d.formalite),
       ligne('Société', nomSociete(d)),
@@ -96,6 +126,7 @@ export function mailConfirmationDepot(d) {
       ligne('Reçue le', dateFr(d.deposeLe)),
       lignePieces(`Pièces transmises (${pieces.length})`, pieces)
     ]),
+    blocProvision(d).html,
     `<h2 style="font-size:15px;margin:18px 0 6px;color:#0f1d35;font-family:Georgia,serif;font-weight:normal;">Le traitement de votre dossier</h2>`,
     etapesHtml,
     para('Vous pouvez suivre l\'avancement à tout moment depuis votre espace.'),
@@ -140,13 +171,14 @@ export function mailNotificationInterne(d, objet) {
 
 export function mailChangementStatut(d, nouveauStatut, message) {
   const etape = etapeParId(nouveauStatut);
-  const lien = urlSite() ? urlSite() + '/' : '';
+  const lien = urlSite() ? urlSite() + '/connexion.html?suite=%2F' : '';
   const intro = {
+    recu: 'Nous avons bien reçu votre dossier.',
     analyse: 'Nos juristes ont commencé la vérification de vos pièces.',
     attente: 'Pour poursuivre votre formalité, nous avons besoin de pièces ou d\'informations complémentaires. Vous pouvez les ajouter directement depuis votre espace, dans le détail du dossier.',
     depose: 'Votre formalité a été déposée sur le guichet unique de l\'INPI.',
     greffe: 'Votre formalité est en cours d\'instruction par le greffe.',
-    valide: 'Bonne nouvelle : votre formalité a été validée. Les documents définitifs sont disponibles dans votre espace dès leur mise en ligne.',
+    valide: 'Bonne nouvelle : votre formalité a été validée. Votre Kbis et vos documents définitifs sont joints à cet e-mail ; vous les retrouvez aussi dans votre espace, rubrique « Mes dossiers ».',
     annule: 'Votre dossier a été annulé.'
   }[nouveauStatut] || 'Le statut de votre dossier a évolué.';
   const texte = [
@@ -154,6 +186,7 @@ export function mailChangementStatut(d, nouveauStatut, message) {
     `Votre dossier ${d.reference} (${d.denomination || d.siren || ''} — ${d.formalite}) passe à l'étape : ${etape ? etape.libelle : nouveauStatut}.`, '',
     intro,
     nouveauStatut === 'attente' && (d.piecesARefaire || []).length ? `\nPièces à refaire :\n${d.piecesARefaire.map((p) => `  - ${p.type || p.nom} : ${p.controle.motif}`).join('\n')}` : '',
+    d.numeroInpi && ['depose','greffe','valide'].includes(nouveauStatut) ? `\nN° de dossier INPI : ${d.numeroInpi}` : '',
     message ? `\nMessage de FORMALYS CONSEIL :\n${message}` : '', '',
     lien ? `Suivre mes dossiers : ${lien}` : '', '',
     "L'équipe FORMALYS CONSEIL"
@@ -161,7 +194,7 @@ export function mailChangementStatut(d, nouveauStatut, message) {
   const html = gabarit(etape ? etape.libelle : 'Mise à jour de votre dossier', [
     para(`Bonjour ${esc(d.deposantPrenom || '')},`),
     para(esc(intro)),
-    tableau([ligne('Référence', d.reference), ligne('Société', d.denomination || d.siren || ''), ligne('Formalité', d.formalite), ligne('Nouvelle étape', etape ? etape.libelle : nouveauStatut)]),
+    tableau([ligne('Référence', d.reference), ligne('Société', d.denomination || d.siren || ''), ligne('Formalité', d.formalite), ligne('Nouvelle étape', etape ? etape.libelle : nouveauStatut), ...(d.numeroInpi && ['depose','greffe','valide'].includes(nouveauStatut) ? [ligne('N° de dossier INPI', d.numeroInpi)] : [])]),
     nouveauStatut === 'attente' && (d.piecesARefaire || []).length ? `<div style="background:rgba(201,120,26,.12);border-left:3px solid #c9781a;padding:12px 14px;margin:6px 0 10px;font-size:13.5px;line-height:1.55;font-family:Helvetica,Arial,sans-serif;"><strong>Pièces à refaire</strong><br>${d.piecesARefaire.map((p) => `${esc(p.type || p.nom)} : ${esc(p.controle.motif)}`).join('<br>')}</div>` : '',
     message ? `<div style="background:#faf8f3;border-left:3px solid #0f1d35;padding:12px 14px;margin:6px 0 4px;font-size:13.5px;line-height:1.55;white-space:pre-line;font-family:Helvetica,Arial,sans-serif;"><strong>Message de FORMALYS CONSEIL</strong><br>${esc(message)}</div>` : ''
   ].join(''), lien);
@@ -208,6 +241,27 @@ export function mailReinitialisation(u, lien) {
     para('<span style="color:#48566f;font-size:12.5px;">Si vous n\'êtes pas à l\'origine de cette demande, ignorez cet e-mail : votre mot de passe actuel reste valable.</span>')
   ].join(''), lien).replace('Suivre mes dossiers', 'Choisir un nouveau mot de passe');
   return avecLogo({ to: u.email, subject: 'Réinitialisation de votre mot de passe — FORMALYS CONSEIL', text: texte, html });
+}
+
+export function mailRelanceProvision(d, numero) {
+  const lien = urlSite() ? urlSite() + '/connexion.html?suite=%2F' : '';
+  const bloc = blocProvision(d);
+  const montant = euros(d.provisionEstimee).replace(' HT', '');
+  const texte = [
+    `Bonjour ${d.deposantPrenom || ''},`.trim(), '',
+    `Nous n'avons pas encore reçu la provision de ${montant} TTC pour les frais officiels de votre formalité « ${d.formalite} » (réf. ${d.reference}). Nous ne pouvons pas la déposer sans elle.`,
+    ...bloc.texte.slice(2), '',
+    'Si le virement est déjà parti, merci de ne pas tenir compte de ce message.', '',
+    'Bien cordialement,', "L'équipe FORMALYS CONSEIL"
+  ].join('\n');
+  const html = gabarit(numero > 1 ? 'Votre provision est toujours attendue' : 'Provision pour frais officiels', [
+    para(`Bonjour ${esc(d.deposantPrenom || '')},`),
+    para(`Nous n'avons pas encore reçu la provision de <strong>${esc(montant)} TTC</strong> pour les frais officiels de votre formalité <strong>${esc(d.formalite)}</strong> (réf. ${esc(d.reference)}). Nous ne pouvons pas la déposer sans elle.`),
+    bloc.html.replace(/^<h2[^>]*>.*?<\/h2>/, '').replace(/^<p[^>]*>.*?<\/p>/, ''),
+    para('<span style="color:#48566f;font-size:12.5px;">Si le virement est déjà parti, merci de ne pas tenir compte de ce message.</span>'),
+    para("Bien cordialement,<br>L'équipe FORMALYS CONSEIL")
+  ].join(''), lien);
+  return avecLogo({ to: d.deposantEmail, subject: `${numero > 1 ? 'Rappel : ' : ''}provision attendue — ${d.formalite} — ${d.denomination || ''} (${d.reference})`, text: texte, html });
 }
 
 export function mailRelance(d, numero) {
@@ -275,4 +329,124 @@ export function mailDemandeDroitRgpd(u, typeDemande) {
     .replace('Suivre mes dossiers', '')
     .replace('Message automatique, merci de ne pas y répondre directement.', 'Alerte interne du portail client.');
   return avecLogo({ subject: `[Portail] Demande RGPD — ${typeDemande} — ${u.nom || u.id}`, text: texte, html });
+}
+
+/* ── Facture envoyée automatiquement à la validation de la formalité ─────── */
+const montant = (n) => Number(n).toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+function lignesVirementFacture(d) {
+  const l = [['Bénéficiaire', 'FORMALYS CONSEIL']];
+  if (process.env.FORMALYS_IBAN) l.push(['IBAN', process.env.FORMALYS_IBAN]);
+  if (process.env.FORMALYS_BIC) l.push(['BIC', process.env.FORMALYS_BIC]);
+  l.push(['Référence à indiquer', d.numeroFacture]);
+  return l;
+}
+function blocReglement(d, k) {
+  const lignes = lignesVirementFacture(d);
+  const sansIban = !process.env.FORMALYS_IBAN;
+  return {
+    texte: [`NET À PAYER : ${montant(k.net)} TTC, par virement à réception.`, ...lignes.map(([a, b]) => `${a} : ${b}`),
+      ...(sansIban ? ['Nos coordonnées bancaires vous sont communiquées sur simple demande à contact@formalysconseil.fr.'] : [])],
+    html: tableau(lignes.map(([a, b]) => ligne(a, b))) + (sansIban ? para('<span style="color:#48566f;font-size:12.5px;">Nos coordonnées bancaires vous sont communiquées sur simple demande à contact@formalysconseil.fr.</span>') : '')
+  };
+}
+const recapFacture = (d, k) => [
+  ['Facture', d.numeroFacture],
+  ['Formalité', d.formalite],
+  ['Honoraires HT', montant(k.honorairesHT)],
+  ['TVA 20 %', montant(k.tva)],
+  ...(k.totalDebours > 0 ? [['Frais officiels avancés (greffe, annonce légale…)', montant(k.totalDebours) + ' (au réel, sans marge, hors TVA)']] : []),
+  ['Total TTC', montant(k.totalTTC)],
+  ...(k.acompte + k.provision > 0 ? [['Déjà réglé', montant(k.acompte + k.provision)]] : []),
+  ['Net à payer', montant(Math.max(k.net, 0))]
+];
+
+export function mailFacture(d, k, pdf, { piecesJointes = [], message = '' } = {}) {
+  const lien = urlSite() ? urlSite() + '/connexion.html?suite=%2F' : '';
+  const prenom = d.deposantPrenom ? ' ' + d.deposantPrenom : '';
+  const due = k.net > 0;
+  const avecDocs = piecesJointes.length > 0;
+  const intro = avecDocs
+    ? `Bonne nouvelle : votre formalité « ${d.formalite} »${d.denomination ? ' pour ' + d.denomination : ''} est validée. Vous trouverez en pièces jointes ${piecesJointes.length > 1 ? 'vos documents définitifs (dont le Kbis)' : 'votre Kbis'} et votre facture (PDF), également disponibles dans votre espace.`
+    : `Votre formalité « ${d.formalite} »${d.denomination ? ' pour ' + d.denomination : ''} est validée. Vous trouverez votre facture en pièce jointe (PDF), également disponible dans votre espace.`;
+  const bloc = due ? blocReglement(d, k) : { texte: ['Aucun solde à régler : votre facture est entièrement acquittée.'], html: para('Aucun solde à régler : votre facture est entièrement acquittée.') };
+  const recap = recapFacture(d, k);
+  const texte = [`Bonjour${prenom},`, '', intro, '', ...recap.map(([a, b]) => `${a} : ${b}`), '', ...bloc.texte, '',
+    ...(k.totalDebours > 0 ? ['Les frais officiels ont été avancés par FORMALYS CONSEIL pour votre compte et vous sont refacturés au réel, sans marge.', ''] : []),
+    'Bien cordialement,', "L'équipe FORMALYS CONSEIL"].join('\n');
+  const html = gabarit(avecDocs ? 'Votre formalité est validée' : `Votre facture ${d.numeroFacture}`, [
+    para(`Bonjour${esc(prenom)},`), para(esc(intro)),
+    message ? `<div style="background:#faf8f3;border-left:3px solid #0f1d35;padding:12px 14px;margin:6px 0 10px;font-size:13.5px;line-height:1.55;white-space:pre-line;font-family:Helvetica,Arial,sans-serif;"><strong>Message de FORMALYS CONSEIL</strong><br>${esc(message)}</div>` : '',
+    tableau(recap.map(([a, b]) => ligne(a, b))),
+    due ? `<h2 style="font-size:15px;margin:18px 0 6px;color:#0f1d35;font-family:Georgia,serif;font-weight:normal;">Règlement par virement</h2>` : '',
+    bloc.html,
+    k.totalDebours > 0 ? para('<span style="color:#48566f;font-size:12.5px;">Les frais officiels ont été avancés par FORMALYS CONSEIL pour votre compte et vous sont refacturés au réel, sans marge.</span>') : '',
+    para("Bien cordialement,<br>L'équipe FORMALYS CONSEIL")
+  ].join(''), lien);
+  return avecLogo({
+    to: d.deposantEmail, subject: avecDocs ? `Formalité validée — Kbis et facture ${d.numeroFacture} — ${d.reference} — ${d.denomination || d.siren || ''}` : `Votre facture ${d.numeroFacture} — ${d.formalite}${d.denomination ? ' — ' + d.denomination : ''}`, text: (message ? texte.replace(intro, intro + '\n\nMessage de FORMALYS CONSEIL :\n' + message) : texte), html,
+    attachments: [...piecesJointes, { filename: `Facture-${d.numeroFacture}.pdf`, contentType: 'application/pdf', base64: Buffer.from(pdf).toString('base64') }]
+  });
+}
+
+export function mailRelanceFacture(d, k, numero) {
+  const lien = urlSite() ? urlSite() + '/connexion.html?suite=%2F' : '';
+  const bloc = blocReglement(d, k);
+  const texte = [`Bonjour ${d.deposantPrenom || ''},`.trim(), '',
+    `Sauf erreur de notre part, la facture ${d.numeroFacture} de ${montant(k.net)} TTC (formalité « ${d.formalite} ») n'est pas encore réglée.`, '',
+    ...bloc.texte, '', 'Si le virement est déjà parti, merci de ne pas tenir compte de ce message.', '', 'Bien cordialement,', "L'équipe FORMALYS CONSEIL"].join('\n');
+  const html = gabarit(numero > 1 ? 'Votre facture est toujours en attente' : 'Rappel de paiement', [
+    para(`Bonjour ${esc(d.deposantPrenom || '')},`),
+    para(`Sauf erreur de notre part, la facture <strong>${esc(d.numeroFacture)}</strong> de <strong>${esc(montant(k.net))} TTC</strong> (formalité ${esc(d.formalite)}) n'est pas encore réglée.`),
+    bloc.html, para('<span style="color:#48566f;font-size:12.5px;">Si le virement est déjà parti, merci de ne pas tenir compte de ce message.</span>'),
+    para("Bien cordialement,<br>L'équipe FORMALYS CONSEIL")].join(''), lien);
+  return avecLogo({ to: d.deposantEmail, subject: `${numero > 1 ? 'Rappel : ' : ''}facture ${d.numeroFacture} à régler — ${d.formalite}`, text: texte, html });
+}
+
+
+/* ── Dépôt groupé : un seul e-mail pour N formalités ── */
+const totalHonoraires = (ds) => ds.reduce((t, d) => t + (typeof d.honoraires === 'number' ? d.honoraires : 0), 0);
+const nbDevis = (ds) => ds.filter((d) => typeof d.honoraires !== 'number').length;
+
+export function mailRecapDepot(ds) {
+  const lien = urlSite() ? urlSite() + '/connexion.html?suite=%2F' : '';
+  const d0 = ds[0];
+  const prenom = d0.deposantPrenom ? ' ' + d0.deposantPrenom : '';
+  const total = totalHonoraires(ds), devis = nbDevis(ds);
+  const sommeTxt = `${euros(total)}${devis ? ` + ${devis} formalité${devis > 1 ? 's' : ''} sur devis` : ''}`;
+  const texte = [`Bonjour${prenom},`, '',
+    `Nous vous confirmons la bonne réception de vos ${ds.length} formalités. Chacune est enregistrée sous sa propre référence et suivie séparément.`, '',
+    ...ds.flatMap((d, i) => [`${i + 1}. ${d.formalite} — ${nomSociete(d)} — réf. ${d.reference} — ${euros(d.honoraires)} (${listePieces(d).length} pièce${listePieces(d).length > 1 ? 's' : ''})`]), '',
+    `Total des honoraires : ${sommeTxt} (hors frais officiels).`, '',
+    'Cette commande est régie par la convention-cadre FORMALYS CONSEIL que vous avez acceptée. Une facture vous est adressée pour chaque formalité, à sa validation, payable par virement.', '',
+    'Vous suivez chaque dossier depuis votre espace' + (lien ? ` : ${lien}` : '.'), '',
+    'Les frais officiels (greffe, annonce légale, INPI) sont avancés par FORMALYS CONSEIL et refacturés sur justificatifs.', '',
+    'Bien cordialement,', "L'équipe FORMALYS CONSEIL"].join('\n');
+  const lignes = ds.map((d, i) => `<tr><td style="padding:9px 0;border-bottom:1px solid #e9e3d7;font-family:Helvetica,Arial,sans-serif;font-size:13.5px;line-height:1.5;vertical-align:top;"><strong>${i + 1}. ${esc(d.formalite)}</strong><br><span style="color:#48566f;font-size:12.5px;">${esc(nomSociete(d))} · réf. ${esc(d.reference)} · ${listePieces(d).length} pièce${listePieces(d).length > 1 ? 's' : ''}</span></td><td align="right" style="padding:9px 0;border-bottom:1px solid #e9e3d7;font-family:Helvetica,Arial,sans-serif;font-size:13.5px;font-weight:bold;white-space:nowrap;vertical-align:top;">${esc(euros(d.honoraires))}</td></tr>`).join('');
+  const html = gabarit(`Nous avons bien reçu vos ${ds.length} formalités`, [
+    para(`Bonjour${esc(prenom)},`),
+    para(`Nous vous confirmons la bonne réception de vos <strong>${ds.length} formalités</strong>. Chacune est enregistrée sous sa propre référence et suivie séparément.`),
+    `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-top:1px solid #e9e3d7;margin:6px 0 4px;">${lignes}</table>`,
+    `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 14px;"><tr><td style="padding:10px 0;font-family:Helvetica,Arial,sans-serif;font-size:14px;font-weight:bold;">Total des honoraires (hors frais officiels)</td><td align="right" style="padding:10px 0;font-family:Helvetica,Arial,sans-serif;font-size:14px;font-weight:bold;white-space:nowrap;">${esc(sommeTxt)}</td></tr></table>`,
+    para('Cette commande est régie par la <strong>convention-cadre FORMALYS CONSEIL</strong> que vous avez acceptée. Une facture vous est adressée pour <strong>chaque formalité, à sa validation</strong>, payable par virement.'),
+    para('Vous suivez l\'avancement de chaque dossier depuis votre espace.'),
+    para('<span style="color:#48566f;font-size:12.5px;">Les frais officiels (greffe, annonce légale, INPI) sont avancés par FORMALYS CONSEIL et refacturés sur justificatifs.</span>'),
+    para('Bien cordialement,<br>L\'équipe FORMALYS CONSEIL')
+  ].join(''), lien);
+  return avecLogo({ to: d0.deposantEmail, subject: `Nous avons bien reçu vos ${ds.length} formalités — ${nomSociete(d0)}${ds.some((d) => nomSociete(d) !== nomSociete(d0)) ? ' et autres' : ''}`, text: texte, html });
+}
+
+export function mailRecapDepotInterne(ds) {
+  const d0 = ds[0];
+  const lienAdmin = urlSite() ? `${urlSite()}/admin.html` : '';
+  const texte = [`${ds.length} formalités reçues d'un seul dépôt sur le portail.`, '',
+    `Client : ${d0.clientNom || ''}`, `Envoyées par : ${d0.deposantNom || ''}${d0.deposantEmail ? ' — ' + d0.deposantEmail : ''}`, '',
+    ...ds.map((d, i) => `${i + 1}. ${d.reference} — ${d.formalite} — ${nomSociete(d)} — ${euros(d.honoraires)} — ${listePieces(d).length} pièce(s)${lienAdmin ? ` — ${lienAdmin}#${d.id}` : ''}`), '',
+    'Pour répondre au client, répondez simplement à cet e-mail.'].join('\n');
+  const lignes = ds.map((d) => ligne(`${d.reference}`, `${d.formalite} — ${nomSociete(d)} — ${euros(d.honoraires)}`));
+  const html = gabarit(`${ds.length} formalités reçues`, [
+    para(`${ds.length} formalités reçues d'un seul dépôt. Elles apparaissent dans la file <strong>« À traiter »</strong> du back-office.`),
+    tableau([ligne('Client', d0.clientNom || ''), ligne('Envoyées par', `${d0.deposantNom || ''}${d0.deposantEmail ? ' — ' + d0.deposantEmail : ''}`), ...lignes]),
+    para('<span style="color:#48566f;font-size:12.5px;">Pour répondre au client, répondez simplement à cet e-mail.</span>')
+  ].join(''), lienAdmin).replace('Suivre mes dossiers', 'Ouvrir le back-office').replace('Message automatique, merci de ne pas y répondre directement.', 'Alerte interne du portail client.');
+  return avecLogo({ subject: `${ds.length} formalités reçues — ${d0.clientNom || ''} (${ds.map((d) => d.reference).join(', ')})`, text: texte, html, replyTo: d0.deposantEmail });
 }

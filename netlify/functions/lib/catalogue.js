@@ -27,7 +27,6 @@ export const FORMALITES = [
       "Rapport du commissaire aux apports (si apport en nature)",
       "Pièce d'identité des bénéficiaires effectifs (si différents des dirigeants)",
       "Lettre d'acceptation du commissaire aux comptes (si nommé)",
-      "Attestation de parution dans un journal d'annonces légales (JAL)",
       "Pouvoir signé au profit de FORMALYS CONSEIL"
     ]
   },
@@ -42,7 +41,6 @@ export const FORMALITES = [
       "Justificatif du siège (bail, contrat de domiciliation ou attestation d'hébergement)",
       "Acte de nomination du gérant (si non nommé dans les statuts)",
       "Pièce d'identité des bénéficiaires effectifs (si différents des gérants)",
-      "Attestation de parution dans un journal d'annonces légales (JAL)",
       "Pouvoir signé au profit de FORMALYS CONSEIL"
     ]
   },
@@ -61,38 +59,35 @@ export const FORMALITES = [
   // ── 2. Modifications statutaires & mandataires ──
   {
     code: '03', categorie: 'Modifications statutaires & mandataires',
-    libelle: 'Changement de gérant + RBE', honoraires: 144.00,
+    libelle: 'Changement de gérant + RBE', honoraires: 150.00,
     pieces: [
       "PV de décision des associés (nomination / départ du gérant)",
       "Statuts mis à jour (si le gérant est nommé dans les statuts)",
       "Pièce d'identité du nouveau gérant (recto-verso)",
       "Déclaration de non-condamnation et de filiation du nouveau gérant",
       "Répartition du capital à jour (mise à jour du RBE)",
-      "Attestation de parution dans un journal d'annonces légales (JAL)",
       "Pouvoir signé au profit de FORMALYS CONSEIL"
     ]
   },
   {
     code: '03b', categorie: 'Modifications statutaires & mandataires',
-    libelle: 'Changement de président', honoraires: 117.00,
+    libelle: 'Changement de président', honoraires: 130.00,
     pieces: [
       "PV / décision de nomination du président",
       "Statuts mis à jour (si le président est nommé dans les statuts)",
       "Pièce d'identité du nouveau président (recto-verso)",
       "Déclaration de non-condamnation et de filiation du nouveau président",
-      "Attestation de parution dans un journal d'annonces légales (JAL)",
       "Pouvoir signé au profit de FORMALYS CONSEIL"
     ]
   },
   {
     code: '03c', categorie: 'Modifications statutaires & mandataires',
-    libelle: 'Changement de Directeur Général', honoraires: 144.00,
+    libelle: 'Changement de Directeur Général', honoraires: 130.00,
     pieces: [
       "PV / décision de nomination du Directeur Général",
       "Pièce d'identité du nouveau Directeur Général (recto-verso)",
       "Déclaration de non-condamnation et de filiation du nouveau Directeur Général",
       "Statuts mis à jour (si le Directeur Général est nommé dans les statuts)",
-      "Attestation de parution dans un journal d'annonces légales (JAL)",
       "Pouvoir signé au profit de FORMALYS CONSEIL"
     ]
   },
@@ -105,13 +100,12 @@ export const FORMALITES = [
       "Statuts mis à jour (si le mandataire y est nommé)",
       "Pièce d'identité du remplaçant (si nomination)",
       "Déclaration de non-condamnation du remplaçant (si nomination)",
-      "Attestation de parution dans un journal d'annonces légales (si nomination d'un remplaçant)",
       "Pouvoir signé au profit de FORMALYS CONSEIL"
     ]
   },
   {
     code: '05', categorie: 'Modifications statutaires & mandataires',
-    libelle: 'Fin de mandat du CAC', honoraires: 180.00,
+    libelle: 'Fin de mandat du CAC', honoraires: 150.00,
     pieces: [
       "PV constatant la fin du mandat du commissaire aux comptes",
       "Pouvoir signé au profit de FORMALYS CONSEIL"
@@ -119,7 +113,7 @@ export const FORMALITES = [
   },
   {
     code: '06', categorie: 'Modifications statutaires & mandataires',
-    libelle: "Nomination d'un CAC", honoraires: 117.00,
+    libelle: "Nomination d'un CAC", honoraires: 150.00,
     pieces: [
       "PV de nomination du commissaire aux comptes",
       "Lettre d'acceptation du CAC titulaire",
@@ -138,7 +132,6 @@ export const FORMALITES = [
       "Certificat du dépositaire des fonds (si apport en numéraire)",
       "Liste des souscripteurs (si SAS ou SA)",
       "Rapport du commissaire aux apports (si apport en nature)",
-      "Attestation de parution dans un journal d'annonces légales (JAL)",
       "Pouvoir signé au profit de FORMALYS CONSEIL"
     ]
   },
@@ -150,7 +143,6 @@ export const FORMALITES = [
       "PV de décision du transfert de siège",
       "Statuts mis à jour",
       "Justificatif de jouissance du nouveau siège (bail, domiciliation…)",
-      "Attestation de parution dans un journal d'annonces légales (JAL)",
       "Pouvoir signé au profit de FORMALYS CONSEIL"
     ]
   },
@@ -162,17 +154,15 @@ export const FORMALITES = [
       "Statuts mis à jour",
       "Justificatif de jouissance du nouveau siège (bail, domiciliation…)",
       "Liste des sièges sociaux antérieurs",
-      "Attestation de parution dans un journal d'annonces légales (JAL)",
       "Pouvoir signé au profit de FORMALYS CONSEIL"
     ]
   },
   {
     code: '11', categorie: 'Modifications statutaires & mandataires',
-    libelle: 'Changement de dénomination sociale', honoraires: 120.00,
+    libelle: 'Changement de dénomination sociale', honoraires: 150.00,
     pieces: [
       "PV de décision",
       "Statuts mis à jour",
-      "Attestation de parution dans un journal d'annonces légales (JAL)",
       "Pouvoir signé au profit de FORMALYS CONSEIL"
     ]
   },
@@ -183,7 +173,6 @@ export const FORMALITES = [
       "PV de décision",
       "Statuts mis à jour",
       "Autorisation, agrément ou diplôme (si activité réglementée)",
-      "Attestation de parution dans un journal d'annonces légales (JAL)",
       "Pouvoir signé au profit de FORMALYS CONSEIL"
     ]
   },
@@ -195,13 +184,12 @@ export const FORMALITES = [
       "Rapport du commissaire aux comptes (si CAC)",
       "Décision constatant la réalisation définitive",
       "Statuts mis à jour",
-      "Attestation de parution dans un journal d'annonces légales (JAL)",
       "Pouvoir signé au profit de FORMALYS CONSEIL"
     ]
   },
   {
     code: '14', categorie: 'Modifications statutaires & mandataires',
-    libelle: 'Transformation de forme (ex. SARL → SAS)', honoraires: 290.00,
+    libelle: 'Transformation de forme (ex. SARL → SAS)', honoraires: 350.00,
     pieces: [
       "PV de transformation",
       "Statuts sous la nouvelle forme",
@@ -210,7 +198,6 @@ export const FORMALITES = [
       "Pièce d'identité des nouveaux dirigeants (recto-verso)",
       "Déclaration de non-condamnation et de filiation des nouveaux dirigeants",
       "Lettre d'acceptation du commissaire aux comptes (si nommé)",
-      "Attestation de parution dans un journal d'annonces légales (JAL)",
       "Pouvoir signé au profit de FORMALYS CONSEIL"
     ]
   },
@@ -220,7 +207,6 @@ export const FORMALITES = [
     pieces: [
       "PV de décision",
       "Statuts mis à jour",
-      "Attestation de parution dans un journal d'annonces légales (JAL)",
       "Pouvoir signé au profit de FORMALYS CONSEIL"
     ]
   },
@@ -332,7 +318,6 @@ export const FORMALITES = [
       "PV de dissolution anticipée (nomination du liquidateur)",
       "Pièce d'identité du liquidateur (recto-verso)",
       "Déclaration de non-condamnation et de filiation du liquidateur",
-      "Attestation de parution dans un journal d'annonces légales (JAL)",
       "Pouvoir signé au profit de FORMALYS CONSEIL"
     ]
   },
@@ -342,7 +327,6 @@ export const FORMALITES = [
     pieces: [
       "Comptes de clôture de liquidation signés du liquidateur",
       "PV de clôture de liquidation (quitus et décharge)",
-      "Attestation de parution de l'avis de clôture de liquidation (JAL)",
       "Pouvoir signé au profit de FORMALYS CONSEIL"
     ]
   },
@@ -354,7 +338,6 @@ export const FORMALITES = [
       "Comptes de clôture de liquidation",
       "Pièce d'identité du liquidateur (recto-verso)",
       "Déclaration de non-condamnation et de filiation du liquidateur",
-      "Attestation de parution dans un journal d'annonces légales (JAL)",
       "Pouvoir signé au profit de FORMALYS CONSEIL"
     ]
   },
@@ -411,6 +394,34 @@ const MOTS_CLES = {
 };
 FORMALITES.forEach((f) => { f.motsCles = MOTS_CLES[f.code] || ''; });
 
+/* Frais officiels ESTIMÉS par formalité (relevé FORMALYS CONSEIL, 2026).
+ * greffe = greffe/INPI/RBE en € TTC ; jal = annonce légale en € HT (base haute de la fourchette).
+ * Ils servent uniquement à calculer la provision demandée à la souscription : la facture finale
+ * reprend les frais réels, sans majoration (surplus rendu ou déduit, manque réclamé). */
+export const FRAIS_OFFICIELS = {
+  '01': { greffe: 72, jal: 199 }, '01b': { greffe: 99, jal: 222 }, '02': { greffe: 99, jal: 0 },
+  '03': { greffe: 227, jal: 109 }, '03b': { greffe: 186, jal: 109 }, '03c': { greffe: 186, jal: 109 },
+  '04': { greffe: 186, jal: 109 }, '05': { greffe: 186, jal: 109 }, '06': { greffe: 186, jal: 109 },
+  '07': { greffe: 186, jal: 136 }, '10': { greffe: 186, jal: 109 }, '10b': { greffe: 186, jal: 218 },
+  '11': { greffe: 186, jal: 199 }, '12': { greffe: 186, jal: 136 }, '13': { greffe: 186, jal: 136 },
+  '14': { greffe: 186, jal: 199 }, '15': { greffe: 186, jal: 109 }, '16': { greffe: 186, jal: 150 },
+  '17': { greffe: 186, jal: 0 }, '18': { greffe: 186, jal: 400 },
+  '08': { greffe: 55, jal: 0 }, '09': { greffe: 41, jal: 0 }, '19': { greffe: 44, jal: 0 },
+  '20': { greffe: 70, jal: 0 }, '21': { greffe: 70, jal: 0 }, '22': { greffe: 70, jal: 0 }, '23': { greffe: 44, jal: 0 },
+  '24': { greffe: 186, jal: 153 }, '25': { greffe: 13, jal: 111 }, '26': { greffe: 200, jal: 264 }, '27': { greffe: 186, jal: 153 }
+};
+const TVA_ANNONCE = 1.2, MARGE_PROVISION = 1.1;
+/* Provision TTC = (greffe + annonce TTC) + 10 % de marge, arrondie aux 5 € supérieurs. null si non chiffrée. */
+export function provisionPour(code) {
+  // Provision désactivée par défaut : FORMALYS avance les frais, le client paie à la validation (facture automatique).
+  // Pour la réactiver : variable Netlify FORMALYS_PROVISION=oui.
+  if (process.env.FORMALYS_PROVISION !== 'oui') return null;
+  const f = FRAIS_OFFICIELS[code];
+  if (!f) return null;
+  return Math.ceil(((f.greffe + f.jal * TVA_ANNONCE) * MARGE_PROVISION) / 5) * 5;
+}
+FORMALITES.forEach((f) => { const p = provisionPour(f.code); if (p != null) f.provision = p; });
+
 export const formaliteParCode = (code) => FORMALITES.find((f) => f.code === code) || null;
 
 /* Étapes de suivi. « rang » positionne l'étape sur la frise d'avancement
@@ -427,6 +438,17 @@ export const ETAPES = [
   { id: 'valide',    libelle: 'Formalité validée',                rang: 5, avancement: 100, termine: true },
   { id: 'annule',    libelle: 'Annulé',                           rang: -1, avancement: 0, termine: true }
 ];
+/* Messages types proposés à l'admin à chaque étape importante (champ « Message au client »,
+ * repris dans l'e-mail). {inpi} est remplacé par le n° de dossier INPI s'il est renseigné. */
+export const MODELES_MESSAGES = {
+  recu: "Nous avons bien reçu votre dossier. Nos juristes vont vérifier vos pièces sous 24 heures ouvrées et reviennent vers vous en cas de besoin.",
+  analyse: "Nous vérifions actuellement la conformité de vos pièces. Aucune action n'est nécessaire de votre part pour le moment.",
+  attente: "Pour poursuivre votre formalité, merci de nous transmettre les éléments demandés directement depuis votre espace, dans le détail du dossier. Nous reprenons l'instruction dès réception.",
+  depose: "Votre dossier est déposé auprès du guichet unique de l'INPI{inpi}. Les services de l'INPI en ont la charge : nous suivons son traitement et vous informons de la suite.",
+  greffe: "Votre dossier est en cours d'instruction par le greffe. Ce délai ne dépend plus de nous ; nous vous prévenons dès qu'une décision est rendue.",
+  valide: "Votre formalité est validée. Vos documents définitifs (Kbis, récépissé…) sont disponibles dans votre espace. N'hésitez pas à nous solliciter pour toute question.",
+  annule: "Votre dossier a été annulé. Si vous pensez à une erreur ou souhaitez le relancer, répondez simplement à ce message."
+};
 export const etapeParId = (id) => ETAPES.find((e) => e.id === id) || null;
 export const etapeParLibelle = (lib) => ETAPES.find((e) => e.libelle === lib) || null;
 

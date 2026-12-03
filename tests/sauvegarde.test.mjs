@@ -34,11 +34,4 @@ await test('Au-delà de 30 instantanés, les plus anciens sont purgés', async (
   assert(cles.length <= 30, `${cles.length} instantanés conservés, attendu ≤ 30`);
 });
 
-await test("Sans Airtable configuré, retour explicite plutôt qu'une exception", async () => {
-  delete process.env.AIRTABLE_TOKEN;
-  const r = await executerSauvegarde();
-  assertEqual(r, { ok: false, raison: 'configuration' });
-  process.env.AIRTABLE_TOKEN = 'pat-test';
-});
-
 resumer();

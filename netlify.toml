@@ -2,7 +2,7 @@
 # documentation ni node_modules) : la commande les copie dans _site.
 [build]
   publish = "_site"
-  command = "rm -rf _site && mkdir _site && cp -R index.html admin.html connexion.html mentions-legales.html confidentialite.html cgu.html aide.html favicon.png favicon-32.png apple-touch-icon.png icon-192.png icon-512.png icon-512-maskable.png manifest.json robots.txt assets _site/"
+  command = "rm -rf _site && mkdir _site && cp -R index.html admin.html connexion.html decouvrir.html qui-sommes-nous.html ressources.html services.html partenaires.html souscrire.html paiement-confirme.html mentions-legales.html confidentialite.html cgu.html aide.html favicon.png favicon-32.png apple-touch-icon.png icon-192.png icon-512.png icon-512-maskable.png manifest.json robots.txt sitemap.xml assets _site/"
 
 # Fonctions serveur (Airtable, e-mails) : les clés vivent dans les variables
 # d'environnement Netlify, jamais dans le navigateur. Chaque fonction déclare
@@ -40,6 +40,7 @@
   for = "/*"
   [headers.values]
     X-Content-Type-Options = "nosniff"
+    Strict-Transport-Security = "max-age=31536000; includeSubDomains"
     Referrer-Policy = "strict-origin-when-cross-origin"
     X-Frame-Options = "DENY"
     Permissions-Policy = "camera=(), microphone=(), geolocation=()"
@@ -52,3 +53,10 @@
     # Posée ici (sur "/*", pas seulement "/*.html") pour couvrir aussi la racine
     # "/" et les routes « propres » (/admin, /connexion...) servies sans extension.
     Content-Security-Policy = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'"
+
+# Démonstration de l'espace client (données fictives, sans compte) : même page que « / », servie à /demo.
+[[redirects]]
+  from = "/demo"
+  to = "/index.html"
+  status = 200
+  force = true

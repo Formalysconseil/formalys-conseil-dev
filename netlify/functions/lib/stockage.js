@@ -62,7 +62,7 @@ export function magasinMemoire() {
       return v.json !== undefined ? v.json : JSON.parse(new TextDecoder().decode(v.bin));
     },
     async delete(cle) { m.delete(cle); },
-    async list() { return { blobs: Array.from(m.keys(), (key) => ({ key })) }; }
+    async list({ prefix = '' } = {}) { return { blobs: Array.from(m.keys()).filter((k) => k.startsWith(prefix)).map((key) => ({ key })) }; }
   };
 }
 

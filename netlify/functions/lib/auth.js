@@ -6,6 +6,7 @@
 
 import { lireJeton, lireCookie, versionMotDePasse } from '../../lib/session.js';
 import { obtenir, TABLES, airtableConfigure } from './airtable.js';
+import { magasin } from './stockage.js';
 
 export class ErreurHttp extends Error {
   constructor(statut, code, message) {
@@ -56,6 +57,14 @@ export async function versionAdminEnv() {
   const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('formalys-admin:' + pw));
   return Array.from(new Uint8Array(h)).map((o) => o.toString(16).padStart(2, '0')).join('').slice(-10);
 }
+/* Profil (prénom, nom, fonction) du compte de secours : il n'a pas de fiche
+   dans la table des utilisateurs, on le range dans Netlify Blobs. */
+export async function profilAdminEnv() {
+  try {
+    const p = await (await magasin('profils')).get('admin-env', { type: 'json' });
+    return p && typeof p === 'object' ? { prenom: String(p.prenom || ''), nom: String(p.nom || ''), fonction: String(p.fonction || '') } : {};
+  } catch (e) { return {}; }
+}
 export const utilisateurAdminEnv = () => ({
   id: ID_ADMIN_ENV, prenom: 'Administrateur', nom: 'FORMALYS', identifiant: process.env.ADMIN_IDENTIFIANT || 'admin',
   email: process.env.FORMALYS_EMAIL_NOTIF || process.env.SMTP_USER || '', clientId: '', clientNom: 'FORMALYS CONSEIL',
@@ -69,6 +78,7 @@ export function versUtilisateur(rec) {
     id: rec.id,
     prenom: f['Prénom'] || '',
     nom: f['Nom'] || '',
+    fonction: f['Fonction'] || '',
     identifiant: f['Identifiant'] || '',
     email: f['Email'] || '',
     clientId: f['Client ID'] || '',
@@ -101,7 +111,8 @@ export async function exigerSession(request, roles) {
     if (!process.env.ADMIN_PASSWORD || charge.v !== await versionAdminEnv()) {
       throw new ErreurHttp(401, 'session', 'Session expirée — merci de vous reconnecter.');
     }
-    u = utilisateurAdminEnv();
+    const profil = await profilAdminEnv();
+    u = { ...utilisateurAdminEnv(), ...Object.fromEntries(Object.entries(profil).filter(([, v]) => v)) };
   } else {
     const rec = await obtenir(TABLES.utilisateurs(), charge.u);
     if (!rec) throw new ErreurHttp(401, 'session', 'Compte introuvable — merci de vous reconnecter.');

@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#17273d">
+<title>Souscrire en ligne — FORMALYS CONSEIL</title>
+<meta name="description" content="Souscrivez en ligne à votre formalité d'entreprise : choisissez le service, renseignez votre société et signez votre contrat électroniquement.">
+<link rel="preload" href="/assets/polices/source-sans-3-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/polices/source-serif-4-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="icon" type="image/png" sizes="64x64" href="/favicon.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.json">
+<link rel="stylesheet" href="/assets/app.css?v=20261116-v26">
+<link rel="stylesheet" href="/assets/vitrine.css?v=20261122-v3">
+<style>
+  .sc-paiement { margin: 18px 0 8px; padding: 16px 18px; border: 1px solid var(--or); border-radius: 10px; background: #fff; }
+  .sc-paiement p { margin: 0 0 12px; font-size: 15px; }
+  .sc-fond { background: #FBF8F3; border-bottom: 1px solid var(--filet); min-height: 60vh; }
+  .sc-int { max-width: 1120px; margin: 0 auto; padding: clamp(26px, 3.6vw, 48px) var(--marge) clamp(40px, 5vw, 70px); }
+  .sc-int > h1 { font: 700 clamp(28px, 3.4vw, 42px)/1.1 var(--serif); letter-spacing: -.02em; color: var(--texte); margin: 0 0 6px; }
+  .sc-int > p.sous { color: var(--texte-2); font-size: 15.5px; margin: 0 0 24px; max-width: 56ch; }
+
+  /* ----- étapes ----- */
+  .sc-etapes { display: flex; gap: 0; list-style: none; margin: 0 0 26px; padding: 0; counter-reset: e; }
+  .sc-etapes li { flex: 1 1 0; display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 600; color: var(--texte-3); padding-bottom: 10px; border-bottom: 3px solid var(--filet-2); }
+  .sc-etapes li::before { counter-increment: e; content: counter(e); flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--filet-2); color: #fff; font: 700 13px/26px var(--sans); text-align: center; }
+  .sc-etapes li[aria-current="step"] { color: var(--texte); border-bottom-color: var(--or-bouton); }
+  .sc-etapes li[aria-current="step"]::before { background: var(--or-bouton); }
+  .sc-etapes li.fait { color: var(--texte-2); border-bottom-color: var(--or); }
+  .sc-etapes li.fait::before { content: "\2713"; background: var(--vert); }
+
+  /* ----- mise en page ----- */
+  .sc-grille { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: clamp(18px, 3vw, 36px); align-items: start; }
+  .sc-carte { background: #fff; border: 1px solid var(--filet-2); border-radius: var(--r-panneau); padding: clamp(20px, 2.6vw, 32px); box-shadow: 0 10px 28px rgba(16,29,54,.07); }
+  .sc-carte h2, .sc-recap h2 { border: 0; padding-bottom: 0; }
+  .sc-carte h2 { font: 700 clamp(21px, 2.1vw, 26px)/1.2 var(--serif); letter-spacing: -.01em; color: var(--texte); margin: 0 0 6px; }
+  .sc-carte h2:focus { outline: none; }
+  .sc-carte .aide { color: var(--texte-2); font-size: 14px; line-height: 1.5; margin: 0 0 20px; }
+  .sc-carte select, .sc-carte input[type=text], .sc-carte input[type=email], .sc-carte input[type=tel], .sc-carte textarea { width: 100%; box-sizing: border-box; }
+  .sc-actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; margin-top: 22px; }
+  .sc-actions .btn { min-height: 46px; padding: 0 22px; font-weight: 700; font-size: 15px; }
+  .sc-equipe { border: 0; padding: 0; margin: 0 0 18px; min-width: 0; }
+  .sc-equipe legend { padding: 0; font-weight: 600; font-size: 14px; margin-bottom: 4px; }
+  .sc-aide { margin: 0 0 10px; font-size: 13.5px; color: var(--texte-2); line-height: 1.5; }
+  .sc-collegue { display: grid; grid-template-columns: 1fr 1fr 1.4fr auto; gap: 8px; margin-bottom: 8px; }
+  .sc-collegue input { min-width: 0; }
+  .sc-retrait { border: 0; background: none; font-size: 22px; line-height: 1; color: var(--texte-2); cursor: pointer; padding: 0 6px; }
+  @media (max-width: 640px) { .sc-collegue { grid-template-columns: 1fr 1fr; } .sc-collegue input[type=email] { grid-column: 1 / -1; } .sc-retrait { justify-self: end; } }
+  .sc-retour { background: none; border: none; padding: 10px 2px; font: 600 14px var(--sans); color: var(--texte-2); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+  .sc-retour:hover { color: var(--texte); }
+  .sc-piege { position: absolute; left: -5000px; width: 1px; height: 1px; overflow: hidden; }
+
+  /* ----- aperçu de la formalité choisie ----- */
+  .sc-choix { margin-top: 4px; padding: 16px 18px; background: var(--surface-2); border: 1px solid var(--filet); border-radius: var(--r-bloc); }
+  .sc-choix .prix { font: 700 26px/1 var(--serif); color: var(--texte); }
+  .sc-choix .prix small { font: 500 13px var(--sans); color: var(--texte-3); margin-left: 4px; }
+  .sc-choix .prix.devis { font-size: 20px; color: var(--or-clair); }
+  .sc-choix p { margin: 8px 0 0; font-size: 13px; color: var(--texte-2); line-height: 1.5; }
+  .sc-choix details { margin-top: 10px; }
+  .sc-choix summary { font-size: 13px; font-weight: 600; color: var(--or-clair); cursor: pointer; }
+  .sc-choix ul { margin: 8px 0 0; padding-left: 20px; font-size: 13.5px; line-height: 1.5; color: var(--texte); }
+  .sc-choix li::marker { color: var(--or); }
+
+  /* ----- récapitulatif latéral ----- */
+  .sc-recap { position: sticky; top: 16px; background: var(--encre); color: #fff; border-radius: var(--r-panneau); padding: 24px; }
+  .sc-recap h2 { font: 700 18px/1.2 var(--serif); color: #fff; margin: 0 0 14px; }
+  .sc-recap dl { margin: 0; }
+  .sc-recap dt { font-size: 12px; color: #aeb7c9; margin-top: 12px; }
+  .sc-recap dd { margin: 2px 0 0; font-size: 14.5px; color: #fff; line-height: 1.4; }
+  .sc-recap .total { margin-top: 16px; padding-top: 14px; border-top: 1px solid rgba(255,255,255,.2); display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+  .sc-recap .total b { font: 700 24px/1 var(--serif); }
+  .sc-recap .total span { font-size: 13px; color: #c9cfdb; }
+  .sc-recap .note { margin: 12px 0 0; font-size: 12px; line-height: 1.5; color: #aeb7c9; }
+  .sc-recap ul.garanties { list-style: none; margin: 16px 0 0; padding: 14px 0 0; border-top: 1px solid rgba(255,255,255,.2); display: grid; gap: 8px; font-size: 13px; color: #dfe4ee; }
+  .sc-recap ul.garanties li { display: flex; gap: 8px; align-items: flex-start; }
+  .sc-recap ul.garanties svg { width: 16px; height: 16px; flex: none; margin-top: 2px; color: var(--or-sombre); }
+
+  /* ----- étape contrat ----- */
+  .sc-lignes { margin: 0 0 18px; border-top: 1px solid var(--filet); }
+  .sc-lignes div { display: flex; justify-content: space-between; gap: 18px; padding: 10px 0; border-bottom: 1px solid var(--filet); font-size: 14px; }
+  .sc-lignes dt { color: var(--texte-2); }
+  .sc-lignes dd { margin: 0; color: var(--texte); font-weight: 600; text-align: right; }
+  .sc-termes { margin: 0 0 18px; padding: 14px 16px 14px 34px; background: var(--surface-2); border: 1px solid var(--filet); border-radius: var(--r-bloc); font-size: 13.5px; line-height: 1.55; color: var(--texte); }
+  .sc-termes li { margin-bottom: 5px; }
+  .sc-termes li::marker { color: var(--or); }
+  .sc-case { display: flex; gap: 12px; align-items: flex-start; margin: 0 0 12px; font-size: 14px; line-height: 1.5; color: var(--texte); cursor: pointer; }
+  .sc-case input { flex: none; width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--or-bouton); }
+
+  /* ----- confirmation ----- */
+  .sc-merci { text-align: center; padding: 6px 0; }
+  .sc-merci .coche { display: inline-flex; align-items: center; justify-content: center; width: 52px; height: 52px; border-radius: 50%; background: var(--vert); color: #fff; font-size: 26px; font-weight: 700; margin-bottom: 14px; }
+  .sc-merci h2 { margin-bottom: 8px; }
+  .sc-merci .ref { display: inline-block; margin: 6px 0 16px; padding: 4px 12px; border-radius: 999px; background: var(--surface-3); font-size: 13px; font-weight: 600; color: var(--texte-2); }
+  .sc-suite { text-align: left; max-width: 520px; margin: 0 auto; padding-left: 0; list-style: none; counter-reset: s; display: grid; gap: 12px; }
+  .sc-suite li { display: flex; gap: 12px; align-items: flex-start; font-size: 14.5px; line-height: 1.45; color: var(--texte); counter-increment: s; }
+  .sc-suite li::before { content: counter(s); flex: none; width: 26px; height: 26px; border-radius: 50%; background: #D9A93B; color: #fff; font: 700 14px/26px var(--sans); text-align: center; }
+
+  @media (max-width: 900px) {
+    .sc-grille { grid-template-columns: minmax(0, 1fr); }
+    .sc-recap { display: none; }
+    .sc-etapes li span { display: none; }
+    .sc-etapes li[aria-current="step"] span { display: inline; }
+  }
+  #etat-siren.ok { color: #1f6b45; }
+  #etat-siren.alerte { color: #9a3412; }
+</style>
+<link rel="canonical" href="https://formalysconseil.fr/souscrire.html">
+</head>
+<body class="pub">
+
+<a class="lien-evitement" href="#contenu-public">Aller au contenu principal</a>
+
+<header class="pub-entete" id="entete">
+<nav class="pub-nav" aria-label="Navigation principale">
+  <a class="marque" href="/decouvrir.html"><img src="/assets/logo-sombre-92.webp" alt="FORMALYS CONSEIL" width="46" height="46"><div><b>FORMALYS</b><small>CONSEIL</small></div></a>
+  <div class="pub-nav-liens">
+    <a href="/decouvrir.html">Accueil</a>
+    <a href="/services.html">Nos services</a>
+    <a href="/decouvrir.html#fonctionnement" class="actif" aria-current="page">Comment ça marche</a>
+    <a href="/decouvrir.html#faq" class="actif" aria-current="page">FAQ</a>
+    <a href="/ressources.html">Ressources</a>
+    <a href="/qui-sommes-nous.html">À propos</a>
+  </div>
+  <div class="pub-nav-boutons">
+    <a class="btn second" href="/connexion.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Accéder au portail</a>
+    <a class="btn" href="/souscrire.html">Souscrire<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a>
+  </div>
+</nav>
+</header>
+
+<main id="contenu-public">
+  <div class="sc-fond">
+    <div class="sc-int">
+      <h1>Souscrire en ligne</h1>
+      <p class="sous">Trois étapes, sans paperasse : vous validez en ligne, le contrat est conclu, puis vous créez votre espace depuis l’e-mail reçu.</p>
+
+      <ol class="sc-etapes" id="sc-etapes" aria-label="Avancement">
+        <li aria-current="step"><span>Formalité</span></li>
+        <li><span>Votre société</span></li>
+        <li><span>Contrat</span></li>
+      </ol>
+
+      <div class="sc-grille">
+        <div class="sc-carte" id="sc-carte">
+
+          <!-- Étape 1 -->
+          <section id="e1" aria-labelledby="t1">
+            <h2 id="t1" tabindex="-1">Quelle formalité souhaitez-vous confier ?</h2>
+            <p class="aide">Le tarif est affiché avant tout engagement. Vous ne vous engagez qu'à l'étape 3, en validant votre commande.</p>
+            <label class="champ"><span>Formalité</span><select id="formalite"><option value="">Chargement…</option></select></label>
+            <div class="sc-choix" id="sc-choix" hidden></div>
+            <p class="erreur" id="err1" role="alert" hidden></p>
+            <div class="sc-actions">
+              <a class="sc-retour" href="/services.html">Voir tous les services</a>
+              <button type="button" class="btn" id="suite1">Continuer</button>
+            </div>
+          </section>
+
+          <!-- Étape 2 -->
+          <section id="e2" aria-labelledby="t2" hidden>
+            <h2 id="t2" tabindex="-1">Votre société</h2>
+            <p class="aide" id="aide2">Ces informations figureront dans votre contrat.</p>
+            <form id="f2" novalidate autocomplete="on">
+              <label class="champ"><span>SIREN de la société</span><input type="text" id="siren" inputmode="numeric" autocomplete="off" maxlength="14" placeholder="9 chiffres"><em id="etat-siren" aria-live="polite">Saisissez le SIREN : nous retrouvons automatiquement le nom et la forme juridique. Laissez vide si la société n'existe pas encore.</em></label>
+              <label class="champ"><span>Vous agissez en qualité de</span>
+                <select id="qualite" autocomplete="off">
+                  <option value="dirigeant">Dirigeant ou représentant légal</option>
+                  <option value="futur">Futur dirigeant (société à créer)</option>
+                  <option value="mandataire">Mandataire ou collaborateur habilité</option>
+                </select>
+              </label>
+              <div class="grille-form">
+                <label class="champ"><span>Prénom</span><input type="text" id="prenom" autocomplete="given-name" maxlength="100"></label>
+                <label class="champ"><span>Nom</span><input type="text" id="nom" autocomplete="family-name" maxlength="100"></label>
+              </div>
+              <div class="grille-form">
+                <label class="champ"><span>E-mail</span><input type="email" id="email" autocomplete="email" maxlength="200"><em>Votre contrat y sera envoyé.</em></label>
+                <label class="champ"><span>Téléphone (facultatif)</span><input type="tel" id="telephone" autocomplete="tel" maxlength="30"></label>
+              </div>
+              <label class="champ"><span id="lib-societe">Société</span><input type="text" id="societe" autocomplete="organization" maxlength="200"><em id="aide-societe">Dénomination actuelle ou projetée.</em></label>
+              <label class="champ"><span>Forme juridique (facultatif)</span>
+                  <select id="forme"><option value="">—</option><option>SAS</option><option>SASU</option><option>SARL</option><option>EURL</option><option>SCI</option><option>SA</option><option>SNC</option><option>Autre</option></select>
+                </label>
+              <fieldset class="champ sc-equipe" id="bloc-equipe">
+                <legend>Accès au portail pour votre société</legend>
+                <p class="sc-aide">Vous aurez votre propre accès. Ajoutez ici les autres personnes de votre société qui doivent aussi se connecter : chacune reçoit sa propre invitation, à son adresse e-mail (une adresse = un compte).</p>
+                <div id="collegues"></div>
+                <button type="button" class="btn-lien" id="ajout-collegue">+ Ajouter une personne</button>
+              </fieldset>
+              <label class="champ"><span id="lib-message">Précisions utiles (facultatif)</span><textarea id="message" rows="3" maxlength="2000"></textarea></label>
+              <div class="sc-piege" aria-hidden="true"><label>Ne pas remplir<input type="text" id="site" tabindex="-1" autocomplete="off"></label></div>
+              <p class="erreur" id="err2" role="alert" hidden></p>
+              <div class="sc-actions">
+                <button type="button" class="sc-retour" data-aller="1">Retour</button>
+                <button type="submit" class="btn" id="suite2">Continuer</button>
+              </div>
+            </form>
+          </section>
+
+          <!-- Étape 3 -->
+          <section id="e3" aria-labelledby="t3" hidden>
+            <h2 id="t3" tabindex="-1">Vérifiez et validez votre commande</h2>
+            <p class="aide" id="aide3">Relisez le récapitulatif : la convention est conclue à la validation. Vous recevez le contrat par e-mail et créez l'espace de votre société.</p>
+            <dl class="sc-lignes" id="lignes3"></dl>
+            <ul class="sc-termes" id="termes3"></ul>
+            <label class="champ"><span>Code promotionnel (facultatif)</span><input type="text" id="promo" autocomplete="off" maxlength="40" spellcheck="false"></label>
+            <label class="sc-case" id="case-cgu"><input type="checkbox" id="cgu"><span>J'ai lu et j'accepte la <a href="/api/convention" target="_blank" rel="noopener">convention-cadre</a> (PDF) et la commande ci-dessus, et je m'engage à payer les honoraires indiqués.</span></label>
+            <label class="sc-case" id="case-exec"><input type="checkbox" id="pro"><span>Je déclare agir pour les besoins de mon activité professionnelle et avoir le pouvoir d'engager la société.</span></label>
+            <p class="erreur" id="err3" role="alert" hidden></p>
+            <div class="sc-actions">
+              <button type="button" class="sc-retour" data-aller="2">Retour</button>
+              <button type="button" class="btn" id="envoyer">Je valide et je m'engage à payer</button>
+            </div>
+          </section>
+
+          <!-- Confirmation -->
+          <section id="e4" aria-labelledby="t4" hidden>
+            <div class="sc-merci">
+              <span class="coche" aria-hidden="true">✓</span>
+              <h2 id="t4" tabindex="-1"></h2>
+              <p class="ref" id="ref4"></p>
+              <div id="zone-paiement" class="sc-paiement" hidden>
+                <p>Pour démarrer votre dossier, réglez votre commande en ligne : <strong id="montant-paiement"></strong> TTC (honoraires, TVA et provision pour frais officiels), par carte, Apple Pay ou Google Pay. Paiement sécurisé par Stripe : FORMALYS ne voit jamais vos données bancaires.</p>
+                <a class="btn" id="lien-paiement" href="#">Régler ma commande</a>
+              </div>
+              <p class="aide" id="texte4" style="max-width:52ch;margin:0 auto 20px;"></p>
+              <ol class="sc-suite" id="suite4"></ol>
+              <div class="sc-actions" style="justify-content:center;"><a class="btn second" href="/decouvrir.html">Retour à l'accueil</a></div>
+            </div>
+          </section>
+        </div>
+
+        <aside class="sc-recap" aria-label="Récapitulatif de votre commande">
+          <h2>Votre commande</h2>
+          <dl>
+            <dt>Formalité</dt><dd id="r-formalite">—</dd>
+            <dt>Société</dt><dd id="r-societe">—</dd>
+          </dl>
+          <div class="total"><span>Honoraires HT</span><b id="r-prix">—</b></div>
+          <p class="note" id="r-provision">Hors frais officiels (greffe, annonce légale, INPI…), qui vous sont présentés avant tout paiement.</p>
+          <ul class="garanties">
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.5l5 5L19.5 7"/></svg>Tarif annoncé à l'avance</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.5l5 5L19.5 7"/></svg>Convention acceptée en ligne, sans impression</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.5l5 5L19.5 7"/></svg>Suivi de votre dossier de bout en bout</li>
+          </ul>
+        </aside>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer class="pub-footer">
+  <div class="pub-footer-int">
+    <div class="pub-footer-marque">
+      <a class="marque" href="/decouvrir.html"><img src="/assets/logo-sombre-92.webp" alt="FORMALYS CONSEIL" width="36" height="36" loading="lazy"><div><b>FORMALYS</b><small>CONSEIL</small></div></a>
+      <p>SAS au capital de 1 000 € — SIREN 104 941 323 — RCS Paris<br>173 rue de Courcelles, 75017 Paris</p>
+    </div>
+    <div class="pub-footer-cols">
+      <div class="pub-footer-col">
+        <span class="titre">FORMALYS</span>
+        <a href="/services.html">Nos services</a>
+        <a href="/souscrire.html">Souscrire en ligne</a>
+        <a href="/decouvrir.html#fonctionnement">Comment ça marche</a>
+        <a href="/ressources.html#formes">Formes juridiques</a>
+        <a href="/ressources.html">Ressources</a>
+        <a href="/qui-sommes-nous.html">À propos</a>
+        <a href="/partenaires.html">Cabinets et partenaires</a>
+      </div>
+      <div class="pub-footer-col">
+        <span class="titre">LÉGAL</span>
+        <a href="/mentions-legales.html">Mentions légales</a>
+        <a href="/confidentialite.html">Confidentialité</a>
+        <a href="/cgu.html">CGU</a>
+      </div>
+      <div class="pub-footer-col">
+        <span class="titre">CONTACT</span>
+        <a href="mailto:contact@formalysconseil.fr">contact@formalysconseil.fr</a>
+        <a href="/decouvrir.html#contact">Nous contacter</a>
+        <a href="/decouvrir.html?besoin=partenaire#contact">Devenir partenaire</a>
+        <a href="/connexion.html">Accéder au portail client</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const fmtPrix = (n) => n.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+  const QUALITES = { dirigeant: 'Dirigeant ou représentant légal', futur: 'Futur dirigeant', mandataire: 'Mandataire ou collaborateur habilité' };
+
+  let formalites = [];
+  let courante = null;
+  let etape = 1;
+  const surDevis = () => courante && typeof courante.honoraires !== 'number';
+
+  const montrerErreur = (id, texte) => { const e = $(id); e.textContent = texte; e.hidden = !texte; };
+
+  function majRecap() {
+    $('r-formalite').textContent = courante ? courante.libelle : '—';
+    $('r-societe').textContent = $('societe').value.trim() || '—';
+    $('r-prix').textContent = !courante ? '—' : (surDevis() ? 'Sur devis' : fmtPrix(courante.honoraires));
+    $('r-provision').textContent = courante && courante.provision ? `Provision estimée pour les frais officiels (greffe, annonce légale) : ${fmtPrix(courante.provision)} TTC, demandée avant le dépôt et ajustée au réel à la validation.` : 'Hors frais officiels (greffe, annonce légale, INPI…), qui vous sont présentés avant tout paiement.';
+  }
+
+  function afficherChoix() {
+    courante = formalites.find((f) => f.code === $('formalite').value) || null;
+    const zone = $('sc-choix');
+    zone.hidden = !courante;
+    if (courante) {
+      const pieces = (courante.pieces || []).length ? `<details><summary>Pièces à prévoir (${courante.pieces.length})</summary><ul>${courante.pieces.map((p) => `<li>${esc(p)}</li>`).join('')}</ul></details>` : '';
+      zone.innerHTML = surDevis()
+        ? `<div class="prix devis">Sur devis</div><p>Cette opération est chiffrée au cas par cas : décrivez-nous votre besoin, nous vous répondons avec un devis sous 24&nbsp;h ouvrées.</p>`
+        : `<div class="prix">${fmtPrix(courante.honoraires)}<small>HT</small></div><p>Honoraires HT, hors frais officiels (greffe, annonce légale, INPI…).</p>${courante.provision ? `<p class="sc-provision"><strong>Provision pour frais officiels : ${fmtPrix(courante.provision)} TTC (estimation).</strong> Elle est demandée avant le dépôt, puis ajustée au réel à la validation de la formalité.</p>` : ''}${pieces}`;
+    }
+    $('suite1').textContent = surDevis() ? 'Décrire mon besoin' : 'Continuer';
+    montrerErreur('err1', '');
+    majRecap();
+  }
+
+  function aller(n) {
+    etape = n;
+    ['e1', 'e2', 'e3', 'e4'].forEach((id, i) => { $(id).hidden = (i + 1) !== n; });
+    [...$('sc-etapes').children].forEach((li, i) => {
+      li.classList.toggle('fait', n === 4 || i + 1 < n);
+      if (n < 4 && i + 1 === n) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current');
+    });
+    if (n === 2) {
+      const devis = surDevis();
+      $('lib-message').textContent = devis ? 'Décrivez votre besoin' : 'Précisions utiles (facultatif)';
+      $('aide2').textContent = devis ? 'Dites-nous quelle opération vous envisagez : nous vous répondons avec un devis.' : 'Ces informations figureront dans votre contrat.';
+    }
+    if (n === 3) preparerContrat();
+    const titre = $('t' + n); titre.focus({ preventScroll: true });
+    $('sc-carte').scrollIntoView({ block: 'start', behavior: 'smooth' });
+  }
+
+  function preparerContrat() {
+    const devis = surDevis();
+    const ligne = (a, b) => `<div><dt>${a}</dt><dd>${b}</dd></div>`;
+    $('lignes3').innerHTML =
+      ligne('Formalité', esc(courante.libelle)) +
+      ligne('Honoraires', devis ? 'Sur devis' : `${fmtPrix(courante.honoraires)} HT`) +
+      ligne('Société', esc($('societe').value.trim()) + ($('forme').value ? ' (' + esc($('forme').value) + ')' : '')) +
+      ligne('Accès au portail', (1 + lireCollegues().length) + ' personne' + (lireCollegues().length ? 's' : '')) +
+      ligne('Signataire', `${esc($('prenom').value.trim())} ${esc($('nom').value.trim())}`) +
+      ligne('Contrat envoyé à', esc($('email').value.trim()));
+    $('termes3').hidden = devis; $('case-cgu').hidden = devis; $('case-exec').hidden = devis;
+    $('termes3').innerHTML = devis ? '' : [
+      `Objet : « ${esc(courante.libelle)} » — préparation, dépôt au guichet unique de l'INPI et suivi du dossier.`,
+      `Honoraires : ${fmtPrix(courante.honoraires)} hors taxes. Les frais officiels (greffe, annonce légale, INPI…) sont en sus.`,
+      courante.provision ? `Provision : ${fmtPrix(courante.provision)} TTC pour les frais officiels, à régler avant le dépôt. Elle est estimée ; elle est ajustée au réel, sans majoration, à la validation (surplus rendu ou déduit, manque réclamé).` : null,
+      'Mandat : vous autorisez FORMALYS CONSEIL à accomplir la formalité en votre nom.',
+      'Facture à la validation de la formalité : honoraires et frais officiels réels, sous déduction de la provision ; solde payable à réception par virement. Les prochaines formalités se commandent depuis votre espace, sans nouveau contrat.',
+      'Résiliation possible à tout moment par écrit ; les diligences déjà accomplies restent dues.'
+    ].filter(Boolean).map((t) => `<li>${t}</li>`).join('');
+    $('aide3').textContent = devis ? 'Relisez votre demande : notre équipe vous répond avec un devis.' : 'Relisez le récapitulatif : la convention est conclue à la validation. Vous recevez le contrat par e-mail et créez l\'espace de votre société.';
+    $('envoyer').textContent = devis ? 'Envoyer ma demande de devis' : 'Je valide et je m\'engage à payer';
+    montrerErreur('err3', '');
+  }
+
+  /* Recherche automatique par SIREN : renseigne dénomination et forme juridique. */
+  (function () {
+    const champ = $('siren'), etat = $('etat-siren');
+    const aideInitiale = etat.textContent;
+    let dernier = '', auto = '', ticket = 0, minuteur = null;
+    const dire = (texte, classe) => { etat.textContent = texte; etat.className = classe || ''; };
+    async function chercher(numero) {
+      const mon = ++ticket;
+      dire('Recherche de la société…');
+      try {
+        const rep = await fetch('/api/siren?numero=' + numero);
+        const d = await rep.json().catch(() => ({}));
+        if (mon !== ticket) return;
+        if (!rep.ok || d.indisponible) { dire('Recherche momentanément indisponible : saisissez le nom de la société à la main.', 'alerte'); return; }
+        if (!d.trouve) { dire('Aucune société trouvée avec ce SIREN : vérifiez le numéro ou saisissez les informations à la main.', 'alerte'); return; }
+        const societe = $('societe');
+        if (!societe.value.trim() || societe.value === auto) { societe.value = d.denomination; auto = d.denomination; societe.dispatchEvent(new Event('input', { bubbles: true })); }
+        const forme = $('forme');
+        if ([...forme.options].some((o) => o.value === d.forme)) { forme.value = d.forme; forme.dispatchEvent(new Event('change', { bubbles: true })); }
+        dire(d.active ? 'Société trouvée : ' + d.denomination + (d.adresse ? ' — ' + d.adresse : '') + '. Vérifiez ces informations.' : 'Cette société apparaît comme cessée à l\'annuaire officiel. Vérifiez le numéro, ou contactez-nous.', d.active ? 'ok' : 'alerte');
+      } catch (e) { if (mon === ticket) dire('Recherche momentanément indisponible : saisissez le nom de la société à la main.', 'alerte'); }
+    }
+    champ.addEventListener('input', () => {
+      const numero = champ.value.replace(/\s+/g, '');
+      clearTimeout(minuteur);
+      if (numero === dernier) return;
+      dernier = numero; ticket++;
+      if (/^\d{9}$/.test(numero)) { minuteur = setTimeout(() => chercher(numero), 250); }
+      else dire(numero ? 'Le SIREN comporte 9 chiffres.' : aideInitiale);
+    });
+  })();
+
+  /* Autres personnes de la société à qui ouvrir un accès. */
+  const MAX_COLLEGUES = 9;
+  function lireCollegues() {
+    return [...document.querySelectorAll('#collegues .sc-collegue')].map((l) => ({
+      prenom: l.querySelector('[data-c=prenom]').value.trim(), nom: l.querySelector('[data-c=nom]').value.trim(), email: l.querySelector('[data-c=email]').value.trim().toLowerCase()
+    })).filter((c) => c.prenom || c.nom || c.email);
+  }
+  function ajouterCollegue() {
+    if (document.querySelectorAll('#collegues .sc-collegue').length >= MAX_COLLEGUES) return;
+    const l = document.createElement('div'); l.className = 'sc-collegue';
+    l.innerHTML = '<input type="text" data-c="prenom" placeholder="Prénom" maxlength="100" autocomplete="off" aria-label="Prénom">' +
+      '<input type="text" data-c="nom" placeholder="Nom" maxlength="100" autocomplete="off" aria-label="Nom">' +
+      '<input type="email" data-c="email" placeholder="E-mail" maxlength="200" autocomplete="off" aria-label="E-mail">' +
+      '<button type="button" class="sc-retrait" aria-label="Retirer cette personne">×</button>';
+    l.querySelector('.sc-retrait').addEventListener('click', () => { l.remove(); $('ajout-collegue').hidden = false; });
+    $('collegues').appendChild(l);
+    l.querySelector('input').focus();
+    $('ajout-collegue').hidden = document.querySelectorAll('#collegues .sc-collegue').length >= MAX_COLLEGUES;
+  }
+  $('ajout-collegue').addEventListener('click', ajouterCollegue);
+
+  function validerEtape2() {
+    const v = (id) => $(id).value.trim();
+    const col = lireCollegues();
+    if (col.some((c) => !c.prenom || !c.nom || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(c.email))) return 'Pour chaque personne ajoutée, indiquez le prénom, le nom et une adresse e-mail valide.';
+    const adresses = [v('email').toLowerCase(), ...col.map((c) => c.email)];
+    if (new Set(adresses).size !== adresses.length) return 'Chaque personne doit avoir sa propre adresse e-mail : une adresse ne peut servir qu\'à un seul compte.';
+    if (!v('prenom') || !v('nom')) return 'Indiquez votre prénom et votre nom.';
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v('email'))) return 'Indiquez une adresse e-mail valide : votre contrat y sera envoyé.';
+    if (!v('societe')) return 'Indiquez le nom de la société (actuel ou projeté).';
+    const siren = v('siren').replace(/\s+/g, '');
+    if (siren && !/^\d{9}$/.test(siren)) return 'Le SIREN comporte 9 chiffres (laissez vide si la société n\'existe pas encore).';
+    if (surDevis() && !v('message')) return 'Décrivez brièvement votre besoin pour que nous puissions vous répondre.';
+    return '';
+  }
+
+  async function envoyer() {
+    const devis = surDevis();
+    if (!devis && (!$('cgu').checked || !$('pro').checked)) { montrerErreur('err3', 'Cochez les deux cases pour continuer : acceptation de la convention et déclaration d\'activité professionnelle.'); return; }
+    const bouton = $('envoyer'); bouton.disabled = true; const libelle = bouton.textContent; bouton.textContent = 'Envoi en cours…';
+    montrerErreur('err3', '');
+    const v = (id) => $(id).value.trim();
+    try {
+      const rep = await fetch('/api/souscription', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ formalite: courante.code, qualite: $('qualite').value, prenom: v('prenom'), nom: v('nom'), email: v('email'), telephone: v('telephone'), societe: v('societe'), forme: $('forme').value, siren: v('siren'), collegues: lireCollegues(), message: v('message'), promo: v('promo'), site: v('site'), cgu: $('cgu').checked, pro: $('pro').checked })
+      });
+      const corps = await rep.json().catch(() => ({}));
+      if (!rep.ok) { montrerErreur('err3', corps.message || 'Envoi impossible pour le moment. Réessayez ou écrivez-nous à contact@formalysconseil.fr.'); return; }
+      afficherConfirmation(corps);
+    } catch (e) {
+      montrerErreur('err3', 'Connexion impossible. Vérifiez votre réseau, ou écrivez-nous à contact@formalysconseil.fr.');
+    } finally { bouton.disabled = false; bouton.textContent = libelle; }
+  }
+
+  function afficherConfirmation(r) {
+    const adresse = esc(r.email || $('email').value.trim());
+    const suites = {
+      conclue: ['Ouvrez l\'e-mail reçu de FORMALYS CONSEIL et cliquez sur « Créer mon espace » : vous choisissez votre mot de passe.', 'Déposez vos pièces depuis votre espace : nos juristes contrôlent votre dossier.', 'Nous déposons votre dossier et vous suivez son avancement.'],
+      manuel: ['Nous vous écrivons sous 24 h ouvrées avec vos accès au portail.', 'Vous déposez vos pièces depuis votre espace.', 'Nous déposons votre dossier et vous suivez son avancement.'],
+      devis: ['Nous étudions votre demande.', 'Vous recevez un devis par e-mail sous 24 h ouvrées.', 'Vous le validez en ligne et nous démarrons.']
+    };
+    const mode = suites[r.mode] ? r.mode : 'manuel';
+    $('t4').textContent = { conclue: 'Votre convention est conclue', manuel: 'Votre souscription est enregistrée', devis: 'Votre demande de devis est envoyée' }[mode];
+    $('texte4').innerHTML = { conclue: `Le contrat (PDF) vient d'être envoyé à <strong>${adresse}</strong>, avec le bouton pour créer l'espace de votre société. Pensez à vérifier vos courriers indésirables.`, manuel: `Nous avons bien enregistré votre souscription. Un e-mail vous est envoyé à <strong>${adresse}</strong> dès que possible.`, devis: `Un e-mail de confirmation est envoyé à <strong>${adresse}</strong>.` }[mode];
+    $('ref4').textContent = r.reference ? 'Référence ' + r.reference : '';
+    $('ref4').hidden = !r.reference;
+    $('suite4').innerHTML = suites[mode].map((t) => `<li>${t}</li>`).join('');
+    // Paiement en ligne (lien signé calculé par le serveur ; le prix n'est jamais lu dans la page).
+    const zone = $('zone-paiement');
+    if (zone) {
+      zone.hidden = !r.paiement;
+      if (r.paiement) { $('lien-paiement').href = r.paiement; $('montant-paiement').textContent = r.total || ''; }
+    }
+    aller(4);
+  }
+
+  (async () => {
+    try {
+      const rep = await fetch('/api/catalogue');
+      if (!rep.ok) throw new Error('catalogue');
+      const cat = await rep.json();
+      formalites = cat.formalites || [];
+      const groupes = new Map();
+      formalites.forEach((f) => { if (!groupes.has(f.categorie)) groupes.set(f.categorie, []); groupes.get(f.categorie).push(f); });
+      $('formalite').innerHTML = '<option value="">Choisissez une formalité…</option>' + [...groupes.entries()].map(([nom, items]) =>
+        `<optgroup label="${esc(nom)}">${items.map((f) => `<option value="${esc(f.code)}">${esc(f.libelle)}${typeof f.honoraires === 'number' ? ' — ' + fmtPrix(f.honoraires) + ' HT' : ''}</option>`).join('')}</optgroup>`).join('');
+      const voulu = new URLSearchParams(location.search).get('formalite');
+      if (voulu && formalites.some((f) => f.code === voulu)) { $('formalite').value = voulu; afficherChoix(); }
+    } catch (e) {
+      $('formalite').innerHTML = '<option value="">Liste indisponible</option>';
+      montrerErreur('err1', 'La liste des formalités est momentanément indisponible. Écrivez-nous à contact@formalysconseil.fr.');
+    }
+  })();
+
+  $('formalite').addEventListener('change', afficherChoix);
+  $('suite1').addEventListener('click', () => { if (!courante) { montrerErreur('err1', 'Choisissez une formalité pour continuer.'); return; } aller(2); });
+  $('f2').addEventListener('submit', (e) => { e.preventDefault(); const m = validerEtape2(); montrerErreur('err2', m); if (!m) aller(3); });
+  $('societe').addEventListener('input', majRecap);
+  $('envoyer').addEventListener('click', envoyer);
+  document.querySelectorAll('[data-aller]').forEach((b) => b.addEventListener('click', () => aller(Number(b.dataset.aller))));
+</script>
+<script src="/assets/entete.js" defer></script>
+<script src="/assets/menu-mobile.js" defer></script>
+</body>
+</html>

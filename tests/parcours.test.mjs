@@ -134,12 +134,27 @@ await test('Dépôt : SIREN + formalité (menu) -> dossier « Dépôt en cours �
   dossierId = d.id;
   assertEqual(d.statut, 'brouillon');
   assertEqual(d.denomination, 'NEXITY');
-  assertEqual(d.honoraires, 117);
+  assertEqual(d.honoraires, 130);
   assertEqual(d.clientNom, 'Nexity');
   assertEqual(d.formeSociale, "Société anonyme à conseil d'administration (SA)");
   assertEqual(d.capitalSocial, 280648620);
   assertEqual(d.mandataires, ["Président du conseil d'administration : Alexandre DURAND", 'Directeur général : Claire MARTIN']);
   assert(/^FC-[A-Z0-9]+-\d{4}-[A-Z2-9]{4}$/.test(d.reference), 'référence lisible : ' + d.reference);
+});
+
+await test('Remise partenaire : fixée par FORMALYS sur la fiche client, appliquée aux honoraires du nouveau dossier', async () => {
+  assertEqual((await appel(clients, '/api/clients?id=' + nexity.id, { methode: 'PATCH', cookie: cAdmin, corps: { remisePourcent: 80 } })).statut, 400, 'remise > 50 % refusée');
+  assertEqual((await appel(clients, '/api/clients?id=' + nexity.id, { methode: 'PATCH', cookie: cJulie, corps: { remisePourcent: 10 } })).statut, 403, 'un salarié ne peut pas se donner une remise');
+  const maj = await appel(clients, '/api/clients?id=' + nexity.id, { methode: 'PATCH', cookie: cAdmin, corps: { remisePourcent: '10' } });
+  assertEqual(maj.statut, 200);
+  assertEqual(maj.corps.client.remisePourcent, 10);
+  const r = await appel(dossiers, '/api/dossiers', { methode: 'POST', cookie: cJulie, corps: { siren: '444346795', codeFormalite: '03b' } });
+  assertEqual(r.statut, 201);
+  assertEqual(r.corps.dossier.honoraires, 117, '130 € - 10 %');
+  assertEqual(r.corps.dossier.honorairesCatalogue, 130);
+  assertEqual(r.corps.dossier.remisePourcent, 10);
+  await appel(dossiers, '/api/dossiers?id=' + r.corps.dossier.id, { methode: 'DELETE', cookie: cAdmin });
+  await appel(clients, '/api/clients?id=' + nexity.id, { methode: 'PATCH', cookie: cAdmin, corps: { remisePourcent: 0 } });
 });
 
 await test('Formalité inconnue ou SIREN invalide refusés ; immatriculation acceptée sans SIREN', async () => {
@@ -271,8 +286,13 @@ await test('Un salarié ne peut pas changer le statut lui-même (403)', async ()
 });
 
 await test('Validation + Kbis mis en ligne : visible et téléchargeable côté salarié', async () => {
+  const sans = await appel(dossiers, '/api/dossiers?id=' + dossierId, { methode: 'PATCH', cookie: cAdmin, corps: { action: 'mettre-a-jour', statut: 'valide', numeroInpi: 'J00123456789' } });
+  assertEqual(sans.statut, 400, 'validation refusée sans Kbis');
+  await appel(pieces, '/api/pieces', { methode: 'POST', cookie: cAdmin, corps: { dossierId, cible: 'final', type: 'Kbis', filename: 'Kbis NEXITY.pdf', contentType: 'application/pdf', contentBase64: pdf } });
   await appel(dossiers, '/api/dossiers?id=' + dossierId, { methode: 'PATCH', cookie: cAdmin, corps: { action: 'mettre-a-jour', statut: 'valide', numeroInpi: 'J00123456789' } });
-  await appel(pieces, '/api/pieces', { methode: 'POST', cookie: cAdmin, corps: { dossierId, cible: 'final', filename: 'Kbis NEXITY.pdf', contentType: 'application/pdf', contentBase64: pdf } });
+  const mv = (globalThis.__mailsEnvoyes || []).filter((m) => /validée/i.test(m.subject || '') && m.attachments && m.attachments.length).at(-1);
+  assert(mv, 'le Kbis est joint au mail de validation');
+  assert(/^Kbis - .+\.pdf$/.test(mv.attachments[0].filename), 'Kbis nommé « Kbis - société » : ' + mv.attachments[0].filename);
   const d = (await appel(dossiers, '/api/dossiers', { cookie: cJulie })).corps.dossiers[0];
   assertEqual(d.statut, 'valide');
   assertEqual(d.avancement, 100);
@@ -314,10 +334,12 @@ await test('Jeton falsifié ou absent refusé', async () => {
 
 await test('Portique des pages : redirection vers la connexion ; back-office réservé à FORMALYS', async () => {
   globalThis.Deno = { env: { get: (n) => process.env[n] } };
-  const passe = { next: async () => new Response('page') };
-  const anonyme = await portique(new Request(H + '/'), passe);
+  const passe = { next: async () => new Response('page'), rewrite: async (chemin) => new Response('reecrit:' + chemin) };
+  // Racine sans session : accueil du site (pas la connexion). Autre page privée : connexion.
+  assertEqual(await (await portique(new Request(H + '/'), passe)).text(), 'reecrit:/decouvrir.html');
+  const anonyme = await portique(new Request(H + '/index.html'), passe);
   assertEqual(anonyme.status, 302);
-  assert(anonyme.headers.get('location').includes('/connexion.html?suite=%2F'), anonyme.headers.get('location'));
+  assert(anonyme.headers.get('location').includes('/connexion.html?suite=%2Findex.html'), anonyme.headers.get('location'));
   assertEqual(await (await portique(new Request(H + '/connexion.html'), passe)).text(), 'page');
   const salarieAdmin = await portique(new Request(H + '/admin.html', { headers: { Cookie: cMarc } }), passe);
   assertEqual(salarieAdmin.status, 302);

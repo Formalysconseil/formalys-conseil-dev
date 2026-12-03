@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#17273d">
+<title>Paiement de votre commande — FORMALYS CONSEIL</title>
+<meta name="robots" content="noindex">
+<link rel="preload" href="/assets/polices/source-sans-3-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/polices/source-serif-4-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="icon" type="image/png" sizes="64x64" href="/favicon.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.json">
+<link rel="stylesheet" href="/assets/app.css?v=20261116-v26">
+<link rel="stylesheet" href="/assets/vitrine.css?v=20261122-v3">
+<style>
+  .sc-paiement { margin: 18px 0 8px; padding: 16px 18px; border: 1px solid var(--or); border-radius: 10px; background: #fff; }
+  .sc-paiement p { margin: 0 0 12px; font-size: 15px; }
+  .sc-fond { background: #FBF8F3; border-bottom: 1px solid var(--filet); min-height: 60vh; }
+  .sc-int { max-width: 1120px; margin: 0 auto; padding: clamp(26px, 3.6vw, 48px) var(--marge) clamp(40px, 5vw, 70px); }
+  .sc-int > h1 { font: 700 clamp(28px, 3.4vw, 42px)/1.1 var(--serif); letter-spacing: -.02em; color: var(--texte); margin: 0 0 6px; }
+  .sc-int > p.sous { color: var(--texte-2); font-size: 15.5px; margin: 0 0 24px; max-width: 56ch; }
+
+  /* ----- étapes ----- */
+  .sc-etapes { display: flex; gap: 0; list-style: none; margin: 0 0 26px; padding: 0; counter-reset: e; }
+  .sc-etapes li { flex: 1 1 0; display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 600; color: var(--texte-3); padding-bottom: 10px; border-bottom: 3px solid var(--filet-2); }
+  .sc-etapes li::before { counter-increment: e; content: counter(e); flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--filet-2); color: #fff; font: 700 13px/26px var(--sans); text-align: center; }
+  .sc-etapes li[aria-current="step"] { color: var(--texte); border-bottom-color: var(--or-bouton); }
+  .sc-etapes li[aria-current="step"]::before { background: var(--or-bouton); }
+  .sc-etapes li.fait { color: var(--texte-2); border-bottom-color: var(--or); }
+  .sc-etapes li.fait::before { content: "\2713"; background: var(--vert); }
+
+  /* ----- mise en page ----- */
+  .sc-grille { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: clamp(18px, 3vw, 36px); align-items: start; }
+  .sc-carte { background: #fff; border: 1px solid var(--filet-2); border-radius: var(--r-panneau); padding: clamp(20px, 2.6vw, 32px); box-shadow: 0 10px 28px rgba(16,29,54,.07); }
+  .sc-carte h2, .sc-recap h2 { border: 0; padding-bottom: 0; }
+  .sc-carte h2 { font: 700 clamp(21px, 2.1vw, 26px)/1.2 var(--serif); letter-spacing: -.01em; color: var(--texte); margin: 0 0 6px; }
+  .sc-carte h2:focus { outline: none; }
+  .sc-carte .aide { color: var(--texte-2); font-size: 14px; line-height: 1.5; margin: 0 0 20px; }
+  .sc-carte select, .sc-carte input[type=text], .sc-carte input[type=email], .sc-carte input[type=tel], .sc-carte textarea { width: 100%; box-sizing: border-box; }
+  .sc-actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; margin-top: 22px; }
+  .sc-actions .btn { min-height: 46px; padding: 0 22px; font-weight: 700; font-size: 15px; }
+  .sc-equipe { border: 0; padding: 0; margin: 0 0 18px; min-width: 0; }
+  .sc-equipe legend { padding: 0; font-weight: 600; font-size: 14px; margin-bottom: 4px; }
+  .sc-aide { margin: 0 0 10px; font-size: 13.5px; color: var(--texte-2); line-height: 1.5; }
+  .sc-collegue { display: grid; grid-template-columns: 1fr 1fr 1.4fr auto; gap: 8px; margin-bottom: 8px; }
+  .sc-collegue input { min-width: 0; }
+  .sc-retrait { border: 0; background: none; font-size: 22px; line-height: 1; color: var(--texte-2); cursor: pointer; padding: 0 6px; }
+  @media (max-width: 640px) { .sc-collegue { grid-template-columns: 1fr 1fr; } .sc-collegue input[type=email] { grid-column: 1 / -1; } .sc-retrait { justify-self: end; } }
+  .sc-retour { background: none; border: none; padding: 10px 2px; font: 600 14px var(--sans); color: var(--texte-2); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+  .sc-retour:hover { color: var(--texte); }
+  .sc-piege { position: absolute; left: -5000px; width: 1px; height: 1px; overflow: hidden; }
+
+  /* ----- aperçu de la formalité choisie ----- */
+  .sc-choix { margin-top: 4px; padding: 16px 18px; background: var(--surface-2); border: 1px solid var(--filet); border-radius: var(--r-bloc); }
+  .sc-choix .prix { font: 700 26px/1 var(--serif); color: var(--texte); }
+  .sc-choix .prix small { font: 500 13px var(--sans); color: var(--texte-3); margin-left: 4px; }
+  .sc-choix .prix.devis { font-size: 20px; color: var(--or-clair); }
+  .sc-choix p { margin: 8px 0 0; font-size: 13px; color: var(--texte-2); line-height: 1.5; }
+  .sc-choix details { margin-top: 10px; }
+  .sc-choix summary { font-size: 13px; font-weight: 600; color: var(--or-clair); cursor: pointer; }
+  .sc-choix ul { margin: 8px 0 0; padding-left: 20px; font-size: 13.5px; line-height: 1.5; color: var(--texte); }
+  .sc-choix li::marker { color: var(--or); }
+
+  /* ----- récapitulatif latéral ----- */
+  .sc-recap { position: sticky; top: 16px; background: var(--encre); color: #fff; border-radius: var(--r-panneau); padding: 24px; }
+  .sc-recap h2 { font: 700 18px/1.2 var(--serif); color: #fff; margin: 0 0 14px; }
+  .sc-recap dl { margin: 0; }
+  .sc-recap dt { font-size: 12px; color: #aeb7c9; margin-top: 12px; }
+  .sc-recap dd { margin: 2px 0 0; font-size: 14.5px; color: #fff; line-height: 1.4; }
+  .sc-recap .total { margin-top: 16px; padding-top: 14px; border-top: 1px solid rgba(255,255,255,.2); display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+  .sc-recap .total b { font: 700 24px/1 var(--serif); }
+  .sc-recap .total span { font-size: 13px; color: #c9cfdb; }
+  .sc-recap .note { margin: 12px 0 0; font-size: 12px; line-height: 1.5; color: #aeb7c9; }
+  .sc-recap ul.garanties { list-style: none; margin: 16px 0 0; padding: 14px 0 0; border-top: 1px solid rgba(255,255,255,.2); display: grid; gap: 8px; font-size: 13px; color: #dfe4ee; }
+  .sc-recap ul.garanties li { display: flex; gap: 8px; align-items: flex-start; }
+  .sc-recap ul.garanties svg { width: 16px; height: 16px; flex: none; margin-top: 2px; color: var(--or-sombre); }
+
+  /* ----- étape contrat ----- */
+  .sc-lignes { margin: 0 0 18px; border-top: 1px solid var(--filet); }
+  .sc-lignes div { display: flex; justify-content: space-between; gap: 18px; padding: 10px 0; border-bottom: 1px solid var(--filet); font-size: 14px; }
+  .sc-lignes dt { color: var(--texte-2); }
+  .sc-lignes dd { margin: 0; color: var(--texte); font-weight: 600; text-align: right; }
+  .sc-termes { margin: 0 0 18px; padding: 14px 16px 14px 34px; background: var(--surface-2); border: 1px solid var(--filet); border-radius: var(--r-bloc); font-size: 13.5px; line-height: 1.55; color: var(--texte); }
+  .sc-termes li { margin-bottom: 5px; }
+  .sc-termes li::marker { color: var(--or); }
+  .sc-case { display: flex; gap: 12px; align-items: flex-start; margin: 0 0 12px; font-size: 14px; line-height: 1.5; color: var(--texte); cursor: pointer; }
+  .sc-case input { flex: none; width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--or-bouton); }
+
+  /* ----- confirmation ----- */
+  .sc-merci { text-align: center; padding: 6px 0; }
+  .sc-merci .coche { display: inline-flex; align-items: center; justify-content: center; width: 52px; height: 52px; border-radius: 50%; background: var(--vert); color: #fff; font-size: 26px; font-weight: 700; margin-bottom: 14px; }
+  .sc-merci h2 { margin-bottom: 8px; }
+  .sc-merci .ref { display: inline-block; margin: 6px 0 16px; padding: 4px 12px; border-radius: 999px; background: var(--surface-3); font-size: 13px; font-weight: 600; color: var(--texte-2); }
+  .sc-suite { text-align: left; max-width: 520px; margin: 0 auto; padding-left: 0; list-style: none; counter-reset: s; display: grid; gap: 12px; }
+  .sc-suite li { display: flex; gap: 12px; align-items: flex-start; font-size: 14.5px; line-height: 1.45; color: var(--texte); counter-increment: s; }
+  .sc-suite li::before { content: counter(s); flex: none; width: 26px; height: 26px; border-radius: 50%; background: #D9A93B; color: #fff; font: 700 14px/26px var(--sans); text-align: center; }
+
+  @media (max-width: 900px) {
+    .sc-grille { grid-template-columns: minmax(0, 1fr); }
+    .sc-recap { display: none; }
+    .sc-etapes li span { display: none; }
+    .sc-etapes li[aria-current="step"] span { display: inline; }
+  }
+  #etat-siren.ok { color: #1f6b45; }
+  #etat-siren.alerte { color: #9a3412; }
+</style>
+<link rel="canonical" href="https://formalysconseil.fr/souscrire.html">
+</head>
+<body class="pub">
+
+<a class="lien-evitement" href="#contenu-public">Aller au contenu principal</a>
+
+<header class="pub-entete" id="entete">
+<nav class="pub-nav" aria-label="Navigation principale">
+  <a class="marque" href="/decouvrir.html"><img src="/assets/logo-sombre-92.webp" alt="FORMALYS CONSEIL" width="46" height="46"><div><b>FORMALYS</b><small>CONSEIL</small></div></a>
+  <div class="pub-nav-liens">
+    <a href="/decouvrir.html">Accueil</a>
+    <a href="/services.html">Nos services</a>
+    <a href="/decouvrir.html#fonctionnement" class="actif" aria-current="page">Comment ça marche</a>
+    <a href="/decouvrir.html#faq" class="actif" aria-current="page">FAQ</a>
+    <a href="/ressources.html">Ressources</a>
+    <a href="/qui-sommes-nous.html">À propos</a>
+  </div>
+  <div class="pub-nav-boutons">
+    <a class="btn second" href="/connexion.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Accéder au portail</a>
+    <a class="btn" href="/souscrire.html">Souscrire<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a>
+  </div>
+</nav>
+</header>
+
+<main id="contenu-public">
+  <div class="sc-fond">
+    <div class="sc-int" style="max-width:640px;text-align:center;">
+      <h1 id="titre">Vérification de votre paiement…</h1>
+      <p class="sous" id="texte" style="margin-left:auto;margin-right:auto;"></p>
+      <p class="ref" id="ref"></p>
+      <p><a class="btn" id="acces" href="/connexion.html?suite=%2F" hidden>Accéder à mon espace</a></p>
+      <p><a class="btn second" id="reessayer" href="/souscrire.html" hidden>Retour à la souscription</a></p>
+    </div>
+  </div>
+<script>
+(function () {
+  var q = new URLSearchParams(location.search), ref = (q.get('ref') || '').slice(0, 40);
+  var $ = function (i) { return document.getElementById(i); };
+  function montrer(titre, texte, acces) { $('titre').textContent = titre; $('texte').textContent = texte; $('acces').hidden = !acces; $('reessayer').hidden = acces; }
+  if (ref) $('ref').textContent = 'Commande ' + ref;
+  var erreurs = { lien: 'Ce lien de paiement n\'est plus valable. Écrivez-nous à contact@formalysconseil.fr : nous vous en renvoyons un.', indisponible: 'Le paiement en ligne n\'est pas disponible pour le moment. Vous pouvez régler par virement : nous vous écrivons avec les instructions.', commande: 'Nous ne retrouvons pas votre commande. Écrivez-nous à contact@formalysconseil.fr.', stripe: 'Le service de paiement ne répond pas pour le moment. Réessayez dans quelques minutes avec le lien de votre e-mail.' };
+  if (q.get('erreur')) { montrer('Paiement impossible pour le moment', erreurs[q.get('erreur')] || erreurs.stripe, false); return; }
+  if (q.get('annule')) { montrer('Paiement annulé', 'Aucun montant n\'a été débité. Vous pouvez reprendre le paiement à tout moment avec le lien reçu par e-mail.', false); return; }
+  /* La page de retour n'est pas une preuve de paiement : on interroge le serveur, qui ne marque « Payé » qu'après le webhook signé de Stripe. */
+  var essais = 0;
+  function interroger() {
+    fetch('/api/paiement?statut=1&ref=' + encodeURIComponent(ref)).then(function (r) { return r.json(); }).then(function (c) {
+      if (c.statut === 'Payé') { montrer('Paiement bien reçu, merci', 'Votre dossier est ouvert. Un e-mail de confirmation vous est envoyé : créez ou ouvrez votre espace pour déposer vos pièces.', true); return; }
+      if (++essais < 10) { setTimeout(interroger, 2000); return; }
+      montrer('Paiement en cours de confirmation', 'Votre banque confirme encore le paiement. Vous recevrez un e-mail dès que c\'est fait : inutile de payer une seconde fois.', false);
+      $('reessayer').hidden = true;
+    }).catch(function () { montrer('Vérification impossible pour le moment', 'Vous recevrez un e-mail de confirmation dès que le paiement sera validé.', false); $('reessayer').hidden = true; });
+  }
+  interroger();
+})();
+</script>
+</main>
+
+<footer class="pub-footer">
+  <div class="pub-footer-int">
+    <div class="pub-footer-marque">
+      <a class="marque" href="/decouvrir.html"><img src="/assets/logo-sombre-92.webp" alt="FORMALYS CONSEIL" width="36" height="36" loading="lazy"><div><b>FORMALYS</b><small>CONSEIL</small></div></a>
+      <p>SAS au capital de 1 000 € — SIREN 104 941 323 — RCS Paris<br>173 rue de Courcelles, 75017 Paris</p>
+    </div>
+    <div class="pub-footer-cols">
+      <div class="pub-footer-col">
+        <span class="titre">FORMALYS</span>
+        <a href="/services.html">Nos services</a>
+        <a href="/souscrire.html">Souscrire en ligne</a>
+        <a href="/decouvrir.html#fonctionnement">Comment ça marche</a>
+        <a href="/ressources.html#formes">Formes juridiques</a>
+        <a href="/ressources.html">Ressources</a>
+        <a href="/qui-sommes-nous.html">À propos</a>
+        <a href="/partenaires.html">Cabinets et partenaires</a>
+      </div>
+      <div class="pub-footer-col">
+        <span class="titre">LÉGAL</span>
+        <a href="/mentions-legales.html">Mentions légales</a>
+        <a href="/confidentialite.html">Confidentialité</a>
+        <a href="/cgu.html">CGU</a>
+      </div>
+      <div class="pub-footer-col">
+        <span class="titre">CONTACT</span>
+        <a href="mailto:contact@formalysconseil.fr">contact@formalysconseil.fr</a>
+        <a href="/decouvrir.html#contact">Nous contacter</a>
+        <a href="/decouvrir.html?besoin=partenaire#contact">Devenir partenaire</a>
+        <a href="/connexion.html">Accéder au portail client</a>
+      </div>
+    </div>
+  </div>
+</footer>
+<script src="/assets/entete.js" defer></script>
+<script src="/assets/menu-mobile.js" defer></script>
+</body>
+</html>
